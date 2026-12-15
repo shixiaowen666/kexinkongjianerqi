@@ -1,5 +1,5 @@
 # 07 K8S 无状态 Service 部署说明
-> 注（2026-12-15 仓库清理）：当前仓库仅保留运行所需代码及本目录下 5 份可行性验证文档；文中提及的其它一期 app、`10_官网源码`、`11_二期源码/deploy`（含 `deploy/k8s`）、`docs`、`scripts` 等目录已按交付要求移除，正文保留原始验证记录，实际路径以当前仓库为准。
+> 注（2026-12-15 仓库调整）：当前仓库保留一期完整前端代码（TyTdsMono 全部 app）与二期代码；5 份可行性验证文档位于本目录。`11_二期源码/docs`、`11_二期源码/deploy`、`11_二期源码/scripts` 等非运行内容已清理，正文保留原始验证记录，实际路径以当前仓库为准。
 
 > 项目：山西（太原）可信数据空间 · 二期 ｜ 用途：代码可行性验证 ｜ 版本 v1.0 ｜ 2026-12-13 ｜ 编制：AI研发（架构师）
 > 清单文件：`deploy/k8s/*.yaml`（4 个文件 / 13 个对象）；镜像构建：`backend/kexinshujukongjian-admin/Dockerfile`（后端，RuoYi 原生）、`deploy/docker/frontend/Dockerfile` + `nginx.conf`（前端，本次新增）。已做 YAML 结构校验；集群侧 `kubectl apply --dry-run=server` 需在目标集群执行。
