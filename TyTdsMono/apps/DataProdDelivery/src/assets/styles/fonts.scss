@@ -1,0 +1,65 @@
+$font-family-base: 'Alibaba PuHuiTi 3', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+
+@font-face {
+  font-family: 'Alibaba PuHuiTi 3';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/AlibabaPuHuiTi-3-55-Regular/AlibabaPuHuiTi-3-55-Regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Alibaba PuHuiTi 3';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/AlibabaPuHuiTi-3-65-Medium/AlibabaPuHuiTi-3-65-Medium.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Alibaba PuHuiTi 3';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/AlibabaPuHuiTi-3-65-Medium/AlibabaPuHuiTi-3-65-Medium.woff2') format('woff2');
+}
+
+:root {
+  /* 多词字体名必须带引号，勿用 SCSS 插值，否则编译后会丢失引号 */
+  --app-font-family: 'Alibaba PuHuiTi 3', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --el-font-family: 'Alibaba PuHuiTi 3', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+body,
+#app,
+button,
+input,
+textarea,
+select {
+  font-family: $font-family-base;
+}
+
+.el-table,
+.el-table .cell,
+.el-button,
+.el-input,
+.el-input__inner,
+.el-input__wrapper,
+.el-form .el-form-item__label,
+.el-form-item__label,
+.el-select,
+.el-select__wrapper,
+.el-menu,
+.el-menu-item,
+.el-sub-menu__title,
+.el-tabs__item,
+.el-breadcrumb,
+.el-breadcrumb__inner,
+.el-pagination,
+.el-dialog,
+.el-drawer,
+.el-card,
+.el-tag,
+.el-link {
+  font-family: $font-family-base;
+}
