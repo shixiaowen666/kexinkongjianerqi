@@ -13,12 +13,9 @@
 <template>
   <div class="ts-page list-page">
     <div class="ts-page-head page-head">
-      <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">生态能力目录</div>
-        <div class="ts-page-head__desc page-head__desc">对内部团队与生态伙伴的核心能力、服务内容、适用场景进行标签化管理，形成可检索、可筛选的生态能力目录，供需求匹配与方案引用。</div>
-      </div>
+      
+      <space-badge />
       <div class="ts-page-head__extra">
-        <space-badge />
         <el-button v-hasPermi="['ts:ecoCapability:add']" type="primary" @click="openForm()">+ 登记能力</el-button>
       </div>
     </div>
@@ -114,9 +111,6 @@
       <pagination v-show="total > 0" v-model:page="pageNum" v-model:limit="pageSize" :total="total" @pagination="load" />
     </div>
 
-    <div class="ts-tip-bar ts-tip-bar--dev">
-      设计说明：能力目录 = ts_capability（内部 / 生态同表，capSource 字段区分）+ 标签字典（能力类型 ts_capability_type / 适用场景）；停用后不再参与需求匹配与方案引用；联系电话默认脱敏。
-    </div>
 
     <!-- 登记 / 编辑（墨刀 037） -->
     <el-dialog v-model="form.visible" :title="form.data.capabilityId ? '编辑能力' : '登记能力'" class="ts-dialog ts-dialog--md cap-form-dialog" align-center destroy-on-close append-to-body :close-on-click-modal="false">

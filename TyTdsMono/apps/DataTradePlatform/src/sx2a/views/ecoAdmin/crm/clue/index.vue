@@ -18,10 +18,7 @@
 <template>
   <div class="ts-page list-page">
     <div class="ts-page-head page-head">
-      <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">线索管理</div>
-        <div class="ts-page-head__desc page-head__desc">潜在商机线索统一归集登记；严格对线索按全局 / 业务部门权限隔离；7 天未跟进标黄、15 天标红；确认意向后转为商机。</div>
-      </div>
+      
       <div class="ts-page-head__extra">
         <el-button v-hasPermi="['ts:clue:query']" @click="handleExport">导出</el-button>
         <el-button v-hasPermi="['ts:clue:add']" type="primary" @click="openForm()">+ 登记线索</el-button>
@@ -138,9 +135,6 @@
       <pagination v-show="total > 0" v-model:page="pageNum" v-model:limit="pageSize" :total="total" @pagination="load" />
     </div>
 
-    <div class="ts-tip-bar ts-tip-bar--dev">
-      设计说明：线索（来源渠道、行业标签、可靠度评级、状态流）+ 跟进记录。数据权限复用部门数据范围：<b>普通业务员 = 本部门 / 本人，管理员 = 全局</b>。线索转化商机 = 生成商机并回写线索状态，全程留痕。
-    </div>
 
     <!-- 登记 / 编辑（089） -->
     <el-dialog v-model="form.visible" :title="form.data.clueId ? '编辑线索' : '登记线索'" class="ts-dialog ts-dialog--md" align-center destroy-on-close append-to-body>

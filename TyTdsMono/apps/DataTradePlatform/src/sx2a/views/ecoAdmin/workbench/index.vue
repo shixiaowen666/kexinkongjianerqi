@@ -13,15 +13,7 @@
 <template>
   <div class="ts-page list-page">
     <div class="ts-page-head page-head">
-      <div>
-        <div class="ts-page-head__title page-head__title">
-          生态管理工作台
-          <span class="ts-tag ts-tag--grey ml-2">{{ scopeLabel }}</span>
-        </div>
-        <div class="ts-page-head__desc page-head__desc">
-          欢迎回来，{{ userStore.nickname }}。今日有 <b>{{ data?.todoTotal || 0 }}</b> 项待办；统计周期 {{ data?.periodStart }} ~ {{ data?.periodEnd }}，金额单位元，环比对照上一同长周期。
-        </div>
-      </div>
+      
       <div class="ts-page-head__extra flex items-center gap-2">
         <el-radio-group v-model="period" @change="onPeriodChange">
           <el-radio-button value="30D">近 30 天</el-radio-button>

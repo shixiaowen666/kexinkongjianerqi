@@ -19,9 +19,6 @@
     <template v-if="d">
       <div class="ts-page-head page-head">
         <div class="ts-page-head__main">
-          <div class="ts-page-head__title page-head__title knowledge-page__title">
-            <span v-if="d.topFlag === '1'" class="ts-tag ts-tag--warning">置顶</span>{{ d.title }}
-          </div>
           <div class="ts-page-head__desc page-head__desc knowledge-page__meta">
             <span class="ts-tag ts-tag--grey">{{ d.columnName }}</span>
             <span v-for="t in tags.slice(0, 2)" :key="t" class="ts-tag">{{ t }}</span>

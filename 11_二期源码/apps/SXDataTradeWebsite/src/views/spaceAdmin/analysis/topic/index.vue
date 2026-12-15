@@ -14,13 +14,7 @@
   <div class="ts-page list-page topic-page">
     <!-- 页头：标题 + 说明，右上 导出（墨刀 049） -->
     <div class="ts-page-head page-head">
-      <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">深度专题分析</div>
-        <div class="ts-page-head__desc page-head__desc">
-          面向各业务部门负责人的多维度、可交互深度分析工具，解决特定业务问题；支持维度组合与导出。
-          仅统计当前可见范围（{{ spaceLabel }}）· 周期 {{ data?.periodStart || '—' }} ~ {{ data?.periodEnd || '—' }}。
-        </div>
-      </div>
+      
       <div class="ts-page-head__extra">
         <el-button :loading="loading" @click="load">刷新</el-button>
         <el-button v-hasPermi="['ts:topic:export']" :disabled="!data?.rows?.length" @click="onExport">导出 Excel</el-button>
@@ -137,7 +131,6 @@
       </div>
     </div>
 
-    <div class="ts-tip-bar ts-tip-bar--dev">设计说明：专题分析 = 预置维度组合的参数化查询（专题 × 维度 × 周期 × 排序），不做自助 BI；<b>排名榜 Top 20，下钻明细 Top 50</b>，超出请缩小筛选范围；图表复用一期 ECharts。</div>
   </div>
 </template>
 

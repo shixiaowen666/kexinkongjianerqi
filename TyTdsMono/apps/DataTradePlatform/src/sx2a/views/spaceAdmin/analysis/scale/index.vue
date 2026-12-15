@@ -17,14 +17,7 @@
     <!-- 页头：标题 + 说明；右侧 周期 / 对比 / 指标 / 空间 / 查询（墨刀 050 右上） -->
     <div class="ts-page-head page-head scale-head">
       <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">生态业务规模与增长</div>
         <!-- R8-C3 UA-23：说明收成一行（范围 + 周期），长文说明进 tooltip -->
-        <div class="ts-page-head__desc page-head__desc">
-          {{ spaceLabel }} · 当期 {{ g?.periodStart || '—' }} ~ {{ g?.periodEnd || '—' }} vs {{ compare === 'YOY' ? '去年同期' : '上一周期' }} {{ g?.compareStart || '—' }} ~ {{ g?.compareEnd || '—' }}
-          <el-tooltip content="规模与增长指标：交易规模 / 用户规模 / 生态规模的同比、环比与目标达成；分母仅含当前可见范围。" placement="bottom">
-            <el-icon class="scale-head__help"><QuestionFilled /></el-icon>
-          </el-tooltip>
-        </div>
       </div>
       <div class="ts-page-head__extra scale-head__filters">
         <div class="scale-head__row">
@@ -140,7 +133,6 @@
       </div>
     </div>
 
-    <div class="ts-tip-bar">口径说明：同比 = 去年同期，环比 = 上一等长周期；<b>目标达成率 = 当期实际 / 目标</b>（本年命中年度目标，其他周期按覆盖月份目标按天折算）；贡献度与结构变化一次返回全部维度，上限 30 个，超出归入「其他」。</div>
 
     <!-- 维护经营目标：多字段表单 + 列表（档案类），按 docs/11 保留 el-drawer.ts-drawer -->
     <el-drawer v-model="target.visible" title="维护经营目标" size="640px" class="ts-drawer ts-drawer--fit target-drawer" destroy-on-close>

@@ -14,7 +14,6 @@
   <div v-loading="loading" class="resource-detail">
     <div class="ts-page-head page-head">
       <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">{{ d?.resourceName || '资源详情' }}</div>
         <div v-if="d" class="flex items-center gap-2 mt-1">
           <span class="ts-tag ts-tag--grey">{{ d.resourceCode }}</span>
           <span class="ts-tag">{{ dictLabel(ts_resource_type, d.resourceType) }}</span>

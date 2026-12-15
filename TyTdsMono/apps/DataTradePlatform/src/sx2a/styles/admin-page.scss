@@ -66,6 +66,12 @@
     gap: 8px;
   }
 }
+
+// 二期页头大标题已移除：仅剩操作区时靠右对齐
+.ts-page-head > .ts-page-head__extra:only-child {
+  margin-left: auto;
+}
+
 // 兼容：老页面 .page-head 自带 margin-bottom；放进 .ts-page 后由 gap 控制
 .page-head:not(.ts-page > .page-head) {
   margin-bottom: 16px;

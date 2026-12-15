@@ -17,10 +17,7 @@
   <div class="ts-page list-page insight-page">
     <!-- 页头：右侧周期切换 + 筛选 + 生成报告 -->
     <div class="ts-page-head page-head">
-      <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">需求洞察</div>
-        <div class="ts-page-head__desc page-head__desc">对需求数据进行多维度分析（热门领域 / 趋势 / 类型分布 / 同类需求 / 价格走势 / 供需缺口），结论由规则模板生成，可复核。</div>
-      </div>
+      
       <div class="ts-page-head__extra query-card head-filter">
         <el-radio-group v-model="query.period" @change="onPeriodChange">
           <el-radio-button value="7D">近 7 天</el-radio-button>
@@ -157,9 +154,6 @@
       </div>
     </div>
 
-    <div class="ts-tip-bar ts-tip-bar--dev">
-      <span>设计说明：统计直接基于需求库（ts_demand）与一期交易数据实时聚合；热点分析报告由规则模板自动生成，「生成需求热点分析报告」可生成正式 PDF（报告中心 · 专题模板）。</span>
-    </div>
 
     <!-- 069 领域需求明细 -->
     <el-dialog v-model="domain.visible" class="ts-dialog ts-dialog--lg domain-dialog" align-center destroy-on-close>

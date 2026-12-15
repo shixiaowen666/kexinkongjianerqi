@@ -13,12 +13,6 @@
 -->
 <template>
   <div class="ts-page list-page">
-    <div class="ts-page-head page-head">
-      <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">我的任务</div>
-        <div class="ts-page-head__desc page-head__desc">平台运营分派给您的任务：请在截止时间前受理并上传交付物；被驳回的交付物可重新上传新版本。</div>
-      </div>
-    </div>
 
     <div class="ts-card ts-card--tabs table-card">
       <el-tabs v-model="tab" @tab-change="search">
@@ -93,9 +87,6 @@
       <pagination v-show="total > 0" v-model:page="pageNum" v-model:limit="pageSize" :total="total" @pagination="load" />
     </div>
 
-    <div class="ts-tip-bar">
-      说明：受理后进入「进行中」；上传交付物并提交后由平台运营验收，被驳回可重新上传新版本（版本号自增）；逾期任务红字提示，请及时联系分派人。
-    </div>
 
     <!-- 任务详情（复用 P20 组件，伙伴视角） -->
     <task-detail-dialog ref="detailRef" mode="partner" @action="onDetailAction" @preview="preview" />

@@ -23,10 +23,7 @@
   <div class="ts-page list-page report-page">
     <!-- 页头 -->
     <div class="ts-page-head page-head">
-      <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">报告中心</div>
-        <div class="ts-page-head__desc page-head__desc">自动生成定期经营分析报告（日报 / 周报 / 月报 / 季报 / 专题），减少数据整理与报表制作人力成本；支持在线预览、导出与下载（下载链接 30 分钟有效）。</div>
-      </div>
+      
       <div class="ts-page-head__extra">
         <el-button v-hasPermi="['ts:report:generate']" type="primary" @click="openCreate()">立即生成报告</el-button>
       </div>
@@ -145,9 +142,6 @@
       </div>
     </div>
 
-    <div class="ts-tip-bar">
-      <span>规则说明：报告任务异步生成（排队 → 生成 → 完成），生成中可取消、失败可重试（≤3 次）；完成后可在线预览与下载，<b>下载链接 30 分钟有效</b>；删除任务将同时删除已生成文件，不可恢复。</span>
-    </div>
 
     <!-- 创建抽屉（长表单 ≥8 字段，保留抽屉） -->
     <el-drawer v-model="form.visible" title="生成报告" size="640px" destroy-on-close class="ts-drawer ts-drawer--fit report-create-drawer">

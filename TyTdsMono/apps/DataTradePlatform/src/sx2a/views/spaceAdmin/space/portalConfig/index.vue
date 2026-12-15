@@ -20,12 +20,9 @@
 <template>
   <div class="ts-page list-page">
     <div class="ts-page-head page-head">
-      <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">子空间门户配置</div>
-        <div class="ts-page-head__desc page-head__desc">每个子空间独立维护门户主题与展示内容，配置<b>保存即时生效</b>于门户端。门户栏目自由展示内容自动驱动渲染：有轮播图即展示 Banner，有推荐数商即展示数商专区。</div>
-      </div>
+      
+      <space-badge />
       <div class="ts-page-head__extra">
-        <space-badge />
         <el-button v-hasPermi="['ts:portalConfig:edit']" :disabled="!editable || !cfg?.configId" :loading="publishing" @click="publish">发布</el-button>
         <el-button v-hasPermi="['ts:portalConfig:edit']" :disabled="!editable" :loading="saving" @click="save">保存配置</el-button>
         <el-button v-hasPermi="['ts:portalConfig:preview']" type="primary" :disabled="!cfg" @click="preview">预览门户效果</el-button>
@@ -158,9 +155,6 @@
       </div>
     </el-form>
 
-    <div class="ts-tip-bar ts-tip-bar--dev">
-      <b>设计说明：</b>门户配置存储于 <b>ts_space_portal_config</b>（JSON：栏目 / Banner / 推荐位），C 端门户按空间 slug 动态渲染（URL <b>/space/{slug}</b>）；保存即时生效，「发布」记录发布时间并推进空间建设进度。
-    </div>
   </div>
 </template>
 

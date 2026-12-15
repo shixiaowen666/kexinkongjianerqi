@@ -18,10 +18,7 @@
 <template>
   <div class="ts-page list-page">
     <div class="ts-page-head page-head">
-      <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">需求库</div>
-        <div class="ts-page-head__desc page-head__desc">统一结构化录入与归档来自生态伙伴（客户）的需求信息；录入后进入部门待认领队列，认领后跟进、匹配资源并可转为线索。</div>
-      </div>
+      
       <div class="ts-page-head__extra">
         <el-button v-hasPermi="['ts:demand:add']" type="primary" @click="openForm()">+ 录入客户需求</el-button>
       </div>
@@ -156,9 +153,6 @@
       <pagination v-show="total > 0" v-model:page="pageNum" v-model:limit="pageSize" :total="total" @pagination="load" />
     </div>
 
-    <div class="ts-tip-bar">
-      <span>规则说明：需求库为<b>内部 CRM 性质的客户需求</b>（区别于门户交易需求）；状态流转 待认领 → 跟进中 → 已转线索 / 已关闭；<b>需求须发布到需求超市并经空间管理员审核通过后方可被认领</b>，未发布前仅录入人可见、可跟进；认领后他人不可再认领；已转为线索的需求移入「已转化」页签；数据权限复用部门范围。</span>
-    </div>
 
     <demand-form v-model="form.visible" :demand-id="form.id" @saved="afterChange" />
     <demand-detail-dialog v-model="detail.visible" :demand-id="detail.id" :initial-tab="detail.tab" @changed="afterChange" @edit="(id: number | string) => openForm({ demandId: id } as TsDemandVo)" />

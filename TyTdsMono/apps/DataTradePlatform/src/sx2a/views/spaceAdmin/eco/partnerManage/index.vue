@@ -13,12 +13,9 @@
 <template>
   <div class="ts-page list-page">
     <div class="ts-page-head page-head">
-      <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">伙伴管理</div>
-        <div class="ts-page-head__desc page-head__desc">分角色维度管理生态伙伴：数据提供方看数据贡献值，需求方看成单金额 / 数量，服务商看服务能力 / 次数 / 质量与稳定性。「暂停」「终止」的伙伴不可被分派任务。</div>
-      </div>
-      <div class="ts-page-head__extra"><space-badge /></div>
-    </div>
+      
+      <space-badge />
+</div>
 
     <div class="ts-card ts-card--tabs table-card">
       <el-tabs v-model="roleTab" @tab-change="onRoleChange">
@@ -107,9 +104,6 @@
       <pagination v-show="total > 0" v-model:page="pageNum" v-model:limit="pageSize" :total="total" @pagination="load" />
     </div>
 
-    <div class="ts-tip-bar ts-tip-bar--dev">
-      设计说明：贡献值 = 一期订单（Phase1OrderGateway 聚合）+ 手工录入贡献 + 评级 + 任务验收；评级与贡献记录写入合作记录（ts_partner_coop_log），分级调整写入评级流水（ts_partner_level_log）并同步伙伴档案「价值标签」。
-    </div>
 
     <!-- 贡献明细与评级记录（墨刀 039） -->
     <el-dialog v-model="contrib.visible" class="ts-dialog ts-dialog--lg contrib-dialog" align-center destroy-on-close append-to-body>

@@ -18,10 +18,7 @@
 <template>
   <div class="ts-page list-page">
     <div class="ts-page-head page-head">
-      <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">子空间运营中心<template v-if="ov?.space"> · <span class="opc-title-space">{{ ov.space.spaceName }}</span></template></div>
-        <div class="ts-page-head__desc page-head__desc">子空间运营管理员的工作台：开展本空间日常运营（上下架审核、内容维护、成员管理、空间数据一览）。可在此切换管理其他授权空间。</div>
-      </div>
+      
       <div class="ts-page-head__extra">
         <!-- 切换空间下拉（墨刀 008）：行业色点 + 空间名 + 状态 -->
         <el-dropdown trigger="click" class="opc-switch" @command="onSwitch">
@@ -201,7 +198,6 @@
       </div>
     </div>
 
-    <div class="ts-tip-bar">角色说明：子空间运营管理员可审批上下架、维护门户配置；运营专员仅可查看。成员来自平台账号体系（一期 sys_user），此处仅做空间级授权。</div>
 
     <!-- 空间成员管理（墨刀 009）：ts-dialog--lg + ts-table；保留「负责人」文案与「新增成员」按钮供 e2e -->
     <el-dialog v-model="memberDlg.visible" class="ts-dialog ts-dialog--lg space-member-dialog" align-center destroy-on-close @open="loadMembers">

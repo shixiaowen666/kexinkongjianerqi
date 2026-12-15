@@ -21,12 +21,9 @@
 <template>
   <div class="ts-page list-page">
     <div class="ts-page-head page-head">
-      <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">入驻与资质审核</div>
-        <div class="ts-page-head__desc page-head__desc">为数据提供方、需求方、服务商提供统一上入驻入口：在线填写信息、提交资质证明；审核通过后建立电子档案、开通账号与权限（HB-{行业}-xxxxx 编号 / 资质归档 / 授予卖方或服务商角色）。</div>
-      </div>
-      <div class="ts-page-head__extra"><space-badge /></div>
-    </div>
+      
+      <space-badge />
+</div>
 
     <!-- R10 UA-16：3 张统计卡改 stat-card--compact 横排（数字 + 标签 + 右侧说明），不再留白 -->
     <div class="ts-stat-grid" style="--ts-stat-cols: 3">
@@ -135,9 +132,6 @@
       <pagination v-show="total > 0" v-model:page="pageNum" v-model:limit="pageSize" :total="total" @pagination="load" />
     </div>
 
-    <div class="ts-tip-bar ts-tip-bar--dev">
-      <span>设计说明：<b>复用一期</b>企业认证流程（含审批），扩展「服务商」主体类型；资质材料清单按主体类型配置。审核通过后自动建档、开通账号并授予卖方 / 服务商角色；<b>全流程不涉及基础支撑平台</b>。</span>
-    </div>
 
     <!-- 编辑入驻申请（F-11：代录新建入口已移除，仅保留对待提交 / 被驳回申请的编辑；新入驻一律走门户 /space/{slug}/join） -->
     <el-dialog v-model="form.visible" title="编辑入驻申请" class="ts-dialog ts-dialog--lg entry-form-dialog" align-center destroy-on-close append-to-body>

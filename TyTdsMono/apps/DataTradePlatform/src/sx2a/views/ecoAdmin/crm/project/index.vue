@@ -19,10 +19,7 @@
 <template>
   <div class="ts-page list-page">
     <div class="ts-page-head page-head">
-      <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">项目管理</div>
-        <div class="ts-page-head__desc page-head__desc">商机赢单后自动生成待交付项目；制定里程碑计划、按周填报进度、上传交付物，验收通过后发起结项；超期自动标记延期。</div>
-      </div>
+      
       <div class="ts-page-head__extra">
         <el-button v-hasPermi="['ts:project:scan']" :loading="scanning" @click="handleOverdueScan">超期扫描</el-button>
         <el-button v-hasPermi="['ts:project:query']" @click="handleExport">导出</el-button>
@@ -125,9 +122,6 @@
       <pagination v-show="total > 0" v-model:page="pageNum" v-model:limit="pageSize" :total="total" @pagination="load" />
     </div>
 
-    <div class="ts-tip-bar">
-      规则说明：商机赢单后自动生成「待交付」项目；首次制定里程碑计划后进入「进行中」；计划结束日已过且未交付自动置「已延期」并通知负责人；验收 / 结项由部门负责人在「交付与结项」页确认；结项或终止后项目转为只读归档。
-    </div>
 
     <!-- 新建 / 编辑（≥8 字段 → --lg） -->
     <el-dialog v-model="form.visible" :title="form.data.projectId ? '编辑项目' : '新建项目'" class="ts-dialog ts-dialog--lg" align-center destroy-on-close append-to-body>

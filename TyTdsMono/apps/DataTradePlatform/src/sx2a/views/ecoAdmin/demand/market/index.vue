@@ -17,12 +17,6 @@
 -->
 <template>
   <div class="ts-page list-page">
-    <div class="ts-page-head page-head">
-      <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">需求超市</div>
-        <div class="ts-page-head__desc page-head__desc">需求归属部门可将本部门需求发布至需求超市，其他部门可认领并协同跟进；认领后他人不可再认领，可释放回队列。</div>
-      </div>
-    </div>
 
     <div class="ts-card ts-card--tabs table-card">
       <el-tabs v-model="tab" class="market-tabs" @tab-change="onTabChange">
@@ -151,9 +145,6 @@
       <pagination v-show="total > 0" v-model:page="pageNum" v-model:limit="pageSize" :total="total" :page-sizes="[12, 24, 48]" @pagination="load" />
     </div>
 
-    <div class="ts-tip-bar ts-tip-bar--dev">
-      <span>设计说明：需求超市 = 需求库的<b>跨部门共享视图</b>（发布后字段脱敏：隐藏提出方联系人 / 联系方式 / 预算）；认领产生协作记录，无独立新表；认领后仅认领人本人、其部门负责人或管理员可释放。</span>
-    </div>
 
     <market-demand-detail v-model="detail.visible" :demand-id="detail.id" @claim="(row) => { detail.visible = false; doClaim(row); }" @follow="(row) => { detail.visible = false; goLibrary(row); }" />
     <demand-detail-dialog v-model="libDetail.visible" :demand-id="libDetail.id" @changed="refreshAll" />

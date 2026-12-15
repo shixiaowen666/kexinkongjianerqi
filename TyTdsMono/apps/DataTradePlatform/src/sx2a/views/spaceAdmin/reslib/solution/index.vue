@@ -16,10 +16,7 @@
     <!-- ================= P12 列表 ================= -->
     <template v-else>
       <div class="ts-page-head page-head">
-        <div class="ts-page-head__main">
-          <div class="ts-page-head__title page-head__title">场景解决方案管理</div>
-          <div class="ts-page-head__desc page-head__desc">沉淀经过验证的行业解决方案文档，供业务人员快速参考、复用与对外宣讲；发布后在本空间门户「场景方案」栏目展示并可被需求引用。</div>
-        </div>
+        
         <div class="ts-page-head__extra">
           <el-button v-hasPermi="['ts:solution:add']" type="primary" icon="Plus" @click="openForm()">新建场景方案</el-button>
         </div>

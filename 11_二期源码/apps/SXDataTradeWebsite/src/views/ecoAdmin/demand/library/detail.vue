@@ -164,7 +164,6 @@
                 <el-button v-if="d.canToClue" v-hasPermi="['ts:demand:toClue']" @click="openToClue">转为商机线索</el-button>
               </div>
             </div>
-            <div class="ts-tip-bar ts-tip-bar--dev">设计说明：一期实现「标签匹配 + 行业过滤」规则引擎（行业一致 +40 · 标签命中每个 +15 · 类型匹配 +20 · 预算区间 +10 · 近 90 天成交 +15；每类 Top10），无需引入推荐算法。</div>
           </el-tab-pane>
 
           <!-- 认领记录 -->

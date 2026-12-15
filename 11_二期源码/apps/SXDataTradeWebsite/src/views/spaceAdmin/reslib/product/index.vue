@@ -20,14 +20,9 @@
     <!-- ================= P10 列表 ================= -->
     <template v-else>
       <div class="ts-page-head page-head">
-        <div class="ts-page-head__main">
-          <div class="ts-page-head__title page-head__title">数据产品目录</div>
-          <div class="ts-page-head__desc page-head__desc">本空间已上架数据产品的统一分类目录与检索；详情页含核心价值、典型场景、客户评价与 API 文档，降低业务人员的沟通与培训成本。</div>
-        </div>
-        <div class="ts-page-head__extra">
-          <space-badge />
-        </div>
-      </div>
+        
+        <space-badge />
+</div>
 
       <div class="ts-card table-card">
         <div class="ts-filter query-card" style="--ts-filter-cols: 4">

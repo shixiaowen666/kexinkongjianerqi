@@ -16,7 +16,6 @@
   <div v-loading="loading" class="product-detail">
     <div class="ts-page-head page-head">
       <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">{{ d?.productName || '产品详情' }}</div>
         <div v-if="d" class="flex items-center gap-2 mt-1">
           <span class="ts-tag ts-tag--grey">{{ d.productCode }}</span>
           <span class="ts-tag">{{ dictLabel(ts_delivery_mode, d.deliveryMode) }}</span>

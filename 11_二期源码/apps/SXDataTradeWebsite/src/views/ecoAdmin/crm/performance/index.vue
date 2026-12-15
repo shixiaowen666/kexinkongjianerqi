@@ -19,10 +19,7 @@
   <!-- R8-C3 UA-34：去 list-page（不再被 AppMain 内滚规则拉伸 table-card，2 行表后不留 300px 空白） -->
   <div class="ts-page perf-page">
     <div class="ts-page-head page-head">
-      <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">业绩分析</div>
-        <div class="ts-page-head__desc page-head__desc">统计每位业务人员、每个团队、每个渠道的商机转化率、成交金额、平均周期等核心业绩指标，支撑绩效管理与策略调整；数据范围按角色收敛（管理员全部 / 部门负责人本部门 / 业务员本人）。</div>
-      </div>
+      
       <div class="ts-page-head__extra query-card head-filter">
         <el-radio-group v-model="query.period" @change="onPeriodChange">
           <el-radio-button value="THIS_MONTH">本月</el-radio-button>
@@ -145,9 +142,6 @@
       <div v-if="tab === 'team' && target" class="ts-table-foot">目标达成口径：W6 经营目标为空间级总目标，按团队数均摊（{{ fmtAmount(rows[0]?.targetAmount) }} 元 / 团队）；团队级目标待甲方确认后再细化。</div>
     </div>
 
-    <div class="ts-tip-bar ts-tip-bar--dev">
-      <span>设计说明：全部基于 ts_clue / ts_opportunity / ts_project 实时聚合查询（独立统计 SQL，不受线索 / 商机默认列表过滤影响）；绩效评级 = 本期签约额相对榜首比例（S ≥80% / A ≥40% / B ≥15% / C 其余 / D 无商机），不做独立绩效系统。</span>
-    </div>
   </div>
 </template>
 

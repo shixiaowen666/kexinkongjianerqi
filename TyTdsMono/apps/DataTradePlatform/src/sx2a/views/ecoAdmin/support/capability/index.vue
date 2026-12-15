@@ -18,10 +18,7 @@
 <template>
   <div class="ts-page list-page">
     <div class="ts-page-head page-head">
-      <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">能力资源库</div>
-        <div class="ts-page-head__desc page-head__desc">梳理交易所内部能力与生态伙伴服务能力，目录化管理，供业务人员按项目需要快速检索与参考。</div>
-      </div>
+      
       <div class="ts-page-head__extra">
         <el-tooltip content="能力登记 / 编辑在「行业空间端 › 生态 › 能力目录」由运营维护，本页为只读检索" placement="bottom">
           <span class="ts-tag ts-tag--grey">只读检索 · 登记入口见生态能力目录</span>
@@ -149,9 +146,6 @@
       <pagination v-show="total > 0" v-model:page="pageNum" v-model:limit="pageSize" :total="total" :page-sizes="[12, 24, 48]" @pagination="load" />
     </div>
 
-    <div class="ts-tip-bar ts-tip-bar--dev">
-      <span>设计说明：<b>ts_capability</b> 一张表统一承载内部 / 生态能力（cap_source 区分）；生态能力的提供方 = 生态主体档案引用，与「生态能力目录」同源，避免两套数据。字段：名称 / 类型 / 服务内容 / 提供人（内部）或提供方（生态）/ 场景标签 / 合作方式。</span>
-    </div>
 
     <!-- 能力详情（墨刀 076） -->
     <el-dialog v-model="detail.visible" class="ts-dialog ts-dialog--md capability-detail-dialog" align-center destroy-on-close append-to-body>

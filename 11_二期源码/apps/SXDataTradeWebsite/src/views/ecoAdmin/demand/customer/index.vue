@@ -16,10 +16,7 @@
 <template>
   <div class="ts-page list-page customer-page">
     <div class="ts-page-head page-head">
-      <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">客户需求画像</div>
-        <div class="ts-page-head__desc page-head__desc">与「生态管理」打通：以客户名称归并需求库 × 商机 × 跟进记录（近 90 天），自动打标 高潜 / 稳定 / 流失预警；每日 01:10 自动刷新，可手动立即刷新。</div>
-      </div>
+      
       <div class="ts-page-head__extra">
         <el-button v-hasPermi="['ts:customerProfile:refresh']" type="primary" :loading="refreshing" @click="handleRefresh">立即刷新</el-button>
       </div>
@@ -117,9 +114,6 @@
       <pagination v-show="total > 0" v-model:page="pageNum" v-model:limit="pageSize" :total="total" @pagination="load" />
     </div>
 
-    <div class="ts-tip-bar ts-tip-bar--dev">
-      <span>设计说明：画像 = 生态主体档案 × 需求库 × 商机 / 跟进记录（近 90 天）自动聚合；高潜 = 近 90 天需求 ≥3 或预期 ≥50 万 或商机 ≥30 万；流失预警 = 60 天无触达 或 45 天内有需求但无跟进。查看完整联系人将记录敏感操作日志。</span>
-    </div>
 
     <!-- 072 画像详情弹窗 -->
     <el-dialog v-model="detail.visible" class="ts-dialog ts-dialog--xl customer-detail-dialog customer-detail-drawer" align-center destroy-on-close>

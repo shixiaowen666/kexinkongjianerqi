@@ -18,12 +18,9 @@
 <template>
   <div class="ts-page list-page">
     <div class="ts-page-head page-head">
-      <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">伙伴档案</div>
-        <div class="ts-page-head__desc page-head__desc">通过审核的入驻伙伴建立完整电子档案（资质材料、账号权限、能力、交易贡献），档案信息与生态能力目录、伙伴管理同源。联系方式默认脱敏，「查看完整」将留痕。</div>
-      </div>
+      
+      <space-badge />
       <div class="ts-page-head__extra">
-        <space-badge />
         <el-button v-hasPermi="['ts:partner:export']" @click="handleExport">导出档案清单</el-button>
       </div>
     </div>
@@ -124,9 +121,6 @@
       <pagination v-show="total > 0" v-model:page="pageNum" v-model:limit="pageSize" :total="total" @pagination="load" />
     </div>
 
-    <div class="ts-tip-bar ts-tip-bar--dev">
-      <span>设计说明：电子档案 = 入驻申请单归档 + <b>伙伴档案表</b>（关联平台账号、入驻认证记录），资质证照文件复用 OSS 存储。档案页为只读聚合视图 + 材料下载；资质到期前 30 天标为「即将到期」并站内提醒。</span>
-    </div>
 
     <!-- 伙伴电子档案抽屉（多页签，保留 ts-drawer） -->
     <el-drawer v-model="detail.visible" class="ts-drawer partner-archive-drawer" size="880px" destroy-on-close>

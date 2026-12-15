@@ -16,17 +16,7 @@
   <div class="ts-page list-page">
     <!-- 页头 -->
     <div class="ts-page-head page-head">
-      <div>
-        <div class="ts-page-head__title page-head__title">
-          <span class="dotc" :style="{ background: data?.themeColor || industryOf(data?.industryCode)?.color }" />
-          {{ data?.spaceName || '工作台' }}
-          <span v-if="data" class="text-xs text-gray-400 font-normal ml-2">{{ data.spaceCode }}</span>
-          <span v-if="data" :class="pillClass(data.spaceStatus)" class="ml-2">{{ dictLabel(ts_space_status, data.spaceStatus) }}</span>
-        </div>
-        <div class="ts-page-head__desc page-head__desc">
-          欢迎回来，{{ userStore.nickname }}。今日有 <b>{{ data?.todoTotal || 0 }}</b> 项待办；统计周期 {{ data?.periodStart }} ~ {{ data?.periodEnd }}，订单与交易额取自一期，其余为本空间二期数据。
-        </div>
-      </div>
+      
       <div class="ts-page-head__extra flex items-center gap-2">
         <el-select v-if="spaceStore.mySpaces.length > 1" v-model="spaceStore.currentSpaceId" placeholder="切换空间" style="width: 180px" @change="load">
           <el-option v-for="s in spaceStore.mySpaces" :key="s.spaceId" :label="s.spaceName" :value="String(s.spaceId)" />

@@ -14,12 +14,6 @@
 -->
 <template>
   <div class="ts-page list-page acceptance-page">
-    <div class="ts-page-head page-head">
-      <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">交付与结项</div>
-        <div class="ts-page-head__desc page-head__desc">项目负责人发起验收 / 结项后由部门负责人确认：验收通过 → 已交付；结项通过 → 已结项并归档只读。</div>
-      </div>
-    </div>
 
     <div class="ts-stat-grid" style="--ts-stat-cols: 4">
       <div v-for="t in TABS" :key="t.key" class="stat-card stat-card--clickable" :class="{ 'stat-card--active': tab === t.key }" @click="switchTab(t.key)">
@@ -81,7 +75,6 @@
       <pagination v-show="total > 0" v-model:page="pageNum" v-model:limit="pageSize" :total="total" @pagination="load" />
     </div>
 
-    <div class="ts-tip-bar"><b>说明：</b>验收 / 结项由项目负责人在「项目管理」详情发起，本页由本部门负责人或管理员确认（发起人不能自确认）；不通过须填写意见并退回项目负责人；结项通过后项目归档只读，并按沉淀规则生成场景方案草稿。</div>
 
     <!-- 确认弹窗（墨刀 108 / 110 同族） -->
     <el-dialog v-model="confirm.visible" class="ts-dialog ts-dialog--lg crm-acceptance-dialog" align-center destroy-on-close append-to-body :close-on-click-modal="false">

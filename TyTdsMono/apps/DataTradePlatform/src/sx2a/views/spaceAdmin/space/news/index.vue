@@ -12,12 +12,9 @@
 <template>
   <div class="ts-page list-page">
     <div class="ts-page-head page-head">
-      <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">子空间新闻</div>
-        <div class="ts-page-head__desc page-head__desc">维护本空间门户「新闻中心」内容：草稿 → 发布即在门户可见；可置顶（同空间 ≤3）、下线、删除（已发布需先下线）。</div>
-      </div>
+      
+      <space-badge />
       <div class="ts-page-head__extra">
-        <space-badge />
         <el-button v-if="portalNewsHref" @click="openPortal">访问门户新闻</el-button>
         <el-button v-hasPermi="['ts:spaceNews:add']" type="primary" @click="openForm()">+ 新增新闻</el-button>
       </div>
@@ -89,9 +86,6 @@
       <pagination v-show="total > 0" v-model:page="pageNum" v-model:limit="pageSize" :total="total" @pagination="load" />
     </div>
 
-    <div class="ts-tip-bar">
-      <span>规则说明：每个子空间独立一套新闻；管理员 / 运营负责人直接发布无需审核；<b>置顶同空间 ≤3 条</b>（超出由系统拦截）；已发布新闻须先下线才能删除；门户「新闻中心」仅展示已发布。</span>
-    </div>
 
     <!-- 新增 / 编辑 -->
     <el-dialog v-model="dlg.visible" class="ts-dialog ts-dialog--lg space-news-dialog" align-center destroy-on-close :close-on-click-modal="false" @closed="formRef?.resetFields()">

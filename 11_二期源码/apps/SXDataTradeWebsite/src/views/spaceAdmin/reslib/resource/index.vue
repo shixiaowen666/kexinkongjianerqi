@@ -20,14 +20,9 @@
     <!-- ================= P08 列表 ================= -->
     <template v-else>
       <div class="ts-page-head page-head">
-        <div class="ts-page-head__main">
-          <div class="ts-page-head__title page-head__title">数据资源目录</div>
-          <div class="ts-page-head__desc page-head__desc">面向内部业务人员：本空间已上架的数据资源（数据集 / API / 文件）统一分类目录，支持关键字搜索与条件筛选，附热度辅助选型。</div>
-        </div>
-        <div class="ts-page-head__extra">
-          <space-badge />
-        </div>
-      </div>
+        
+        <space-badge />
+</div>
 
       <div class="ts-card table-card">
         <div class="ts-filter query-card" style="--ts-filter-cols: 4">

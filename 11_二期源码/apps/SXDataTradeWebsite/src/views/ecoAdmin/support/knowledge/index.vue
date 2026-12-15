@@ -19,10 +19,7 @@
 <template>
   <div class="ts-page list-page">
     <div class="ts-page-head page-head">
-      <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">知识体系支撑</div>
-        <div class="ts-page-head__desc page-head__desc">九类知识统一管理：行业知识库、行业案例库、公司百科、业务指导、资源支撑、行业动态、专题培训、政策法规库、营销素材与工具库。支持全文检索与分类浏览。</div>
-      </div>
+      
       <div class="ts-page-head__extra">
         <el-button v-hasPermi="['ts:knowledge:add']" type="primary" @click="openForm()">+ 发布知识</el-button>
       </div>
@@ -43,7 +40,6 @@
           <el-checkbox v-model="query.mineOnly" @change="search">仅我的</el-checkbox>
         </div>
         <!-- R8 收尾 UA-31（部分）：实现细节说明属开发向，随 VITE_SHOW_DESIGN_NOTE 默认隐藏 -->
-        <span class="ts-tag ts-tag--grey ts-tip-bar--dev">全文检索基于数据库 LIKE 实现（一期）</span>
       </div>
 
       <!-- 积木 v3.1：ts-two-col--aside-left（左 200 右自适应）；保留 .knowledge-cols 语义类 -->
@@ -115,9 +111,6 @@
       </div>
     </div>
 
-    <div class="ts-tip-bar ts-tip-bar--dev">
-      <span>设计说明：九类知识 = <b>一个通用内容模型 ts_knowledge</b>（栏目、标题、富文本正文、附件、标签、发布人、状态），栏目预置九类；政策法规类额外以「摘要 / 标签 / 附件」承载解读与原文。置顶全局最多 3 条。</span>
-    </div>
 
     <knowledge-form v-model="form.visible" :knowledge-id="form.id" :default-column="activeColumn" @saved="refreshAll" />
     <knowledge-detail v-model="detail.visible" :knowledge-id="detail.id" @changed="refreshAll" @edit="(id: number | string) => openForm({ knowledgeId: id } as TsKnowledgeVo)" />

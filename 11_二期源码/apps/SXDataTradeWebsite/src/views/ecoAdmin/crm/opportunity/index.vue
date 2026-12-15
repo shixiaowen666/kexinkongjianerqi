@@ -20,10 +20,7 @@
 <template>
   <div class="ts-page list-page">
     <div class="ts-page-head page-head">
-      <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">商机管理</div>
-        <div class="ts-page-head__desc page-head__desc">线索负责人跟进中将有价值的线索转化为商机；按金额 / 赢单概率 / 行业推进「初步接触 → 需求确认 → 方案报价 → 商务谈判 → 赢单 / 输单」；赢单须关联一期订单并自动生成交付项目。</div>
-      </div>
+      
       <div class="ts-page-head__extra">
         <!-- R8 收尾 UA-33：视图切换改 ts-seg，与导出 / 新建按钮视觉分层 -->
         <el-radio-group v-model="view" class="ts-seg">
@@ -146,9 +143,6 @@
       </div>
     </div>
 
-    <div class="ts-tip-bar ts-tip-bar--dev">
-      设计说明：商机（阶段 pipeline、金额、赢单概率、来源线索）+ 阶段 / 跟进记录。赢单概率随阶段自动取默认值（<b>10 / 40 / 60 / 80 / 100%</b>），可在变更阶段时人工修正；赢单须关联一期订单，赢单后一键生成交付项目。内部协同：商机下所有沟通记录对「本部门 + 授权协同人」可见。
-    </div>
 
     <!-- 新建 / 编辑（094） -->
     <el-dialog v-model="form.visible" :title="form.data.opportunityId ? '编辑商机' : '新建商机'" class="ts-dialog ts-dialog--lg" align-center destroy-on-close append-to-body>

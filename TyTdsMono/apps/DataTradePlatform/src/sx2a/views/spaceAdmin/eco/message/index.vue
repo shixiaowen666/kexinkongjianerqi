@@ -16,12 +16,9 @@
 <template>
   <div class="ts-page list-page">
     <div class="ts-page-head page-head">
-      <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">消息中心</div>
-        <div class="ts-page-head__desc page-head__desc">平台与生态伙伴的统一沟通入口：审核结果、任务提醒、需求匹配与平台公告一站触达；点开即标记已读，顶栏角标同步更新。</div>
-      </div>
+      
+      <space-badge />
       <div class="ts-page-head__extra">
-        <space-badge />
         <el-button v-hasPermi="['ts:message:publish']" type="primary" @click="openPublish">+ 发布通知</el-button>
       </div>
     </div>
@@ -119,9 +116,6 @@
       </aside>
     </div>
 
-    <div class="ts-tip-bar ts-tip-bar--dev">
-      设计说明：复用一期 SysMessage 站内消息体系扩展：新增消息分类（通知 / 任务 / 审批 / 匹配 / 平台）与定向接收（角色 / 空间 / 指定用户），「审核结果」「任务分派」「任务逾期」「证照临期」等系统通知由业务事件自动触发，无需人工发布。
-    </div>
 
     <!-- 消息详情（墨刀 041 / 042） -->
     <el-dialog v-model="detail.visible" class="ts-dialog ts-dialog--md eco-message-dialog" align-center destroy-on-close append-to-body>

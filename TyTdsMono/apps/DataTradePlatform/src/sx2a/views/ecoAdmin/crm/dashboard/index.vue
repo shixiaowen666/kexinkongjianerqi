@@ -17,10 +17,7 @@
   <div class="ts-page list-page board-page">
     <!-- 页头：左标题 + 说明；右侧筛选（墨刀 101 右上「时间 / 应用筛选」） -->
     <div class="ts-page-head page-head">
-      <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">多维分析看板</div>
-        <div class="ts-page-head__desc page-head__desc">从时间、行业、区域、阶段、负责人维度交叉分析商机总量、转化率与签约额；点击维度行可下钻到商机列表。数据范围：{{ board?.scopeName || '—' }}。</div>
-      </div>
+      
       <div class="ts-page-head__extra board-head__filters query-card">
         <div class="board-head__row">
           <label class="ts-filter__label">时间</label>
@@ -133,7 +130,6 @@
       </div>
     </div>
 
-    <div class="ts-tip-bar ts-tip-bar--dev">设计说明：看板 = 预置维度的交叉统计（行业 / 区域 / 阶段 / 负责人 × 时间），接口 /trustspace/perf/board 实时聚合；数据范围按角色收敛（{{ board?.scopeName || '—' }}）；点击维度行 / 行业名可带参下钻到商机列表。</div>
   </div>
 </template>
 

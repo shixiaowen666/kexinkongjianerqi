@@ -19,12 +19,9 @@
 <template>
   <div class="ts-page list-page">
     <div class="ts-page-head page-head">
-      <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">任务协同与交付</div>
-        <div class="ts-page-head__desc page-head__desc">支持向指定生态伙伴（或内部同事）分派任务：资料补充、方案撰写、客户对接等，跟踪受理、交付物版本与验收，实现跨组织在线协作；截止已过且未完成的任务标红为「逾期」。</div>
-      </div>
+      
+      <space-badge />
       <div class="ts-page-head__extra">
-        <space-badge />
         <el-button v-hasPermi="['ts:task:scan']" :loading="scanning" class="btn-overdue-scan" @click="runOverdueScan">逾期扫描</el-button>
         <el-button v-hasPermi="['ts:task:assign']" type="primary" @click="openCreate">+ 分派任务</el-button>
       </div>
@@ -120,9 +117,6 @@
       <pagination v-show="total > 0" v-model:page="pageNum" v-model:limit="pageSize" :total="total" @pagination="load" />
     </div>
 
-    <div class="ts-tip-bar ts-tip-bar--dev">
-      设计说明：ts_task（任务）+ ts_task_deliverable（交付物）+ ts_task_log（协作记录）。任务分派触发消息中心定向通知；交付物走一期 OSS 上传；逾期扫描每日 09:00 自动执行（同日幂等），不引入独立项目管理引擎。
-    </div>
 
     <!-- 任务详情（墨刀 046；与伙伴侧共用组件） -->
     <task-detail-dialog ref="detailRef" mode="admin" @action="onDetailAction" @preview="preview" />

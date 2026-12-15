@@ -21,12 +21,9 @@
 <template>
   <div class="ts-page list-page">
     <div class="ts-page-head page-head">
-      <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">上架管理</div>
-        <div class="ts-page-head__desc page-head__desc">本空间全部数据资源、数据产品与数据需求的上架 / 审批 / 下架一站式管理；待审批对象置顶，管理员可在行内直接审核。</div>
-      </div>
+      
+      <space-badge />
       <div class="ts-page-head__extra">
-       <space-badge />
         <el-button v-if="tab !== 'DEMAND'" v-hasPermi="['ts:shelfAudit:export']" @click="handleExportAudit">导出审批清单</el-button>
         <el-button v-if="tab !== 'DEMAND'" v-hasPermi="['ts:shelf:export']" @click="handleExport">导出上架清单</el-button>
         <el-button v-if="tab !== 'DEMAND'" v-hasPermi="['ts:shelf:add', 'ts:shelf:batchAdd']" type="primary" @click="picker.visible = true">+ 发起上架</el-button>
@@ -202,9 +199,6 @@
       </template>
     </div>
 
-    <div class="ts-tip-bar">
-      <span>规则说明：审批通过仅改变对象在本空间门户的归属与展示，<b>不改变基础支撑平台的登记 / 凭证状态</b>；驳回须填写意见，申请人可在「我的申请」查看并重新发起；需求超市上架由需求域「需求库」或门户「发布需求」发起，审核在「数据需求」页签完成。</span>
-    </div>
 
     <!-- 我的申请 -->
     <el-dialog v-model="mine.visible" class="ts-dialog ts-dialog--lg" title="我的上下架申请" align-center destroy-on-close>

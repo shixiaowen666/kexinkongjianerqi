@@ -16,10 +16,7 @@
 <template>
   <div class="ts-page list-page pstat-page ts-page--free">
     <div class="ts-page-head page-head">
-      <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">项目数据统计与分析</div>
-        <div class="ts-page-head__desc page-head__desc">从全局视角统计项目健康度：按期交付率、合同金额、伙伴贡献与延期风险，支撑管理决策与运营优化；支持行业 / 区域 / 伙伴 / 时间四维下钻。数据范围：{{ ov?.scopeName || '—' }}。</div>
-      </div>
+      
       <div class="ts-page-head__extra query-card head-filter">
         <el-radio-group v-model="query.period" @change="onPeriodChange">
           <el-radio-button value="YEAR">本年</el-radio-button>
@@ -142,9 +139,6 @@
       </el-table>
     </div>
 
-    <div class="ts-tip-bar ts-tip-bar--dev">
-      <span>设计说明：健康度 = 按期交付 / 延期 / 风险标记综合判定（健康 = 进行中且无延期无风险）；基于 ts_project + 里程碑实时聚合（独立统计 SQL），不依赖线索 / 商机列表口径；导出 Excel 按当前周期 / 维度 / 状态 / 关键字筛选。</span>
-    </div>
   </div>
 </template>
 

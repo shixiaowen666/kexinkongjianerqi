@@ -87,3 +87,13 @@ curl -sk https://trustspace.example.com/prod-api/auth/code | head -c 60   # {"co
 ## 六、与非 K8S 部署的对应
 
 `docs/07-部署说明.md` 描述的是「Nginx + jar + systemd」单机/双机方式；本清单是其容器化等价物：`backend/script/docker/nginx/conf/nginx.conf` 的 `upstream server { 8080; 8081 }` 对应 `Service/trustspace-backend` 的多 Endpoint，`/prod-api/` location 等价迁移到前端容器 `nginx.conf`。两种方式共用同一份 jar 与 dist。
+
+## 七、2026-12-15 接入配置补充
+
+后端 ConfigMap 需补充 Phase1 鉴权与 4A 代理配置（未设置时默认值见 `Phase1AuthProperties`）：
+- `TS_PHASE1_AUTH_ENABLED=true`：开启二期 token → 一期 getInfo 校验；
+- `TS_PHASE1_BASE_URL=http://172.16.21.2:13003`：一期认证后端地址；
+- `TS_PHASE1_CLIENT_ID=e5cd7e4891bf95d1d19206ce24a7b32e`；
+- `TS_PHASE1_CONNECT_TIMEOUT_MS=3000`、`TS_PHASE1_READ_TIMEOUT_MS=5000`。
+
+前端独立构建时需注入：`VITE_APP_UNIFIED_LOGIN_URL`（4A authorize 地址，回调 20086）、`VITE_APP_CLIENT_ID`、`VITE_APP_BASE_API=/prod-api`。若将 A 类并入一期后台，一期 `DataTradePlatform` 构建还需保留 `VITE_APP_SX2_BASE_API=/sx2-api` 与代理目标（测试环境指向二期后端）。`10-backend.yaml` 中探针与多副本无状态论证不变；当前二期会话由 Redis 保存本地 Sa-Token，且每个请求经一期 getInfo 校验，依赖一期认证服务的高可用。

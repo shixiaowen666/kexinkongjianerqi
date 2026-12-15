@@ -15,17 +15,7 @@
   <div class="ts-page list-page cockpit-page">
     <!-- 页头：左标题 + 说明，右侧筛选（统计周期 / 对比 / 空间）—— 按墨刀 048 -->
     <div class="ts-page-head page-head cockpit-head">
-      <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">
-          <span class="dotc mr-2" :style="{ background: headColor }" />生态经营总览
-          <span v-if="overview" class="ts-tag ts-tag--grey ml-2">{{ overview.spaceName }}</span>
-        </div>
-        <div class="ts-page-head__desc page-head__desc">
-          面向管理层的一站式、可视化全局运营健康度视图。数据来源 = 一期交易域 + 二期生态 / 商机 / 资源库新域；
-          统计周期 {{ overview?.periodStart }} ~ {{ overview?.periodEnd }}，{{ compare === 'YOY' ? '同比' : '环比' }} {{ overview?.prevStart }} ~ {{ overview?.prevEnd }}；
-          分母仅含当前可见范围（{{ overview?.spaceCount || 0 }} 个空间），汇总至 {{ overview?.lastStatDate || '—' }}；在跟商机为实时。
-        </div>
-      </div>
+      
       <!-- R8-C3 UA-21：页头右侧只留「自动刷新 + 刷新 / 重算」；周期 / 对比 / 空间归一到下方一条 ts-toolbar -->
       <div class="ts-page-head__extra cockpit-head__actions">
         <el-tooltip :content="autoRefresh ? '自动刷新开启（60s）' : '自动刷新已关闭'">
@@ -151,7 +141,6 @@
       </div>
     </div>
 
-    <div class="ts-tip-bar">口径说明：订单数 / 交易额取一期订单（非 CLOSED），其余指标为本空间二期数据；<b>分母仅含当前可见范围</b>；日汇总每日 00:30 生成，当日可手动重算。</div>
   </div>
 </template>
 

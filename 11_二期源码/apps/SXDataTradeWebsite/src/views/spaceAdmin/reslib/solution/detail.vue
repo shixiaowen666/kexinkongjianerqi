@@ -15,7 +15,6 @@
   <div v-loading="loading" class="solution-detail">
     <div class="ts-page-head page-head">
       <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">{{ d?.solutionName || '场景方案详情' }}</div>
         <div v-if="d" class="flex items-center gap-2 mt-1">
           <span class="ts-tag ts-tag--grey">{{ d.solutionNo }}</span>
           <span :class="pillClass(d.publishStatus)">{{ dictLabel(ts_solution_status, d.publishStatus) }}</span>

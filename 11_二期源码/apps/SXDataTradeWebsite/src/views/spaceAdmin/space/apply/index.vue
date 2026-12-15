@@ -19,12 +19,9 @@
 <template>
   <div class="ts-page list-page">
     <div class="ts-page-head page-head">
-      <div class="ts-page-head__main">
-        <div class="ts-page-head__title page-head__title">空间创建申请</div>
-        <div class="ts-page-head__desc page-head__desc">审核通过后自动完成：①子空间档案创建 ②门户站点开通（动态渲染）③运营中心开通并授予空间管理员角色。</div>
-      </div>
+      
+      <space-badge />
       <div class="ts-page-head__extra">
-        <space-badge />
         <el-button v-hasPermi="['ts:spaceApply:add']" type="primary" @click="openForm()">+ 发起申请</el-button>
       </div>
     </div>
@@ -90,9 +87,6 @@
       <pagination v-show="total > 0" v-model:page="pageNum" v-model:limit="pageSize" :total="total" @pagination="load" />
     </div>
 
-    <div class="ts-tip-bar ts-tip-bar--dev">
-      <b>设计说明：</b>新建申请审批流 <b>SpaceApplyWorkflow</b>（一期 Warm-Flow 审批引擎复用）；审核通过后系统自动创建子空间档案、开通门户与运营中心并授予负责人「管理员」角色。全程留痕，支持驳回意见。
-    </div>
 
     <!-- 发起 / 编辑申请（墨刀 004）：ts-dialog--md + label-top -->
     <el-dialog v-model="form.visible" class="ts-dialog ts-dialog--md space-apply-form-dialog" align-center destroy-on-close append-to-body>
