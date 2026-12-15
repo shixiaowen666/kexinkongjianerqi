@@ -1,0 +1,23 @@
+{
+  "name": "trustspace-phase2-monorepo",
+  "private": true,
+  "version": "2.0.0",
+  "packageManager": "pnpm@10.28.1",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "lint:fix": "turbo run lint:fix",
+    "typecheck": "turbo run typecheck",
+    "dev:website": "pnpm --filter sx-data-trade-website dev",
+    "build:website": "pnpm --filter sx-data-trade-website build:prod",
+    "typecheck:website": "pnpm --filter sx-data-trade-website typecheck",
+    "clone-app": "node scripts/clone-app.mjs"
+  },
+  "devDependencies": {
+    "eslint": "9.39.1",
+    "prettier": "3.8.1",
+    "turbo": "^2.9.14",
+    "typescript": "~5.9.3"
+  }
+}

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <artifactId>kexinshujukongjian</artifactId>
+        <groupId>org.dromara</groupId>
+        <version>${revision}</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+
+    <modules>
+        <module>kexinshujukongjian-common-bom</module>
+        <module>kexinshujukongjian-common-social</module>
+        <module>kexinshujukongjian-common-core</module>
+        <module>kexinshujukongjian-common-doc</module>
+        <module>kexinshujukongjian-common-excel</module>
+        <module>kexinshujukongjian-common-idempotent</module>
+        <module>kexinshujukongjian-common-job</module>
+        <module>kexinshujukongjian-common-log</module>
+        <module>kexinshujukongjian-common-mail</module>
+        <module>kexinshujukongjian-common-mybatis</module>
+        <module>kexinshujukongjian-common-oss</module>
+        <module>kexinshujukongjian-common-ratelimiter</module>
+        <module>kexinshujukongjian-common-redis</module>
+        <module>kexinshujukongjian-common-satoken</module>
+        <module>kexinshujukongjian-common-security</module>
+        <module>kexinshujukongjian-common-sms</module>
+        <module>kexinshujukongjian-common-web</module>
+        <module>kexinshujukongjian-common-translation</module>
+        <module>kexinshujukongjian-common-sensitive</module>
+        <module>kexinshujukongjian-common-json</module>
+        <module>kexinshujukongjian-common-encrypt</module>
+        <module>kexinshujukongjian-common-tenant</module>
+        <module>kexinshujukongjian-common-websocket</module>
+        <module>kexinshujukongjian-common-sse</module>
+    </modules>
+
+    <artifactId>kexinshujukongjian-common</artifactId>
+    <packaging>pom</packaging>
+
+    <description>
+        common 通用模块
+    </description>
+
+</project>

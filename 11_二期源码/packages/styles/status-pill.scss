@@ -1,0 +1,74 @@
+/*
+  标题：      status-pill.scss
+  功能：      全局状态标签（浅底 + 同色文字）公共样式，统一五种状态语义色
+  说明：      抽离自各应用 src/assets/styles/status-pill.scss（内容与 DataTradePlatform 版一致）；
+              各应用在全局样式入口通过 @use '@trustspace/styles/status-pill.scss' 引入；
+              字典 css_class 对应取两段类名 status-pill status-pill--xxx
+  当前版本：   1.1
+  创建人：     沈鑫
+  创建信息：   Created by 沈鑫 on 2026-11-26
+  修改记录：
+  修改人：       沈鑫
+    -  2026-11-26：创建：自 DataTradePlatform 抽离为公共样式包 @trustspace/styles，DataProdDelivery / DataRightsRegister / TrustSpaceWeb 同步改为统一引用
+*/
+@use 'sass:color';
+
+// 语义文字色
+$status-pill-colors: (
+  normal: #177fff,
+  abnormal: #d83437,
+  processing: #3bd92c,
+  canceled: #888888,
+  pending: #ffbf36
+);
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 3px;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 400;
+  white-space: nowrap;
+  vertical-align: middle;
+  // 未指定语义色时的兜底（同注销灰）
+  color: #888888;
+  background: color.change(#888888, $alpha: 0.1);
+  border-color: transparent !important;
+}
+
+@each $name, $text-color in $status-pill-colors {
+  .status-pill--#{$name} {
+    // 背景为文字色的 10% 透明
+    color: $text-color !important;
+    background: color.change($text-color, $alpha: 0.1) !important;
+  }
+}
+
+// 可选：标签内前置圆点（8px，同语义色），由语义类通过 currentColor 自动取色
+.status-pill__dot {
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: currentcolor;
+  flex: none;
+}
+
+// 深色模式：文字色不变，底色提高到 16% 透明，避免在暗色界面过淡
+html.dark {
+  .status-pill {
+    background: color.change(#888888, $alpha: 0.16);
+  }
+
+  // 复合选择器提升权重，确保覆盖上面的基础兜底底色
+  @each $name, $text-color in $status-pill-colors {
+    .status-pill.status-pill--#{$name} {
+      background: color.change($text-color, $alpha: 0.16);
+    }
+  }
+}

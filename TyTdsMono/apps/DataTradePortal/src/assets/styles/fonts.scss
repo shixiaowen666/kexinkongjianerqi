@@ -1,0 +1,78 @@
+/**
+ * 标题：      fonts.scss
+ * 功能：      门户全局字体（阿里普惠体 3，对齐数据交易平台）
+ * 说明：      Regular / Medium 与平台同源；通过 --app-font-family 供业务页使用
+ * 修改记录：
+ *   - 2026-09-11：Regular 改为与平台一致的 AlibabaPuHuiTi-3-55-Regular；补充 700 字重映射
+ */
+@font-face {
+  font-family: 'Alibaba PuHuiTi 3';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/AlibabaPuHuiTi-3-55-Regular/AlibabaPuHuiTi-3-55-Regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Alibaba PuHuiTi 3';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/AlibabaPuHuiTi-3-65-Medium/AlibabaPuHuiTi-3-65-Medium.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Alibaba PuHuiTi 3';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/AlibabaPuHuiTi-3-65-Medium/AlibabaPuHuiTi-3-65-Medium.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Alibaba PuHuiTi 3';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/AlibabaPuHuiTi-3-65-Medium/AlibabaPuHuiTi-3-65-Medium.woff2') format('woff2');
+}
+
+:root {
+  --app-font-family: 'Alibaba PuHuiTi 3', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+body,
+#app,
+button,
+input,
+textarea,
+select {
+  font-family: var(--app-font-family);
+}
+
+.el-button,
+.el-input,
+.el-input__inner,
+.el-input__wrapper,
+.el-textarea__inner,
+.el-select,
+.el-form-item__label,
+.el-menu,
+.el-dialog,
+.el-table,
+.el-table .cell,
+.el-pagination,
+.el-tabs,
+.el-dropdown,
+.el-message,
+.el-notification {
+  font-family: var(--app-font-family);
+}
+
+.vxe-table,
+.vxe-table--render-default,
+.vxe-cell,
+.vxe-header--column,
+.vxe-body--column {
+  font-family: var(--app-font-family);
+}

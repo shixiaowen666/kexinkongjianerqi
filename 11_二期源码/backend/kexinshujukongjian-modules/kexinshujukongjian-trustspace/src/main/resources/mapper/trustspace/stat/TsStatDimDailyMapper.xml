@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  标题：      TsStatDimDailyMapper.xml
+  功能：      ts_stat_dim_daily 维度汇总 / 重算写入
+  说明：      标准 SQL，PG / 金仓兼容；spaceId 为 null 或 0 表示全部空间。
+  版本：v2.0.0-m1   创建：AI研发（W6）   日期：2026-12-12
+-->
+<mapper namespace="org.dromara.trustspace.stat.mapper.TsStatDimDailyMapper">
+
+    <select id="sumByDim" resultType="org.dromara.trustspace.stat.domain.vo.TsStatDistributionVo">
+        select dim_value                        as dimValue,
+               max(dim_name)                    as dimName,
+               coalesce(sum(order_count), 0)    as orderCount,
+               coalesce(sum(order_amount), 0)   as orderAmount,
+               coalesce(sum(demand_count), 0)   as demandCount,
+               coalesce(sum(partner_count), 0)  as partnerCount
+          from ts_stat_dim_daily
+         where dim_type = #{dimType}
+           and stat_date between #{from} and #{to}
+        <if test="spaceId != null and spaceId != 0"> and space_id = #{spaceId}</if>
+         group by dim_value
+         order by orderAmount desc, orderCount desc, dim_value asc
+    </select>
+
+    <delete id="deleteByDate">
+        delete from ts_stat_dim_daily where stat_date = #{statDate}
+    </delete>
+
+    <insert id="insertRow" parameterType="org.dromara.trustspace.stat.domain.TsStatDimDaily">
+        insert into ts_stat_dim_daily (stat_date, space_id, dim_type, dim_value, dim_name, order_count, order_amount, demand_count, partner_count, update_time)
+        values (#{statDate}, #{spaceId}, #{dimType}, #{dimValue}, #{dimName}, #{orderCount}, #{orderAmount}, #{demandCount}, #{partnerCount}, #{updateTime})
+    </insert>
+</mapper>

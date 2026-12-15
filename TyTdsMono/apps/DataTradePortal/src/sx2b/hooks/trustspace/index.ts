@@ -1,0 +1,1 @@
+export { useSpaceTheme } from './useSpaceTheme';

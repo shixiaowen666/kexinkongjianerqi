@@ -1,0 +1,147 @@
+.filter-result-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 16px 0;
+
+  &__main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+  }
+
+  &__count {
+    margin: 0;
+    flex-shrink: 0;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 32px;
+    color: #999999;
+  }
+
+  &__num {
+    font-weight: 400;
+    font-size: 18px;
+    color: #177fff;
+  }
+
+  &__filters {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  &__tags {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__clear {
+    flex-shrink: 0;
+    margin-left: auto;
+    padding: 0;
+    border: none;
+    background: transparent;
+    font-size: 14px;
+    line-height: 32px;
+    color: #8c8c8c;
+    cursor: pointer;
+
+    &:hover {
+      color: #177fff;
+    }
+  }
+
+  &__actions {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 25px;
+  }
+
+  :deep(.sort-select) {
+    width: 220px;
+
+    .el-select__wrapper {
+      min-height: 32px;
+      height: 32px;
+      box-sizing: border-box;
+    }
+
+    .el-select__placeholder,
+    .el-select__selected-item {
+      color: #7c7c7c;
+    }
+  }
+
+  :deep(.date-picker.el-range-editor.el-input__wrapper) {
+    width: 240px !important;
+
+    .el-range-input,
+    .el-range-separator,
+    .el-range__icon {
+      color: #7c7c7c;
+    }
+
+    .el-range-input::placeholder {
+      color: #7c7c7c;
+    }
+  }
+}
+
+.filter-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 16px;
+  background: #f0f0f0;
+  box-sizing: border-box;
+
+  &__text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    line-height: 1.4;
+    color: #595959;
+  }
+
+  &__close {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    font-size: 14px;
+    line-height: 1;
+    color: #8c8c8c;
+    cursor: pointer;
+
+    &:hover {
+      color: #177fff;
+    }
+  }
+}
+
+@media (max-width: 992px) {
+  .filter-result-bar {
+    flex-direction: column;
+  }
+}

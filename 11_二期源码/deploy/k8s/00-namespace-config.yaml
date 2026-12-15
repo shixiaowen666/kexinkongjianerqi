@@ -1,0 +1,44 @@
+# 标题：      deploy/k8s/00-namespace-config.yaml
+# 功能：      命名空间 + 后端非敏感配置（ConfigMap）+ 敏感配置模板（Secret，占位值上线前替换）
+# 说明：      数据库 / Redis / 对象存储均为集群外或独立有状态服务，这里只放连接信息；后端与前端均为无状态 Deployment。
+# 当前版本：   1.0   创建信息：AI研发（架构师） 2026-12-13
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: trustspace
+  labels:
+    app.kubernetes.io/part-of: trustspace-phase2
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: trustspace-backend-config
+  namespace: trustspace
+data:
+  SPRING_PROFILES_ACTIVE: "prod"
+  TZ: "Asia/Shanghai"
+  # 数据库（KingbaseES V8R6 PG 兼容模式 / PostgreSQL 16）
+  TS_DB_HOST: "pg.trustspace.svc.cluster.local"     # 或外部地址
+  TS_DB_PORT: "5432"                                 # 金仓默认 54321
+  TS_DB_NAME: "trustspace"
+  # Redis
+  SPRING_DATA_REDIS_HOST: "redis.trustspace.svc.cluster.local"
+  SPRING_DATA_REDIS_PORT: "6379"
+  # 报告文件必须走对象存储（多副本无共享盘）
+  TS_REPORT_STORE: "oss"
+  # 一期数据接入：local 读镜像表 / remote 调一期接口
+  TRUSTSPACE_PHASE1_MODE: "local"
+  # JVM
+  JAVA_OPTS: "-Xms1g -Xmx2g -XX:MaxMetaspaceSize=256m -Dfile.encoding=UTF-8 -Duser.timezone=Asia/Shanghai"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: trustspace-backend-secret
+  namespace: trustspace
+type: Opaque
+stringData:
+  # ★ 上线前替换；建议改用 SealedSecret / External Secrets
+  TS_DB_USER: "trustspace"
+  TS_DB_PASSWORD: "CHANGE_ME"
+  TS_REDIS_PASSWORD: "CHANGE_ME"

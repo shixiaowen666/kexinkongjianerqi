@@ -1,0 +1,14 @@
+{
+  "name": "@trustspace/hooks",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "index.ts",
+  "types": "index.ts",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0",
+    "markdown-it": "^14.0.0"
+  }
+}

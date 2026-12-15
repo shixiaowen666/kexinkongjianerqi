@@ -1,0 +1,20 @@
+---
+description: 生成/写入文件时使用 UTF-8，避免中文乱码
+alwaysApply: true
+---
+
+# 文件编码规范
+
+本仓库含大量中文注释与 UI 文案，**所有新建或改写的源文件必须使用 UTF-8（无 BOM）**，禁止产生乱码。
+
+## 必须遵守
+
+- 含中文的文件写入后，必须用 Node 验证磁盘编码；不能只看编辑器预览。
+- 在 Windows 上，Cursor Write / StrReplace 有时会把中文写成 GBK 字节。若自检失败，用 Node fs.writeFileSync 重写；脚本内中文用 \\uXXXX 转义。
+- 在 Windows 上不要用 PowerShell Set-Content 批量处理含中文源文件。
+
+## 写入后自检
+
+```bash
+node scripts/check-utf8.js path/to/file.js
+```

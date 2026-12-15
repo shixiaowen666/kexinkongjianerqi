@@ -1,0 +1,18 @@
+{
+  "name": "@trustspace/api",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "index.ts",
+  "types": "index.ts",
+  "exports": {
+    ".": "./index.ts",
+    "./auth": "./utils/auth.ts",
+    "./cache": "./utils/cache.ts",
+    "./download": "./utils/download.ts",
+    "./sse": "./utils/sse.ts"
+  },
+  "peerDependencies": {
+    "@vueuse/core": ">=14.0.0",
+    "vue": "^3.5.0"
+  }
+}

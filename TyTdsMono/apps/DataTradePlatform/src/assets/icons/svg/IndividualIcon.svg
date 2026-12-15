@@ -1,0 +1,15 @@
+<svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="&#228;&#184;&#170;&#228;&#186;&#186;&#232;&#174;&#164;&#231;&#156;&#159;" clip-path="url(#clip0_1515_1925)">
+<path id="Rectangle 339" d="M13 30H88V80C88 81.1046 87.1046 82 86 82H15C13.8954 82 13 81.1046 13 80V30Z" fill="#2176FF"/>
+<path id="Rectangle 340" d="M13 20C13 18.8954 13.8954 18 15 18H86C87.1046 18 88 18.8954 88 20V30H13V20Z" fill="#E3EEFE"/>
+<circle id="Ellipse 10" cx="32" cy="48" r="8" fill="white"/>
+<rect id="Rectangle 341" x="51" y="44" width="22" height="4" fill="white"/>
+<rect id="Rectangle 342" x="51" y="54" width="14" height="4" fill="white"/>
+<path id="Subtract" d="M35 59C41.0641 59 45.9811 63.9069 45.999 69.9668H18.001C18.0189 63.9069 22.9359 59 29 59H35Z" fill="white"/>
+</g>
+<defs>
+<clipPath id="clip0_1515_1925">
+<rect width="100" height="100" fill="white"/>
+</clipPath>
+</defs>
+</svg>

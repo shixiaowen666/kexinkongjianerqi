@@ -1,0 +1,26 @@
+<svg width="58" height="56" viewBox="0 0 58 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 495" filter="url(#filter0_d_695_2939)">
+<path id="Vector" d="M34.875 18.2165C34.275 18.1413 33.675 18.5173 33.6 19.194C33.525 19.7955 33.975 20.397 34.575 20.4722C34.575 20.4722 36.6 20.7729 36.75 22.5022C36.825 23.1037 37.275 23.5549 37.875 23.5549H38.025C38.625 23.4797 39.075 22.9534 39 22.3519C38.7 19.4947 36.15 18.4421 34.875 18.2165Z" fill="url(#paint0_linear_695_2939)"/>
+<path id="Vector_2" d="M51.675 8.14099H34.425L29.55 2.27633C29.325 2.05077 29.025 1.90039 28.65 1.90039H16.125C14.325 1.90039 12.9 3.32896 12.9 5.13347V38.6673C12.9 40.4718 14.325 41.9004 16.125 41.9004H51.675C53.475 41.9004 54.9 40.4718 54.9 38.6673V11.3741C54.9 9.64475 53.475 8.14099 51.675 8.14099ZM37.65 30.7726L37.35 33.9305C37.275 34.7575 36.6 35.359 35.775 35.359H31.95C31.125 35.359 30.45 34.7575 30.375 33.9305L30.15 30.7726C27.225 29.344 25.275 26.3365 25.275 23.0282C25.275 18.2914 29.175 14.3816 33.9 14.3816C38.625 14.3816 42.525 18.2914 42.525 23.0282C42.525 26.3365 40.575 29.344 37.65 30.7726Z" fill="url(#paint1_linear_695_2939)"/>
+</g>
+<defs>
+<filter id="filter0_d_695_2939" x="2.43187e-05" y="0.00039053" width="57.8" height="55.8" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dx="-5" dy="6"/>
+<feGaussianBlur stdDeviation="3.95"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.54902 0 0 0 0 0.435294 0 0 0 0 0.972549 0 0 0 0.24 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_695_2939"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_695_2939" result="shape"/>
+</filter>
+<linearGradient id="paint0_linear_695_2939" x1="36.3" y1="18.207" x2="36.3" y2="23.5549" gradientUnits="userSpaceOnUse">
+<stop stop-color="#8C6FF8" stop-opacity="0.78"/>
+<stop offset="1" stop-color="#8B6EF6"/>
+</linearGradient>
+<linearGradient id="paint1_linear_695_2939" x1="33.9" y1="1.90039" x2="33.9" y2="41.9004" gradientUnits="userSpaceOnUse">
+<stop stop-color="#8C6FF8" stop-opacity="0.78"/>
+<stop offset="1" stop-color="#8B6EF6"/>
+</linearGradient>
+</defs>
+</svg>

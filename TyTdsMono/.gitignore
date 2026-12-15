@@ -1,0 +1,74 @@
+# dependencies
+node_modules
+
+# logs
+logs
+*.log
+pnpm-debug.log*
+
+# build
+dist
+build
+coverage
+
+# turbo
+.turbo
+
+# vite
+.vite
+
+# cache
+.cache
+
+# env
+.env.local
+.env.*.local
+
+# mac
+.DS_Store
+
+# windows
+Thumbs.db
+
+# editor
+.idea
+# .vscode
+
+# temp
+.temp
+.tmp
+
+# AI tools
+.superpowers
+
+# auto-generated
+.eslintrc-auto-import.json
+
+# typescript
+*.tsbuildinfo
+
+# AI
+docs/*
+.comate
+.cursor
+.turbo
+
+dist.zip
+
+apps/DataProdDelivery/DataProdDelivery
+apps/DataProdDelivery/DataProdDelivery.zip
+
+apps/DataRightsRegister/DataRightsRegister
+apps/DataRightsRegister/DataRightsRegister.zip
+
+apps/DataTradePlatform/DataTradePlatform
+apps/DataTradePlatform/DataTradePlatform.zip
+
+apps/DataTradePortal/DataTradePortal
+apps/DataTradePortal/DataTradePortal.zip
+
+apps/SXDataTradeWebsite/SXDataTradeWebsite
+apps/SXDataTradeWebsite/SXDataTradeWebsite.zip
+
+apps/TrustSpaceWeb/trustspace-web
+apps/TrustSpaceWeb/trustspace-web.zip

@@ -1,0 +1,50 @@
+/**
+ * 标题：      accountVerification/layout.scss
+ * 功能：      主体认证模块统一页面布局变量与 mixin
+ * 说明：      供 placeholder、approvalStatus、verificationWizardBase 等页面 @use；
+ *            不写入全局 assets/styles/index.scss，按需在页面内引入
+ * 开发信息：   Created by 郭旭东 2026-07-01
+ * 迁移说明：   2026-07-22 自 views/accountVerification/styles 迁入
+ */
+
+// 主体认证模块统一页面布局（与 placeholder 页保持一致）
+
+$verification-page-padding-y: 24px;
+$verification-page-padding-x: 198px;
+$verification-page-padding-x-mobile: 16px;
+$verification-content-max-width: 1524px;
+$verification-panel-padding: 16px 22px;
+$verification-card-min-width: 476px;
+$verification-card-gap: 24px;
+$verification-page-bg: #f5f7fa;
+$verification-panel-radius: 8px;
+$verification-panel-bg: #fff;
+$verification-breakpoint: 960px;
+
+@mixin verification-page-shell {
+  padding: $verification-page-padding-y $verification-page-padding-x;
+  background: $verification-page-bg;
+  box-sizing: border-box;
+
+  @media (max-width: $verification-breakpoint) {
+    padding: $verification-page-padding-y $verification-page-padding-x-mobile;
+  }
+}
+
+@mixin verification-content-inner {
+  max-width: $verification-content-max-width;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+@mixin verification-panel {
+  background: $verification-panel-bg;
+  border-radius: $verification-panel-radius;
+  min-width: $verification-card-min-width;
+  box-sizing: border-box;
+
+  @media (max-width: $verification-breakpoint) {
+    min-width: 0;
+  }
+}

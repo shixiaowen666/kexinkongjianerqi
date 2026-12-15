@@ -1,0 +1,29 @@
+{
+  "name": "@trustspace/components",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "index.ts",
+  "types": "index.ts",
+  "exports": {
+    ".": "./index.ts",
+    "./AuditTimeline": "./AuditTimeline/index.vue",
+    "./PageQueryForm": "./PageQueryForm/index.vue",
+    "./AgreementPreview": "./AgreementPreview/index.vue",
+    "./Desensitize": "./Desensitize/index.vue",
+    "./BatchAudit": "./BatchAudit/index.vue",
+    "./BatchAudit/BatchAuditButton": "./BatchAudit/BatchAuditButton.vue",
+    "./BatchAudit/useBatchAudit": "./BatchAudit/useBatchAudit.ts",
+    "./BatchAudit/types": "./BatchAudit/types.ts",
+    "./TimeRangeText": "./TimeRangeText/index.vue",
+    "./TimeRangeText/types": "./TimeRangeText/types.ts",
+    "./BackBar": "./BackBar/index.vue",
+    "./BackBar/types": "./BackBar/types.ts",
+    "./StatusPillSelect": "./StatusPillSelect/index.vue"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0",
+    "element-plus": "^2.13.0",
+    "@element-plus/icons-vue": "^2.3.0",
+    "docx-preview": "^0.3.6"
+  }
+}

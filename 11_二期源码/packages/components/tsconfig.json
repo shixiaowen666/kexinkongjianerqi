@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.tsbuildinfo",
+    "paths": {
+      "vue": ["../../apps/DataTradePlatform/node_modules/vue"],
+      "vue/*": ["../../apps/DataTradePlatform/node_modules/vue/*"],
+      "element-plus": ["../../apps/DataTradePlatform/node_modules/element-plus"],
+      "element-plus/*": ["../../apps/DataTradePlatform/node_modules/element-plus/*"]
+    }
+  },
+  "include": ["./**/*.ts", "./**/*.vue", "./env.d.ts"],
+  "exclude": ["node_modules", "dist"]
+}

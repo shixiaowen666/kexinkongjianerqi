@@ -1,0 +1,239 @@
+.resource-detail {
+  flex: 1;
+  box-sizing: border-box;
+  padding: 28px 24px 40px;
+  background: #f3f6fb;
+}
+
+.resource-detail__inner {
+  max-width: 1550px;
+  min-height: 400px;
+  margin: 0 auto;
+}
+
+.detail-header {
+  padding: 24px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  background: #ffffff;
+
+  &__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  &__provider {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  &__logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    object-fit: cover;
+  }
+
+  &__provider-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: #262626;
+  }
+
+  &__provider-id {
+    font-size: 14px;
+    font-weight: 400;
+    color: #8c8c8c;
+  }
+
+  &__merchant-btn {
+    flex-shrink: 0;
+    height: 36px;
+    padding: 0 16px;
+    border: 1px solid #177fff;
+    border-radius: 8px;
+    background: #ffffff;
+    font-size: 14px;
+    font-weight: 500;
+    color: #177fff;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    &:hover {
+      background: #ebf3ff;
+    }
+  }
+
+  &__title {
+    margin: 0 0 16px;
+    font-size: 28px;
+    font-weight: 600;
+    color: #262626;
+    line-height: 1.4;
+  }
+
+  &__desc {
+    margin: 0 0 20px;
+    font-size: 16px;
+    font-weight: 400;
+    color: #595959;
+    line-height: 1.8;
+  }
+}
+
+.action-btn {
+  height: 40px;
+  padding: 0 24px;
+  border: 1px solid #d9d9d9;
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 16px;
+  font-weight: 500;
+  color: #404040;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &--primary {
+    border-color: #177fff;
+    background: #177fff;
+    color: #ffffff;
+
+    &:hover {
+      background: #0f6fe0;
+      border-color: #0f6fe0;
+    }
+  }
+}
+
+.detail-section {
+  padding: 24px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  background: #ffffff;
+
+  &__title {
+    position: relative;
+    margin: 20px 0 20px;
+    padding-left: 12px;
+    font-size: 20px;
+    font-weight: 600;
+    color: #262626;
+    line-height: 1.4;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 4px;
+      height: 18px;
+      border-radius: 2px;
+      background: #177fff;
+      transform: translateY(-50%);
+    }
+  }
+
+  &__subtitle {
+    margin: 0 0 16px;
+    font-size: 14px;
+    font-weight: 400;
+    color: #595959;
+    line-height: 1.4;
+  }
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px 32px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #fafafa;
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  line-height: 1.5;
+
+  &__label {
+    flex-shrink: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #404040;
+  }
+
+  &__value {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    font-weight: 400;
+    color: #262626;
+  }
+}
+
+.detail-table {
+  width: 100%;
+  border: none;
+  border-radius: 0;
+
+  :deep(.el-table__header th) {
+    height: 44px;
+    background: #f0f0f0 !important;
+    color: #262626;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  :deep(.el-table__inner-wrapper::before) {
+    display: none;
+  }
+
+  :deep(th.el-table__cell),
+  :deep(td.el-table__cell) {
+    border: none;
+  }
+}
+
+.pagination-wrap {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 20px;
+
+  :deep(.pagination-container) {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+  }
+}
+
+@media (max-width: 1200px) {
+  .info-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .detail-header {
+    &__top {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  .info-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

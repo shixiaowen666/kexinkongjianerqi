@@ -1,0 +1,23 @@
+{
+  "name": "@trustspace/eslint-config",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "vue.js",
+  "exports": {
+    ".": "./vue.js",
+    "./vue": "./vue.js",
+    "./prettier": "./prettier.config.mjs"
+  },
+  "dependencies": {
+    "@vue/eslint-config-prettier": "10.2.0",
+    "@vue/eslint-config-typescript": "14.6.0",
+    "eslint-plugin-prettier": "5.5.5",
+    "eslint-plugin-vue": "9.33.0",
+    "globals": "17.4.0"
+  },
+  "peerDependencies": {
+    "eslint": ">=9.0.0",
+    "prettier": ">=3.0.0",
+    "typescript": ">=5.0.0"
+  }
+}

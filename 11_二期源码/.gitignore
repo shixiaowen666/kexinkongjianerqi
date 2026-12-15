@@ -1,0 +1,26 @@
+# 临时解压的参考材料（一期代码/原型/UI），不入库
+# 一期代码包过大不入库；PRD 与原型必须入库供 Worker 阅读（架构师 2026-12-12 修正）
+_materials/phase1/
+_materials/**/__MACOSX/
+_materials/**/.DS_Store
+# 系统/编辑器
+.DS_Store
+__MACOSX/
+.idea/
+# 依赖与构建
+node_modules/
+dist/
+target/
+# backend
+backend/**/target/
+backend/logs/
+backend/**/*.log
+*.iml
+
+# 前端构建产物（vite outDir）
+apps/SXDataTradeWebsite/SXDataTradeWebsite/
+
+# 浏览器联调截图
+backend/script/smoke/shots/
+__pycache__/
+.local/

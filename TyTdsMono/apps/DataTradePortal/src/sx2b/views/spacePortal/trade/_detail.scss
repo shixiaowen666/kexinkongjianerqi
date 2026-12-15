@@ -1,0 +1,41 @@
+/**
+ * 标题：      spacePortal/trade/_detail.scss
+ * 功能：      产品 / 资源详情页共用样式（只用 var(--sp-*) 取色）
+ * 当前版本：   2.1
+ * 创建信息：   AI研发（W2） 2026-12-11
+ * 修改记录：   2026-12-12 AI研发（W2）移动端断点；2026-12-14 R8-D（UA-46/78）面议走品牌色、meta 行换行、descriptions 13px、related 卡 auto-fill
+ */
+.sp-detail {
+  max-width: 1200px;
+  margin: 0 auto 48px;
+  padding: 0 24px;
+  min-height: 60vh;
+  &__crumb { padding: 16px 0; font-size: 13px; color: var(--sp-text-secondary); a { color: var(--sp-text-secondary); text-decoration: none; &:hover { color: var(--sp-brand); } } span { color: var(--sp-text); } }
+  &__head { display: grid; grid-template-columns: 1fr 280px; gap: 24px; padding: 28px; background: #fff; border-radius: 12px; border: 1px solid var(--sp-border-light); }
+  &__tags { display: flex; gap: 8px; margin-bottom: 12px; }
+  &__title { margin: 0 0 10px; font-size: 26px; font-weight: 600; color: var(--sp-text); }
+  &__summary { margin: 0 0 16px; font-size: 14px; color: var(--sp-text-regular); line-height: 1.8; }
+  &__meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 20px; font-size: 13px; line-height: 20px; color: var(--sp-text-secondary); .link { color: var(--sp-brand); cursor: pointer; } }
+  &__side { display: flex; flex-direction: column; gap: 10px; padding-left: 24px; border-left: 1px solid var(--sp-border-light); }
+  &__price { font-size: 30px; font-weight: 700; color: var(--sp-brand); &.is-neg { font-size: 24px; font-weight: 600; color: var(--sp-brand-dark); } }
+  &__order.el-button { background: var(--sp-brand); border-color: var(--sp-brand); &:hover { background: var(--sp-brand-dark); border-color: var(--sp-brand-dark); } }
+  &__consult.el-button { margin-left: 0; color: var(--sp-brand); border-color: var(--sp-brand); }
+  &__hint { font-size: 12px; color: var(--sp-text-secondary); }
+  &__body { margin-top: 20px; padding: 8px 28px 28px; background: #fff; border-radius: 12px; border: 1px solid var(--sp-border-light); }
+}
+.tag { padding: 2px 10px; border-radius: 4px; font-size: 12px; background: var(--sp-page-bg); color: var(--sp-text-regular); &--type { background: var(--sp-brand-light); color: var(--sp-brand-dark); } &--heat { background: var(--el-color-danger-light-9); color: var(--el-color-danger); } &--sm { margin-left: 6px; padding: 0 6px; } }
+.pre { margin: 0; padding: 16px; border-radius: 8px; background: var(--sp-page-bg); font-size: 13px; line-height: 1.8; color: var(--sp-text); white-space: pre-wrap; word-break: break-all; font-family: inherit; &--code { font-family: Menlo, Consolas, monospace; font-size: 12px; } }
+.sub-title { margin-bottom: 8px; font-size: 14px; font-weight: 600; color: var(--sp-text); }
+.scene-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.scene { padding: 14px 16px; border-radius: 8px; background: var(--sp-brand-light); &__title { font-weight: 600; color: var(--sp-brand-dark); margin-bottom: 4px; } &__desc { font-size: 13px; color: var(--sp-text-regular); line-height: 1.7; } }
+.reviews { display: flex; flex-direction: column; gap: 12px; }
+.review { padding: 14px 0; border-bottom: 1px dashed var(--sp-border-light); &__head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; } &__name { font-weight: 600; color: var(--sp-text); } &__time { margin-left: auto; font-size: 12px; color: var(--sp-text-secondary); } &__content { font-size: 14px; color: var(--sp-text-regular); line-height: 1.7; } }
+.related { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+// UA-46：详情 Tab 内 descriptions 字号与正文一致
+.sp-detail__body .el-descriptions { --el-descriptions-item-bordered-label-background: var(--sp-page-bg); font-size: 13px; .el-descriptions__label, .el-descriptions__content { font-size: 13px; line-height: 20px; } .el-descriptions__label { width: 110px; } }
+.fields { margin-top: 8px; }
+@media (max-width: 1024px) { .sp-detail__head { grid-template-columns: 1fr; } .sp-detail__side { padding-left: 0; border-left: none; } .related, .scene-list { grid-template-columns: 1fr; } }
+@media (max-width: 768px) {
+  .sp-detail { padding: 0 16px; &__head { padding: 16px; } &__title { font-size: 20px; } &__body { padding: 4px 12px 16px; } &__meta { gap: 4px 12px; } }
+  .sp-detail__side .el-button + .el-button { margin-left: 0; }
+}

@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.tsbuildinfo",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@trustspace/components": ["../../packages/components/index.ts"],
+      "@trustspace/components/*": ["../../packages/components/*"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.vue", "vite.config.ts", "vitest.config.ts", "eslint.config.ts", "src/**/*.d.ts"],
+  "exclude": ["node_modules", "dist", "src/**/__tests__/*"]
+}

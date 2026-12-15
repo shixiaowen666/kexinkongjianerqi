@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <groupId>org.dromara</groupId>
+        <artifactId>kexinshujukongjian-modules</artifactId>
+        <version>${revision}</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+
+    <artifactId>kexinshujukongjian-trustspace</artifactId>
+
+    <description>
+        山西（太原）可信数据空间 · 二期业务模块
+        子包：common(公共) / phase1(一期适配层) / space(子空间) / shelf(上架) / reslib(运营资源库) /
+        eco(生态) / message(消息) / task(任务协同) / analysis(经营分析) / report(报告) /
+        demand(需求域) / capability(能力库) / knowledge(知识体系) / crm(线索商机) / project(项目) / portal(子空间门户)
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.dromara</groupId>
+            <artifactId>kexinshujukongjian-common-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.dromara</groupId>
+            <artifactId>kexinshujukongjian-common-doc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.dromara</groupId>
+            <artifactId>kexinshujukongjian-common-mybatis</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.dromara</groupId>
+            <artifactId>kexinshujukongjian-common-translation</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.dromara</groupId>
+            <artifactId>kexinshujukongjian-common-log</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.dromara</groupId>
+            <artifactId>kexinshujukongjian-common-excel</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.dromara</groupId>
+            <artifactId>kexinshujukongjian-common-idempotent</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.dromara</groupId>
+            <artifactId>kexinshujukongjian-common-satoken</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.dromara</groupId>
+            <artifactId>kexinshujukongjian-common-redis</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.dromara</groupId>
+            <artifactId>kexinshujukongjian-common-oss</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.dromara</groupId>
+            <artifactId>kexinshujukongjian-common-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.dromara</groupId>
+            <artifactId>kexinshujukongjian-common-sensitive</artifactId>
+        </dependency>
+        <!-- 复用系统模块：用户/部门/角色/字典/OSS 服务 -->
+        <dependency>
+            <groupId>org.dromara</groupId>
+            <artifactId>kexinshujukongjian-system</artifactId>
+        </dependency>
+        <!-- W7 报告中心：HTML → PDF 渲染（架构师 2026-12-12 批准；中文需在 ReportGenerator 中 useFont 注册 CJK 字体，字体文件放 report/ 包 resources 或读系统 Noto Sans CJK） -->
+        <dependency>
+            <groupId>com.openhtmltopdf</groupId>
+            <artifactId>openhtmltopdf-pdfbox</artifactId>
+            <version>1.0.10</version>
+        </dependency>
+    </dependencies>
+</project>

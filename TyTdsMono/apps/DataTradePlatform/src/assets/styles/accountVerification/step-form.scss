@@ -1,0 +1,137 @@
+/**
+ * 标题：      accountVerification/step-form.scss
+ * 功能：      主体认证步骤表单通用样式 mixin
+ * 说明：      个人/企业 foundation、commitment、serviceProvider 等步骤 @use；
+ *            不写入全局 assets/styles/index.scss，按需在组件内引入
+ * 开发信息：   Created by 郭旭东 2026-07-01
+ * 迁移说明：   2026-07-22 自 views/accountVerification/styles 迁入
+ */
+
+// 主体认证步骤表单通用样式（个人/企业共用）
+
+@mixin verification-step-label {
+  :deep(.el-form-item__label) {
+    width: fit-content !important;
+    max-width: none !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
+    white-space: normal !important;
+    padding-bottom: 4px;
+    color: #606266;
+    font-size: 14px;
+    line-height: 22px;
+  }
+
+  :deep(.el-form-item.is-required:not(.is-no-asterisk) > .el-form-item__label::before) {
+    margin-right: 4px;
+  }
+}
+
+@mixin verification-foundation-step {
+  width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+  @include verification-step-label;
+}
+
+@mixin verification-form-row-three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* 缩小列间距，让输入框/选择框更宽，长内容可展示更多 */
+  column-gap: 48px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+
+  :deep(.el-form-item) {
+    min-width: 0;
+    margin-bottom: 20px;
+  }
+
+  :deep(.el-form-item__content),
+  :deep(.el-input),
+  :deep(.el-select),
+  :deep(.el-cascader),
+  :deep(.el-date-editor),
+  :deep(.el-input__wrapper) {
+    width: 100%;
+  }
+}
+
+@mixin verification-commitment-step {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+
+  :deep(.el-form-item__label) {
+    width: fit-content !important;
+    max-width: none !important;
+    height: auto !important;
+    padding-bottom: 8px;
+    overflow: visible !important;
+    text-overflow: unset !important;
+    white-space: nowrap !important;
+    color: #606266;
+    font-size: 14px;
+    line-height: 22px;
+  }
+
+  :deep(.el-form-item.is-required:not(.is-no-asterisk) > .el-form-item__label::before) {
+    margin-right: 4px;
+  }
+}
+
+@mixin verification-commitment-form {
+  width: 368px;
+  max-width: 100%;
+}
+
+@mixin verification-id-photo-group {
+  .id-photo-uploads {
+    display: flex;
+    gap: 35px;
+  }
+
+  .id-photo-group {
+    :deep(.id-photo-field) {
+      margin-bottom: 0;
+
+      .el-form-item__content {
+        margin-left: 0 !important;
+      }
+    }
+  }
+}
+
+@mixin verification-template-download {
+  .template-download-item {
+    margin-bottom: 0 !important;
+
+    :deep(.el-form-item__label) {
+      display: none;
+    }
+
+    :deep(.el-form-item__content) {
+      margin-left: 0 !important;
+    }
+  }
+
+  .template-download-link {
+    color: #177fff;
+    font-size: 14px;
+    line-height: 22px;
+    text-decoration: none;
+
+    &:hover {
+      color: #4096ff;
+    }
+  }
+}
+
+@mixin verification-disabled-select {
+  :deep(.el-select__wrapper.is-disabled) {
+    background-color: #f5f7fa;
+    cursor: not-allowed;
+  }
+}

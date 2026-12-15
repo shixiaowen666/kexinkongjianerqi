@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  标题：      TsStatDailyMapper.xml
+  功能：      ts_stat_daily 周期汇总 / 日趋势 / 按空间汇总 / 重算写入
+  说明：      仅标准 SQL（sum / coalesce / between / group by），无 PG 专有语法，PG 16 与金仓 V8R6 均可执行；
+              spaceId 为 null 或 0 表示全部空间。
+  版本：v2.0.0-m1   创建：AI研发（W6）   日期：2026-12-12
+-->
+<mapper namespace="org.dromara.trustspace.stat.mapper.TsStatDailyMapper">
+
+    <sql id="spaceCond">
+        <if test="spaceId != null and spaceId != 0"> and space_id = #{spaceId}</if>
+    </sql>
+
+    <select id="sumRange" resultType="org.dromara.trustspace.stat.domain.vo.TsStatTrendPointVo">
+        select coalesce(sum(order_count), 0)    as orderCount,
+               coalesce(sum(order_amount), 0)   as orderAmount,
+               coalesce(sum(active_users), 0)   as activeUsers,
+               coalesce(sum(new_demands), 0)    as newDemands,
+               coalesce(sum(new_partners), 0)   as newPartners,
+               coalesce(sum(new_solutions), 0)  as newSolutions,
+               coalesce(sum(visit_count), 0)    as visitCount
+          from ts_stat_daily
+         where stat_date between #{from} and #{to}
+        <include refid="spaceCond"/>
+    </select>
+
+    <select id="dailyRange" resultType="org.dromara.trustspace.stat.domain.vo.TsStatTrendPointVo">
+        select stat_date                        as "date",
+               coalesce(sum(order_count), 0)    as orderCount,
+               coalesce(sum(order_amount), 0)   as orderAmount,
+               coalesce(sum(active_users), 0)   as activeUsers,
+               coalesce(sum(new_demands), 0)    as newDemands,
+               coalesce(sum(new_partners), 0)   as newPartners,
+               coalesce(sum(new_solutions), 0)  as newSolutions,
+               coalesce(sum(visit_count), 0)    as visitCount
+          from ts_stat_daily
+         where stat_date between #{from} and #{to}
+        <include refid="spaceCond"/>
+         group by stat_date
+         order by stat_date asc
+    </select>
+
+    <select id="sumBySpace" resultType="org.dromara.trustspace.stat.domain.TsStatDaily">
+        select space_id                         as spaceId,
+               max(industry_code)               as industryCode,
+               coalesce(sum(order_count), 0)    as orderCount,
+               coalesce(sum(order_amount), 0)   as orderAmount,
+               coalesce(sum(active_users), 0)   as activeUsers,
+               coalesce(sum(new_demands), 0)    as newDemands,
+               coalesce(sum(new_partners), 0)   as newPartners,
+               coalesce(sum(new_solutions), 0)  as newSolutions,
+               coalesce(sum(visit_count), 0)    as visitCount
+          from ts_stat_daily
+         where stat_date between #{from} and #{to}
+        <include refid="spaceCond"/>
+         group by space_id
+         order by orderAmount desc, space_id asc
+    </select>
+
+    <select id="lastStatDate" resultType="java.time.LocalDate">
+        select max(stat_date) from ts_stat_daily where 1 = 1
+        <include refid="spaceCond"/>
+    </select>
+
+    <delete id="deleteByDate">
+        delete from ts_stat_daily where stat_date = #{statDate}
+    </delete>
+
+    <insert id="insertRow" parameterType="org.dromara.trustspace.stat.domain.TsStatDaily">
+        insert into ts_stat_daily (stat_date, space_id, industry_code, region_city, order_count, order_amount, active_users,
+                                   new_demands, new_partners, new_solutions, shelf_resources, shelf_products, visit_count, update_time)
+        values (#{statDate}, #{spaceId}, #{industryCode}, #{regionCity}, #{orderCount}, #{orderAmount}, #{activeUsers},
+                #{newDemands}, #{newPartners}, #{newSolutions}, #{shelfResources}, #{shelfProducts}, #{visitCount}, #{updateTime})
+    </insert>
+</mapper>

@@ -1,0 +1,874 @@
+/*
+  标题：      index.scss
+  功能：      DataTradePlatform 全局样式入口（含列表页统一容器与固定底部分页规范）
+  当前版本：   1.2
+  创建信息：   历史文件，原作者不详
+  修改记录：
+  修改人：       沈鑫
+  -  2026-11-09：新增 .fixed-pagination-page / .fixed-pagination-card 公共修饰类，统一列表页分页器固定底部展示形式
+  -  2026-11-12：引入 status-pill.scss，新增五种语义状态标签公共类
+  -  2026-11-26：status-pill 样式抽离至公共包 @trustspace/styles，改为统一引用
+*/
+@use './themes/light.scss';
+@use './themes/dark.scss';
+@use './fonts.scss';
+@use './mixin.scss';
+@use './transition.scss';
+@use 'element-plus/dist/index.css';
+@use './element-ui.scss';
+@use './sidebar.scss';
+@use './ruoyi.scss';
+@use '@trustspace/styles/status-pill.scss';
+
+body {
+  height: 100%;
+  margin: 0;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  background: var(--el-bg-color-page);
+  font-family: var(--app-font-family);
+}
+
+html,
+#app,
+button,
+input,
+textarea,
+select {
+  font-family: var(--app-font-family);
+}
+
+label {
+  font-weight: 600;
+}
+
+html {
+  height: 100%;
+  box-sizing: border-box;
+}
+
+html.dark .svg-icon,
+html.dark svg {
+  fill: var(--el-text-color-regular);
+}
+
+#app {
+  height: 100%;
+}
+
+*,
+*:before,
+*:after {
+  box-sizing: inherit;
+}
+
+.no-padding {
+  padding: 0px !important;
+}
+
+.padding-content {
+  padding: 4px 0;
+}
+
+a:focus,
+a:active {
+  outline: none;
+}
+
+a,
+a:focus,
+a:hover {
+  cursor: pointer;
+  color: inherit;
+  text-decoration: none;
+}
+
+div:focus {
+  outline: none;
+}
+
+.fr {
+  float: right;
+}
+
+.fl {
+  float: left;
+}
+
+.pr-5 {
+  padding-right: 5px;
+}
+
+.pl-5 {
+  padding-left: 5px;
+}
+
+.block {
+  display: block;
+}
+
+.pointer {
+  cursor: pointer;
+}
+
+.inlineBlock {
+  display: block;
+}
+
+.clearfix {
+  &:after {
+    visibility: hidden;
+    display: block;
+    font-size: 0;
+    content: ' ';
+    clear: both;
+    height: 0;
+  }
+}
+
+aside {
+  background: var(--el-fill-color-light);
+  padding: 8px 24px;
+  margin-bottom: 20px;
+  border-radius: var(--app-radius-md);
+  display: block;
+  line-height: 32px;
+  font-size: 16px;
+  font-family: var(--app-font-family);
+  color: var(--el-text-color-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  a {
+    color: var(--el-color-primary);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--el-color-primary-light-3);
+    }
+  }
+}
+
+//main-container全局样式
+.app-container {
+  padding: 16px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+// search面板样式
+.panel,
+.search {
+  margin-bottom: 12px;
+  border-radius: var(--app-radius-base);
+  border: 1px solid var(--el-border-color-lighter);
+  padding: 16px;
+  background: var(--app-surface-bg);
+  box-shadow: var(--app-shadow-sm);
+  transition:
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+
+  &:hover {
+    box-shadow: var(--app-shadow-md);
+    border-color: var(--el-border-color-light);
+  }
+}
+
+.components-container {
+  margin: 30px 50px;
+  position: relative;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.sub-navbar {
+  height: 50px;
+  line-height: 50px;
+  position: relative;
+  width: 100%;
+  text-align: right;
+  padding-right: 20px;
+  transition: 600ms ease position;
+  background: linear-gradient(90deg, rgba(32, 182, 249, 1) 0%, rgba(32, 182, 249, 1) 0%, rgba(33, 120, 241, 1) 100%, rgba(33, 120, 241, 1) 100%);
+
+  .subtitle {
+    font-size: 20px;
+    color: #fff;
+  }
+
+  &.draft {
+    background: #d0d0d0;
+  }
+
+  &.deleted {
+    background: #d0d0d0;
+  }
+}
+
+.link-type,
+.link-type:focus {
+  color: #177fff;
+  cursor: pointer;
+
+  &:hover {
+    color: #177fff;
+  }
+}
+
+.filter-container {
+  padding-bottom: 10px;
+
+  .filter-item {
+    display: inline-block;
+    vertical-align: middle;
+    margin-bottom: 10px;
+  }
+}
+
+// 页面容器 p-2：仍供 system 模块、详情页等非 list-page 页面使用
+.p-2 {
+  padding: 0 16px 16px !important;
+}
+
+// 列表页统一容器
+// 页面左右/底部 16px 由 list-page 承担；卡片 body 内 16px 负责内容与卡片边缘间距
+.list-page {
+  padding: 0 16px 16px !important;
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+
+  .query-card > .el-card__body,
+  .table-card > .el-card__body,
+  .search-card > .el-card__body {
+    padding: 0 !important;
+    box-sizing: border-box;
+  }
+
+  .query-card > .el-card__body,
+  .search-card > .el-card__body {
+    overflow-x: hidden;
+  }
+
+  div.query-card {
+    padding: 16px;
+    overflow-x: hidden;
+    box-sizing: border-box;
+    background: #fff;
+    border: 0;
+    border-radius: 2px;
+  }
+
+  div.table-card {
+    padding: 16px;
+    box-sizing: border-box;
+    background: #fff;
+    border: 0;
+    border-radius: 2px;
+  }
+
+  .query-card,
+  .search-card {
+    flex-shrink: 0;
+    margin-bottom: 16px;
+  }
+
+  // 查询区与表格区之间的独立操作行（导出等），与卡片内容左对齐
+  > .table-top-bar,
+  > .top-btn-warp,
+  > .query-btn-row.top-btn-warp {
+    flex-shrink: 0;
+    padding-left: 16px;
+  }
+
+  .table-top-bar,
+  .query-card + .table-header,
+  .table-card > .table-header:first-child {
+    margin-left: 0;
+  }
+}
+
+// 左侧行业树 + 右侧列表
+.list-page.list-page--split {
+  padding: 0 16px 16px;
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+  height: 100%;
+  overflow: hidden;
+
+  .left-tree-card {
+    border: 0;
+    border-radius: 2px;
+  }
+}
+
+// ===================== 列表页「分页器固定底部」公共规范 =====================
+// 结构约定（opt-in 修饰类，只加到需要改造的页面，避免影响未改造页面如 drivenoperations）：
+//   页面根容器（.list-page 或 .fixed-pagination-page）
+//     → 查询区卡片（flex-shrink: 0，不参与高度分配）
+//     → 表格卡片（.fixed-pagination-card）
+//         → el-table（模板需加 height="100%"，由表格内部滚动）
+//         → <pagination>（.pagination-container flex-shrink: 0 常驻卡片底部）
+// 效果：表格占满剩余高度内部滚动，行数增减时分页器位置不再浮动。
+.fixed-pagination-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+
+  // 查询区与独立操作行不参与高度分配
+  .query-card,
+  .search-card,
+  .table-top-bar,
+  .top-btn-warp {
+    flex-shrink: 0;
+  }
+}
+
+.fixed-pagination-card {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+
+  // el-card 的内容容器需同步纵向 flex，div 类卡片（非 el-card）子元素直接参与分配
+  > .el-card__body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+  }
+
+  // 表格占满剩余空间（模板需配合 el-table height="100%" 启用内部滚动）
+  .el-table {
+    flex: 1;
+    min-height: 0;
+  }
+
+  // 卡片内工具行（导出按钮等）与内置查询区不参与高度分配
+  .table-toolbar,
+  .query-card {
+    flex-shrink: 0;
+  }
+
+  // 分页器常驻卡片底部
+  .pagination-container {
+    flex-shrink: 0;
+  }
+}
+
+.detail-page-layout {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  box-sizing: border-box;
+
+  .detail-page-body {
+    flex: 1;
+    min-height: 0;
+    padding: 0 16px 16px;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    overflow: auto;
+
+    > .back-bar {
+      flex-shrink: 0;
+    }
+
+    > .detail-card {
+      background: #ffffff;
+      border-radius: 4px;
+      padding: 16px;
+      box-sizing: border-box;
+      flex: 1;
+      .section-title,
+      .card-title {
+        position: relative;
+        margin: 0 !important;
+        padding: 16px 20px 16px 30px !important;
+        color: #333333 !important;
+        font-size: 18px !important;
+        font-weight: 600 !important;
+        line-height: 24px;
+        background: #fafafa;
+
+        &::before {
+          position: absolute;
+          top: 50%;
+          left: 16px;
+          width: 3px;
+          height: 16px;
+          background: #177fff;
+          border-radius: 1px;
+          transform: translateY(-50%);
+          content: '';
+        }
+      }
+
+      .section-title.text-danger {
+        color: #f56c6c !important;
+
+        &::before {
+          background: #f56c6c;
+        }
+      }
+
+      .info-card {
+        padding: 24px 16px 32px;
+        background: transparent;
+        border-radius: 0;
+      }
+
+      .info-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+        align-items: flex-start;
+      }
+
+      .info-panel .info-grid .info-item {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+      }
+
+      .info-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+        padding: 24px 16px 32px;
+        background: transparent;
+        border-radius: 0;
+
+        .info-item {
+          display: flex;
+          align-items: center;
+          min-width: 0;
+          font-size: 14px;
+          line-height: 24px;
+          color: #262626;
+          font-weight: 600;
+          overflow-wrap: anywhere;
+          word-break: normal;
+
+          &.info-item--desc,
+          &.info-item-full {
+            grid-column: 1 / -1;
+            align-items: flex-start;
+          }
+
+          &.info-item--top {
+            align-items: flex-start;
+          }
+
+          .info-label,
+          .label {
+            flex: none;
+            color: #404040;
+            font-weight: 400;
+            line-height: 24px;
+          }
+
+          .info-value {
+            display: inline-flex;
+            align-items: center;
+            min-width: 0;
+            flex: 1;
+            color: #262626;
+            font-weight: 600;
+            line-height: 24px;
+
+            /* 金额类字段：字段值带 amount 类时蓝色高亮（订单金额 / 服务费金额 / 合同金额等） */
+            &.amount {
+              color: #177fff;
+              font-weight: 600;
+            }
+
+            :deep(.el-tooltip__trigger) {
+              display: inline-flex;
+              align-items: center;
+              line-height: inherit;
+            }
+
+            &.file-link-list {
+              flex-direction: column;
+              align-items: flex-start;
+              gap: 8px;
+            }
+
+            &.product-name-with-img {
+              display: inline-flex;
+              flex-wrap: wrap;
+              align-items: center;
+              gap: 8px;
+            }
+
+            > div {
+              display: inline;
+            }
+          }
+        }
+
+        .info-row {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 22px;
+          align-items: flex-start;
+
+          > .el-tooltip {
+            display: contents;
+          }
+
+          .span-2 {
+            grid-column: span 2;
+          }
+        }
+
+        &.info-panel--grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 22px;
+        }
+
+        &.info-panel--grid-4 {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 22px;
+        }
+      }
+    }
+  }
+
+  .detail-page-footer {
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+    margin-top: -8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    padding: 24px 24px 16px;
+    background: #fff;
+    box-shadow: 0 -4px 8px rgba(0, 0, 0, 0.08);
+    border-radius: 8px 8px 0 0;
+    overflow: hidden;
+
+    .el-button {
+      width: 76px;
+      height: 36px;
+      margin-left: 0;
+      padding: 0;
+      border-radius: 4px;
+    }
+
+    // 覆盖 element-ui 全局相邻按钮 margin-left，避免与 gap 叠加
+    .el-button:not(.is-link):not(.is-text) + .el-button:not(.is-link):not(.is-text) {
+      margin-left: 0;
+    }
+  }
+}
+
+// 详情页贴边（无页面四周边距，如签订合同页）
+.detail-page-layout--flush {
+  .detail-page-body {
+    padding-bottom: 0;
+  }
+
+  .detail-page-footer {
+    margin-top: 0;
+  }
+
+  .back {
+    border-radius: 0;
+  }
+}
+
+.table-card {
+  border-radius: 8px !important;
+  border: none !important;
+}
+
+/* 表格卡片内边距统一 16px（覆盖 el-card 默认 20px） */
+.table-card > .el-card__body {
+  padding: 16px !important;
+}
+// 业务列表页按钮区公共样式
+.page-actions-col {
+  display: flex;
+  align-items: flex-start;
+}
+
+.query-actions-col {
+  display: flex;
+  align-items: flex-start;
+  margin-left: auto;
+  justify-content: flex-end;
+}
+
+.page-actions-right {
+  margin-left: auto;
+  justify-content: flex-end;
+}
+
+.page-create-actions-col {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  margin-top: 8px;
+}
+
+.page-actions {
+  width: 100%;
+
+  .el-form-item__content {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 16px;
+    height: 34px;
+  }
+
+  .el-button {
+    min-width: 72px;
+    height: 34px;
+    margin-left: 0;
+    border-radius: 4px;
+
+    &.query-collapse-toggle {
+      min-width: auto;
+      height: auto;
+      padding: 0;
+    }
+  }
+}
+
+// 列表页表格上方操作区（导出等）
+.query-card,
+.query-form {
+  font-family: var(--app-font-family);
+}
+
+.query-form {
+  // 手写查询区收起（需 data-page-query-form）
+  &[data-query-collapsed='1'] {
+    > .el-row > .el-col:not(.page-actions-col):not(.query-actions-col):nth-child(n + 4) {
+      display: none !important;
+    }
+
+    > .el-row > .el-col:not(.page-actions-col):not(.query-actions-col) {
+      max-width: 25% !important;
+      flex: 0 0 25% !important;
+    }
+
+    > .el-row > .el-col.page-actions-col,
+    > .el-row > .el-col.query-actions-col {
+      max-width: none !important;
+      flex: 0 0 auto !important;
+    }
+  }
+
+  .query-collapse-toggle__icon {
+    margin-left: 2px;
+    vertical-align: middle;
+  }
+}
+
+.query-card {
+  margin-bottom: 16px !important;
+  border-radius: 8px !important;
+}
+
+// 查询卡片展开/收起相关样式
+.query-card.el-card {
+  padding: 0 !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+
+.query-card > .el-card__body {
+  overflow: visible !important;
+}
+
+/* 纯 div 查询容器：仅去掉 overflow-x 引发的竖向滚动条，保留全局 16px 内边距 */
+div.query-card:not(.el-card) {
+  overflow: visible !important;
+}
+
+/* el-card 去掉误加的根 padding 后，由 form 承担 16px 内边距 */
+.query-card.el-card .query-form {
+  padding: 16px;
+  box-sizing: border-box;
+  overflow: visible !important;
+}
+
+.query-card .el-form-item__label {
+  height: 34px !important;
+  line-height: 34px !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// 查询表单控件统一宽度
+.query-form {
+  .query-item-width,
+  .query-item-width.el-select,
+  .query-item-width.el-input {
+    width: 220px !important;
+    max-width: 220px;
+  }
+
+  .query-item-width.el-date-editor,
+  .el-date-editor.query-item-width {
+    width: 220px !important;
+    --el-date-editor-width: 220px !important;
+    --el-date-editor-daterange-width: 220px !important;
+    --el-date-editor-datetimerange-width: 220px !important;
+  }
+
+  .query-actions.el-form-item .el-form-item__content,
+  .page-actions.el-form-item .el-form-item__content {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  // 手写查询区收起（需 data-page-query-form）
+  &[data-query-collapsed='1'] {
+    > .el-row > .el-col:not(.page-actions-col):not(.query-actions-col):nth-child(n + 4) {
+      display: none !important;
+    }
+
+    > .el-row > .el-col:not(.page-actions-col):not(.query-actions-col) {
+      max-width: 25% !important;
+      flex: 0 0 25% !important;
+    }
+
+    > .el-row > .el-col.page-actions-col,
+    > .el-row > .el-col.query-actions-col {
+      max-width: none !important;
+      flex: 0 0 auto !important;
+    }
+  }
+
+  .query-collapse-toggle__icon {
+    margin-left: 2px;
+    vertical-align: middle;
+  }
+}
+
+.query-actions,
+.page-actions {
+  width: 100%;
+
+  &.el-form-item .el-form-item__content,
+  &:not(.el-form-item) {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 16px;
+    min-height: 32px;
+  }
+
+  .el-button {
+    min-width: 72px;
+    height: 34px;
+    padding: 8px 16px;
+    font-size: 14px;
+    margin-left: 0;
+    border-radius: 4px;
+
+    &.query-collapse-toggle {
+      min-width: auto;
+      height: auto;
+      padding: 0;
+    }
+  }
+}
+
+.query-card + .table-header,
+.table-top-bar {
+  margin: 0 0 16px;
+}
+
+.table-card > .table-header:first-child {
+  margin: 0 0 16px;
+}
+
+.table-actions {
+  display: inline-flex;
+  align-items: center;
+
+  .el-button {
+    margin-left: 0;
+  }
+
+  .el-button + .el-button::before {
+    display: inline-block;
+    width: 2px;
+    height: 14px;
+    margin: 0 6px 0 2px;
+    vertical-align: -2px;
+    background: #177fff;
+    content: '';
+  }
+}
+// 表格上方操作区（新增、导出等）
+
+.table-toolbarNew {
+  margin: 0 0 16px 16px;
+}
+// 卡片圆角
+.record-card,
+.detail-section,
+.info-panel {
+  border-radius: 8px;
+}
+//详情内部的标题字体样式
+.section-title {
+  font-family: var(--app-font-family);
+  font-weight: normal !important;
+  font-size: 16px !important;
+  color: #333333 !important;
+  text-align: left;
+  font-style: normal;
+  text-transform: none;
+}
+// 导出按钮样式
+.export-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #1677ff;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 28px;
+  font-size: 16px;
+}
+
+.export-btn svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+}
+.el-date-editor .el-range-input {
+  font-size: 12px;
+}

@@ -1,0 +1,12 @@
+packages:
+  - apps/*
+  - packages/*
+
+# 允许执行构建脚本的依赖（pnpm 10 默认拦截 postinstall）
+# canvas 为 pdfjs-dist 的 Node 端 optional 依赖，浏览器构建无需编译，故不放行
+onlyBuiltDependencies:
+  - "@parcel/watcher"
+  - "@vue-office/excel"
+  - core-js
+  - esbuild
+  - vue-demi

@@ -1,0 +1,105 @@
+.consult-dialog-wrap {
+  display: contents;
+}
+
+.consult-form {
+  &__row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0 24px;
+  }
+
+  &__item {
+    margin-bottom: 20px;
+
+    :deep(.el-form-item__label) {
+      padding-bottom: 8px;
+      font-weight: 400;
+      font-size: 14px;
+      color: #262626;
+
+      &::before {
+        color: #ff4d4f;
+      }
+    }
+  }
+
+  :deep(.el-select),
+  :deep(.el-input) {
+    width: 100%;
+    font-size: 14px;
+  }
+
+  :deep(.el-input__count) {
+    background: #f7f8fa;
+  }
+
+  :deep(.el-input__wrapper),
+  :deep(.el-select__wrapper),
+  :deep(.el-textarea__inner) {
+    border-radius: 4px;
+    background: #f7f8fa;
+    box-shadow: none;
+    font-size: 14px;
+  }
+
+  :deep(.el-input.is-disabled .el-input__wrapper) {
+    background: #f7f8fa;
+    box-shadow: none;
+  }
+
+  // el-cascader 在 hover/focus 时不显示边框
+  :deep(.el-cascader .el-input__wrapper:hover),
+  :deep(.el-cascader .el-input__wrapper.is-focus) {
+    box-shadow: none;
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 8px;
+  }
+}
+
+.action-btn {
+  min-width: 120px;
+  height: 44px;
+  padding: 0 32px;
+  border: 1px solid #177fff;
+  border-radius: 8px;
+  background: #ffffff;
+  font-weight: 500;
+  font-size: 16px;
+  color: #177fff;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover:not(:disabled) {
+    background: #ebf3ff;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  &--primary {
+    border-color: #177fff;
+    background: #177fff;
+    color: #ffffff;
+
+    &:hover:not(:disabled) {
+      background: #0f6fe0;
+      border-color: #0f6fe0;
+      color: #ffffff;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .consult-form__row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

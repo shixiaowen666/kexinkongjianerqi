@@ -1,0 +1,30 @@
+export interface PageInfo {
+  demandTitle: string;
+  demandNo: string;
+  demandCompany: string;
+  publishTime: string;
+  auditStatus: string;
+  demandOverview: string;
+  demandType: string;
+  productType: string;
+  industry: string;
+  priority: string;
+  budget: string;
+  deadline: string;
+  deliveryType: string;
+  updateCycle: string;
+  dataTimeRange: string;
+  hasPersonalInfo: string;
+  limitInfo: string;
+  attachFile: string;
+  other: string;
+  background: string;
+  desc: string;
+  buyerName: string;
+  contactUser: string;
+  contactPhone: string;
+  email: string;
+  acceptCompany: string;
+  acceptTime: string;
+  acceptRemark: string;
+}

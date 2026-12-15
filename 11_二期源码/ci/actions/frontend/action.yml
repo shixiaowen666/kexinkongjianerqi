@@ -1,0 +1,25 @@
+# 山西（太原）可信数据空间 · 二期 — CI 前端检查（composite action）
+# 版本 v2.0.0-m0 · 2026-12-11
+# 步骤：pnpm（版本取自根 package.json 的 packageManager，不得再传 version）→ install（锁定 lockfile）→ 生产构建 → vue-tsc（强制 0 错误）
+name: trustspace-frontend-ci
+description: 前端安装/构建/类型检查
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4
+    - uses: actions/setup-node@v4
+      with: { node-version: 20, cache: pnpm }
+
+    - name: Install
+      shell: bash
+      run: pnpm install --frozen-lockfile
+
+    - name: Build (also generates auto-imports / components dts)
+      shell: bash
+      run: pnpm --filter sx-data-trade-website build
+
+    - name: Typecheck (vue-tsc must be 0 errors)
+      shell: bash
+      run: |
+        cd apps/SXDataTradeWebsite
+        npx vue-tsc --noEmit
