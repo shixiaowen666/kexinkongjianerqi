@@ -5,7 +5,7 @@
               免鉴权白名单路由（见 permission.ts whiteList）；移动端 H5 优先适配；进入页面将浏览器标题置为「山西数据交易中心」。
               页面结构：证书 PDF → 登记详情模块卡（连接线衔接），
               与资源证书核验页（resources.vue）结构保持一致，仅字段口径不同
-  当前版本：  1.4
+  当前版本：  1.5
   创建人：    沈鑫
   创建信息：  Created on 2026-11-06
   修改记录：
@@ -23,6 +23,7 @@
               补充核验失败提示卡片（result-card/error-card）样式，原先模板引用但样式缺失
   修改人：        沈鑫
     -  2026-11-09：证书期限改用公共组件 TimeRangeText 统一展示（YYYY-MM-DD ~ YYYY-MM-DD，带时分秒 hover 显示完整时间）
+    -  2026-12-11：声明类附件字段改为 List 数组结构（dataSampleFileList 等），fileNameOf 适配数组并取多个文件名顿号拼接
 -->
 <template>
   <div class="cert-verify-page" v-loading="loading">
@@ -111,8 +112,13 @@ interface DetailRow {
 // 关联数据资源：优先展示资源名称列表，接口未返回名称时退回标识码列表
 const relatedResources = computed(() => joinList(detail.relatedResourceNames) || joinList(detail.relatedResourceNos));
 
-// 声明类附件：取文件名展示（接口返回 OssFileVo 对象，可能为 null）
-const fileNameOf = (file?: OssFileVo | null): string => file?.fileName || '';
+// 声明类附件：接口返回 OssFileVo 数组（文件名可能有多个），取全部文件名顿号拼接展示
+const fileNameOf = (files?: OssFileVo[] | null): string =>
+  (files || [])
+    .filter(Boolean)
+    .map((file) => file.fileName)
+    .filter(Boolean)
+    .join('、');
 
 // 证书 PDF 预览地址：优先按 ossId 拼本站网关相对路径（开发环境经 Vite 代理转发，规避跨域）；
 // 未返回 ossId 时退回接口给的绝对预览地址
@@ -153,11 +159,11 @@ const detailModules = computed<{ title: string; rows: DetailRow[] }[]>(() => [
   {
     title: '数据产品声明信息',
     rows: [
-      { label: '数据样例', value: fileNameOf(detail.dataSampleFile) },
-      { label: '合法合规声明', value: fileNameOf(detail.complianceFile) },
-      { label: '数据来源声明', value: fileNameOf(detail.dataSourceStatementFile) },
-      { label: '安全分级分类', value: fileNameOf(detail.safeLevelFile) },
-      { label: '数据质量、产品价值评估报告', value: fileNameOf(detail.evaluationReportFile) }
+      { label: '数据样例', value: fileNameOf(detail.dataSampleFileList) },
+      { label: '合法合规声明', value: fileNameOf(detail.complianceFileList) },
+      { label: '数据来源声明', value: fileNameOf(detail.dataSourceStatementFileList) },
+      { label: '安全分级分类', value: fileNameOf(detail.safeLevelFileList) },
+      { label: '数据质量、产品价值评估报告', value: fileNameOf(detail.evaluationReportFileList) }
     ]
   },
   {

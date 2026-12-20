@@ -94,12 +94,6 @@ const resolvePath = (routePath: string, routeQuery?: string): any => {
   if (isExternal(props.basePath as string)) {
     return props.basePath;
   }
-  // 支持菜单表中的绝对路径子菜单（如“需求管理 → 行业空间管理 → /sx2/industry-space/...”，
-  // 复用二期 A 类页面里写死的 /sx2/... 路由）
-  if (routePath.startsWith('/')) {
-    const absolutePath = getNormalPath(routePath);
-    return routeQuery ? { path: absolutePath, query: JSON.parse(routeQuery) } : absolutePath;
-  }
   if (routeQuery) {
     const query = JSON.parse(routeQuery);
     return { path: getNormalPath(props.basePath + '/' + routePath), query: query };

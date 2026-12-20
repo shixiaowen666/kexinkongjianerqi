@@ -17,7 +17,7 @@
      第 8 指标卡「在跟商机」= count(ts_opportunity stage ∉ WON/LOST)；导出守卫（topic/export limit 上限 50 ≤ 5000，天然满足 W5-R4-6 规则，
      limit=9999 被截到 50 而非报错——因 50 行上限早于 5000 守卫生效，此处断言导出行数 ≤50）
 依赖：python3 + requests + cryptography + psql（SQL 对账）；复用 smoke_space_flow.Client。
-用法：python3 smoke_w6_stat.py [--base http://localhost:8080] [--redis-pwd CHANGE_ME_PASSWORD]
+用法：python3 smoke_w6_stat.py [--base http://localhost:8080] [--redis-pwd trustspace123]
 
 版本：v2.0.0-m1   创建：AI研发（W6）   日期：2026-12-12
 """
@@ -35,7 +35,7 @@ from smoke_space_flow import Client, ok  # noqa: E402
 import smoke_space_flow as base  # noqa: E402
 
 PG = dict(host=os.environ.get('TS_DB_HOST', 'localhost'), user=os.environ.get('TS_DB_USER', 'trustspace'),
-          pwd=os.environ.get('TS_DB_PASSWORD', 'CHANGE_ME_PASSWORD'), db=os.environ.get('TS_DB_NAME', 'trustspace'))
+          pwd=os.environ.get('TS_DB_PASSWORD', 'trustspace123'), db=os.environ.get('TS_DB_NAME', 'trustspace'))
 
 
 def sql(q):
@@ -58,7 +58,7 @@ def metric(data, key):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--base', default=os.environ.get('TS_BASE', 'http://localhost:8080'))
-    ap.add_argument('--redis-pwd', default=os.environ.get('TS_REDIS_PASSWORD', 'CHANGE_ME_PASSWORD'))
+    ap.add_argument('--redis-pwd', default=os.environ.get('TS_REDIS_PASSWORD', 'trustspace123'))
     a = ap.parse_args()
     today = date.today()
     d30 = today - timedelta(days=29)

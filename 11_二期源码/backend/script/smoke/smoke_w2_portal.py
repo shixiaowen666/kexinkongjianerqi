@@ -9,7 +9,7 @@
       第 4 轮：ORDER 意向（匿名 401 / 非产品资源拒绝 / 登录成功 consult_type=ORDER 计数 +1）；访问埋点 ts_visit_log 对账（匿名 user_id 空 / 登录带 user_id）；
       跨包集成 ① join 提交 → W3 审核队列 → 审核通过 → 门户 merchant 出现伙伴 ② W1 PUT/publish 门户配置 → 匿名 config 立即变化 ③ W4 发布需求 → W1 审核通过 → 门户 demand 出现。
       脚本结束自清理（删除本次新建的咨询 / 埋点 / 入驻 / 伙伴 / 需求，还原门户配置），脏库可重复运行。
-用法：python3 smoke_w2_portal.py [--base http://localhost:8080] [--redis-pwd CHANGE_ME_PASSWORD]
+用法：python3 smoke_w2_portal.py [--base http://localhost:8080] [--redis-pwd trustspace123]
 版本：v2.0.0-m1   创建：AI研发（W2）   日期：2026-12-11
 修改记录：2026-12-12 AI研发（W2）第 4 轮：ORDER / 埋点对账 / 三条跨包集成 + 自清理
           2026-12-12 AI研发（W2）第 5 轮：COLUMN 列表页埋点对账 +3；W4 knowledge/public 政策区块可用性
@@ -26,12 +26,12 @@ import subprocess
 def sql(q):
     """直查 PG，用于与门户接口返回值对账（避免写死种子计数）"""
     r = subprocess.run(['psql', '-h', 'localhost', '-U', 'trustspace', '-d', 'trustspace', '-tAc', q],
-                       env=dict(os.environ, PGPASSWORD='CHANGE_ME_PASSWORD'), capture_output=True, text=True)
+                       env=dict(os.environ, PGPASSWORD='trustspace123'), capture_output=True, text=True)
     return r.stdout.strip()
 
 SLUGS = ['fin', 'cul', 'med', 'ind', 'geo', 'met', 'log']
 CREATED = {'consult': [], 'apply': [], 'partner': [], 'demand': [], 'visit_marker': None}
-REDIS_PWD = ['CHANGE_ME_PASSWORD']
+REDIS_PWD = ['trustspace123']
 
 
 def reset_rate():
@@ -70,7 +70,7 @@ def cleanup():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--base', default=os.environ.get('TS_BASE', 'http://localhost:8080'))
-    ap.add_argument('--redis-pwd', default=os.environ.get('TS_REDIS_PASSWORD', 'CHANGE_ME_PASSWORD'))
+    ap.add_argument('--redis-pwd', default=os.environ.get('TS_REDIS_PASSWORD', 'trustspace123'))
     a = ap.parse_args()
     REDIS_PWD[0] = a.redis_pwd
     anon = Client(a.base, a.redis_pwd)

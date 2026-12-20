@@ -19,7 +19,7 @@
     - 2026-12-13：R7 F-11：移除「+ 代录入驻」按钮与 ?action=create 新建入口，表单弹窗仅保留编辑用途（后端端点 / 权限码 ts:partnerApply:add 保留）（W3）
 -->
 <template>
-  <div class="ts-page list-page">
+  <div class="form-label-full ts-page list-page">
     <div class="ts-page-head page-head">
       
       <space-badge />
@@ -103,7 +103,7 @@
           <template #default="{ row }"><span class="ts-tag" :class="roleTagClass(row.applyRole)">{{ dictLabel(ts_partner_role, row.applyRole) }}</span></template>
         </el-table-column>
         <el-table-column prop="industryNames" label="行业" width="120" show-overflow-tooltip />
-        <el-table-column prop="joinChannel" label="渠道" width="90">
+        <el-table-column prop="joinChannel" label="渠道" width="110">
           <template #default="{ row }">
             <span>{{ dictLabel(ts_join_channel, row.joinChannel) }}</span>
             <el-tooltip v-if="row.recommenderName" :content="`推荐：${row.recommenderName}`"><el-icon class="ml-1 text-gray-400"><InfoFilled /></el-icon></el-tooltip>
@@ -134,7 +134,7 @@
 
 
     <!-- 编辑入驻申请（F-11：代录新建入口已移除，仅保留对待提交 / 被驳回申请的编辑；新入驻一律走门户 /space/{slug}/join） -->
-    <el-dialog v-model="form.visible" title="编辑入驻申请" class="ts-dialog ts-dialog--lg entry-form-dialog" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="form.visible" title="编辑入驻申请" class="form-label-full ts-dialog ts-dialog--lg entry-form-dialog" align-center destroy-on-close append-to-body>
       <div class="ts-tip-bar ts-tip-bar--plain mb-4">修改后「提交审核」将重新进入管理员审核队列；审核通过将自动建立伙伴档案并生成 HB 编号。新入驻申请请引导企业在门户「入驻申请」栏目在线填报。</div>
       <el-form ref="formRef" :model="form.data" :rules="rules" label-width="110px">
         <div class="ts-section-title">主体信息</div>
@@ -215,7 +215,7 @@
     </el-dialog>
 
     <!-- 入驻审核 / 详情（P14-I01） -->
-    <el-dialog v-model="detail.visible" class="ts-dialog ts-dialog--lg entry-audit-dialog" align-center destroy-on-close append-to-body :close-on-click-modal="false">
+    <el-dialog v-model="detail.visible" class="form-label-full ts-dialog ts-dialog--lg entry-audit-dialog" align-center destroy-on-close append-to-body :close-on-click-modal="false">
       <template #header>
         <span class="el-dialog__title">{{ canAudit ? '入驻审核' : '入驻申请' }} · {{ detail.data?.applyNo || '' }}<template v-if="detail.data?.subjectName"> · {{ detail.data.subjectName }}</template></span>
       </template>
@@ -320,6 +320,7 @@
 </template>
 
 <script setup lang="ts" name="EcoEntry">
+import FileUpload from '@sx2a/components/FileUpload.vue';
 import { checkPermi as sx2aCheckPermi } from '@sx2a/utils/permission';
 const sx2aHasPermi = (p: string) => sx2aCheckPermi([p]);
 import { useDict as sx2aUseDict } from '@sx2a/utils/dict';
@@ -344,7 +345,7 @@ import { parseTime } from '@sx2a/utils/ruoyi';
 import { searchUserOptions } from '@sx2a/api/trustspace/common';
 import type { TsUserOptionVo } from '@sx2a/api/trustspace/types';
 import { useUserStore } from '@/store/modules/user';
-import { listByIds } from '@/api/system/oss';
+import { listByIds } from '@sx2a/api/system/oss';
 import type { FormInstance, FormRules } from 'element-plus';
 
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;

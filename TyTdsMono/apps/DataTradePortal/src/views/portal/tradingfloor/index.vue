@@ -1,8 +1,8 @@
 <!--
   标题：         index.vue
-  功能：         交易大厅主页面
-  说明：         [补充说明（如使用场景、注意事项等）]
-  当前版本：     1.0
+  功能：         数据产品页（原交易大厅拆分）
+  说明：         数据市场按新设计稿拆分为「数据产品」「数据资源」两个独立页面；本页负责数据产品的筛选、搜索、列表与订购入口
+  当前版本：     2.2
   创建信息：     Created by  黄斌斌 on 2026-06-27
   修改记录：
   修改人：        黄斌斌
@@ -11,300 +11,245 @@
     -  2026-08-04：产品卡片购物车支持 isAdded 高亮与取消
     -  2026-08-05：参照新闻中心补充顶部 Banner
     -  2026-08-24：产品卡片按设计稿调整为左图右文 + 底部操作布局
- -->
+  修改人：        沈鑫
+    -  2026-12-08：「立即订购」增加登录校验，未登录提示「请先登录」并跳 4A 统一认证登录页（复用 request.ts 的 redirectToUamLogin），已登录仍走买方身份校验
+    -  2026-12-11：立即订购 / 申请体验的前置校验统一改为复用 checkOrderEligibility，补充认证状态校验与去认证 / 去开通引导；数据市场按新设计稿拆分为数据产品页与数据资源页，本页改为数据产品专用（移除产品 / 资源 Tab 与资源逻辑），UI 改为左侧筛选栏 + 右侧搜索 / 结果 / 列表两栏布局，主色调整为门户深紫
+    -  2026-12-14：筛选条件 4 个分组 icon 由蓝色 SVG 替换为紫色渐变 PNG（行业分类 / 数据类型 / 所属专区 / 产品类型）
+    -  2026-12-15：计量单位由 listing_pricing_unit 字典改为本地常量 LISTING_PRICING_UNIT，移除对应 useDict 请求；推荐角标前置盾牌图标，配色改左至右渐变橙（#F77015→#C5430C）
+-->
 <template>
-  <div class="trading-floor">
-    <div class="trading-floor__body">
-      <div class="trading-floor__inner">
-        <div class="trading-floor__title">交易大厅</div>
-        <!-- 数据产品和数据资源切换 -->
-        <div class="trading-floor__tabs">
-          <button
-            v-for="tab in hallTabs"
-            :key="tab.key"
-            type="button"
-            :class="['trading-floor__tab', { 'trading-floor__tab--active': activeHallTab === tab.key }]"
-            @click="handleHallTabChange(tab.key)"
-          >
-            {{ tab.label }}
-          </button>
+  <div class="hall-page">
+    <div class="hall-page__body">
+      <div class="hall-page__inner">
+        <div class="hall-page__head">
+          <h1 class="hall-page__title">数据产品</h1>
         </div>
 
-        <div class="trading-floor__search">
-          <div class="search-box">
-            <div class="search-box__field">
-              <div class="search-box__input-area">
-                <el-input
-                  v-model="keyword"
-                  :placeholder="activeHallTab === 'product' ? '搜索想要的数据: 产品名称、描述或发布企业' : '搜索想要的数据: 资源名称、描述或发布企业'"
-                  class="search-box__input"
-                  @keyup.enter="handleSearch"
-                  maxlength="128"
-                />
-              </div>
-            </div>
-            <button class="search-btn" type="button" @click="handleSearch">
-              <svg-icon icon-class="send" />
-              搜索
-            </button>
-          </div>
-          <div v-if="searchHistory.length" class="search-history">
-            <div class="search-history__header">
-              <span class="search-history__title">历史记录：</span>
-              <button type="button" class="search-history__clear" @click="handleHistoryClearAll">
-                <span>清空</span>
+        <div class="hall-layout">
+          <!-- 左侧筛选侧栏 -->
+          <aside v-loading="filterLoading" class="hall-sidebar filter-sidebar" element-loading-text="加载中...">
+            <div class="filter-sidebar__head">
+              <span class="filter-sidebar__title">
+                <svg class="filter-sidebar__title-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M4 7h16M7 12h10M10 17h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+                筛选条件
+              </span>
+              <button type="button" class="filter-sidebar__reset" @click="handleResetFilters">
+                <el-icon><Refresh /></el-icon>
+                重置
               </button>
             </div>
-            <div class="search-history__list">
-              <div v-for="(item, index) in searchHistory" :key="getHistoryKey(item, index)" class="search-history__item">
-                <button type="button" class="search-history__text" @click="handleHistoryClick(item)">
-                  {{ getHistoryKeyword(item) }}
-                </button>
-                <button type="button" class="search-history__remove" aria-label="删除" @click.stop="handleHistoryRemove(item, index)">
-                  <el-icon><Close /></el-icon>
-                </button>
+
+            <div v-for="group in filterGroups" :key="group.key" class="filter-group">
+              <div class="filter-group__head">
+                <span class="filter-group__title">
+                  <span class="filter-group__icon"><img :src="group.icon" :alt="group.label" /></span>
+                  {{ group.label }}
+                </span>
+                <span class="filter-group__unlimited" @click="handleClearGroup(group.key)">不限</span>
               </div>
-            </div>
-          </div>
-        </div>
 
-        <div v-loading="filterLoading" class="filter-panel" element-loading-text="加载中...">
-          <div v-for="group in filterGroups" :key="group.key" class="filter-row">
-            <div class="filter-row__label">
-              <span class="filter-row__icon">
-                <img :src="group.icon" :alt="group.label" />
-              </span>
-              <span class="filter-row__text">{{ group.label }}</span>
-            </div>
-
-            <div v-if="group.key === 'format'" class="filter-row__options format-filter">
-              <div v-for="option in group.treeOptions || []" :key="option.value" class="format-filter__item">
-                <el-checkbox
-                  :model-value="getFormatParentChecked(option)"
-                  :indeterminate="getFormatParentIndeterminate(option)"
-                  @change="(val: CheckboxValueType) => handleFormatParentChange(option, val)"
-                >
+              <el-checkbox-group v-model="filters[group.key]" class="filter-group__options" @change="handleFilterChange">
+                <el-checkbox v-for="option in getVisibleOptions(group)" :key="option.value" :value="option.value">
                   {{ option.label }}
                 </el-checkbox>
-                <el-popover
-                  v-if="option.children?.length"
-                  placement="bottom-start"
-                  :width="420"
-                  trigger="click"
-                  popper-class="format-filter-popper"
-                  @show="expandedFormatKey = String(option.value)"
-                  @hide="handleFormatPopoverHide(option.value)"
-                >
-                  <template #reference>
-                    <button
-                      type="button"
-                      class="format-filter__arrow"
-                      :class="{ 'is-expanded': expandedFormatKey === String(option.value) }"
-                      aria-label="展开子格式"
-                    >
-                      <el-icon><CaretBottom /></el-icon>
-                    </button>
-                  </template>
-                  <el-checkbox-group v-model="filters.format" class="format-filter__children" @change="handleFilterChange">
-                    <el-checkbox v-for="child in option.children" :key="child.value" :value="child.value">
-                      {{ child.label }}
-                    </el-checkbox>
-                  </el-checkbox-group>
-                </el-popover>
+              </el-checkbox-group>
+
+              <button v-if="hasMoreOptions(group)" type="button" class="filter-group__more" @click="toggleGroupExpand(group.key)">
+                {{ isGroupExpanded(group.key) ? '收起' : '展开全部' }}
+                <el-icon :class="{ 'is-expanded': isGroupExpanded(group.key) }"><CaretBottom /></el-icon>
+              </button>
+            </div>
+          </aside>
+
+          <!-- 右侧内容区 -->
+          <section class="hall-main">
+            <div class="hall-search">
+              <svg class="hall-search__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8" />
+                <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+              <el-input
+                v-model="keyword"
+                placeholder="搜索想要的数据: 数据产品名称、描述或标签"
+                class="hall-search__input"
+                maxlength="128"
+                @keyup.enter="handleSearch"
+              />
+              <button class="hall-search__btn" type="button" @click="handleSearch">
+                <svg-icon icon-class="send" />
+                搜索
+              </button>
+            </div>
+
+            <!-- 搜索历史：有记录时才展示，避免空态占位 -->
+            <div v-if="searchHistory.length" class="search-history">
+              <div class="search-history__header">
+                <span class="search-history__title">历史记录：</span>
+                <button type="button" class="search-history__clear" @click="handleHistoryClearAll">
+                  <span>清空</span>
+                </button>
+              </div>
+              <div class="search-history__list">
+                <div v-for="(item, index) in searchHistory" :key="getHistoryKey(item, index)" class="search-history__item">
+                  <button type="button" class="search-history__text" @click="handleHistoryClick(item)">
+                    {{ getHistoryKeyword(item) }}
+                  </button>
+                  <button type="button" class="search-history__remove" aria-label="删除" @click.stop="handleHistoryRemove(item, index)">
+                    <el-icon><Close /></el-icon>
+                  </button>
+                </div>
               </div>
             </div>
 
-            <el-checkbox-group v-else v-model="filters[group.key]" class="filter-row__options" @change="handleFilterChange">
-              <el-checkbox v-for="option in group.options" :key="option.value" :value="option.value">
-                {{ option.label }}
-              </el-checkbox>
-            </el-checkbox-group>
-          </div>
-        </div>
-
-        <FilterResultBar
-          :total="totalCount"
-          :filters="filters"
-          :filter-groups="filterGroups"
-          @remove="removeSelectedFilter"
-          @clear="clearSelectedFilters"
-        >
-          <template #actions>
-            <el-select
-              v-if="activeHallTab === 'product'"
-              v-model="experienceStatus"
-              class="sort-select"
-              placeholder="全部产品"
-              @change="handleFilterChange"
+            <FilterResultBar
+              :total="totalCount"
+              :filters="filters"
+              :filter-groups="filterGroups"
+              @remove="removeSelectedFilter"
+              @clear="clearSelectedFilters"
             >
-              <el-option label="全部产品" value="" />
-              <el-option label="支持体验产品" value="2" />
-            </el-select>
-            <el-select v-model="sortType" class="sort-select" placeholder="默认排序" @change="handleFilterChange">
-              <el-option label="默认排序" value="default" />
-              <template v-if="activeHallTab === 'product'">
-                <el-option label="价格从低到高" value="priceAsc" />
-                <el-option label="价格从高到低" value="priceDesc" />
-                <el-option label="销量最多" value="soldDesc" />
+              <template #actions>
+                <el-select v-model="experienceStatus" class="sort-select" placeholder="全部产品" @change="handleFilterChange">
+                  <el-option label="全部产品" value="" />
+                  <el-option label="支持体验产品" value="2" />
+                </el-select>
+                <el-select v-model="sortType" class="sort-select" placeholder="默认排序" @change="handleFilterChange">
+                  <el-option label="默认排序" value="default" />
+                  <el-option label="价格从低到高" value="priceAsc" />
+                  <el-option label="价格从高到低" value="priceDesc" />
+                  <el-option label="销量最多" value="soldDesc" />
+                </el-select>
+                <el-date-picker
+                  v-model="dateRange"
+                  class="date-picker"
+                  type="daterange"
+                  range-separator="-"
+                  start-placeholder="开始日期"
+                  end-placeholder="结束日期"
+                  value-format="YYYY-MM-DD"
+                  @change="handleDateRangeChange"
+                />
               </template>
-              <template v-else>
-                <el-option label="创建时间升序" value="timeAsc" />
-                <el-option label="创建时间降序" value="timeDesc" />
-              </template>
-            </el-select>
-            <el-date-picker
-              v-model="dateRange"
-              class="date-picker"
-              type="daterange"
-              range-separator="-"
-              start-placeholder="开始日期"
-              end-placeholder="结束日期"
-              value-format="YYYY-MM-DD"
-              @change="handleDateRangeChange"
-            />
-          </template>
-        </FilterResultBar>
+            </FilterResultBar>
 
-        <!-- 卡片列表 -->
-        <div v-loading="loading" class="product-grid" element-loading-text="加载中...">
-          <template v-if="activeHallTab === 'product'">
-            <article v-for="product in productList" :key="product.productId" class="product-card">
-              <img v-if="isProductRecommended(product)" class="product-card__recommend" :src="recommendBadgeIcon" alt="推荐" />
+            <!-- 产品卡片列表 -->
+            <div v-loading="loading" class="hall-grid product-grid" element-loading-text="加载中...">
+              <article
+                v-for="product in productList"
+                :key="product.productId"
+                class="product-card"
+                :class="{ 'product-card--recommend': isProductRecommended(product) }"
+              >
+                <!-- 推荐角标：盾牌图标 + 文案，配色由 index.scss 控制 -->
+                <span v-if="isProductRecommended(product)" class="product-card__recommend">
+                  <img class="product-card__recommend-icon" :src="recommendShieldIcon" alt="" />
+                  <span>推荐</span>
+                </span>
 
-              <div class="product-card__main">
-                <div class="product-card__cover">
-                  <img class="product-card__cover-img" :src="getProductCover(product)" alt="" />
-                  <img v-if="canProductExperience(product)" class="product-card__trial-badge" :src="trialBadgeIcon" alt="可体验" />
-                </div>
-
-                <div class="product-card__content">
-                  <div class="product-card__title" :title="product.productName">{{ product.productName }}</div>
-                  <div class="product-card__tags">
-                    <span v-if="getProductTypeLabel(product)" class="product-card__tag product-card__tag--primary">
-                      {{ getProductTypeLabel(product) }}
-                    </span>
-                    <span v-if="getProductIndustryLabel(product)" class="product-card__tag">
-                      {{ getProductIndustryLabel(product) }}
-                    </span>
+                <div class="product-card__main">
+                  <div class="product-card__cover">
+                    <img class="product-card__cover-img" :src="getProductCover(product)" alt="" />
+                    <img v-if="canProductExperience(product)" class="product-card__trial" :src="trialBadgeIcon" alt="可体验" />
                   </div>
-                  <div class="product-card__company">
-                    <img class="product-card__company-icon" :src="titleIcon" alt="" />
-                    <span class="product-card__company-name">{{ product.dataProvider }}</span>
-                  </div>
-                  <p class="product-card__desc" :title="product.productDesc">{{ product.productDesc }}</p>
-                </div>
-              </div>
 
-              <div class="product-card__bottom">
-                <div class="product-card__bottom-slider">
-                  <div class="product-card__footer">
-                    <div class="product-card__price">
-                      <template v-if="product.price && product.pricingUnit">
-                        <span class="product-card__price-symbol">¥</span>
-                        <span class="product-card__price-amount">{{ product.price }}</span>
-                        <span class="product-card__price-unit">
-                          {{ listing_pricing_unit.find((item) => item.value === product.pricingUnit)?.label }}
-                        </span>
-                      </template>
-                      <span v-else class="product-card__price-text">面议</span>
+                  <div class="product-card__content">
+                    <div class="product-card__title" :title="product.productName">{{ product.productName }}</div>
+                    <div class="product-card__company">
+                      <img class="product-card__company-icon" :src="titleIcon" alt="" />
+                      <span class="product-card__company-name">来源：{{ product.dataProvider }}</span>
                     </div>
-                    <span class="product-card__sold">已售：{{ product.sellCount ?? 0 }}</span>
-                  </div>
-
-                  <div class="product-card__actions">
-                    <button type="button" class="product-card__order-btn" @click.stop="handleOrder(product)">立即订购</button>
-                    <button
-                      v-if="product.experienceStatus === '1'"
-                      type="button"
-                      class="product-card__trial-btn"
-                      @click.stop="handleApplyExperience(product)"
-                    >
-                      申请体验
-                    </button>
-                    <button type="button" class="product-card__detail-btn" @click.stop="handleViewDetail(product)">查看详情</button>
-                    <button
-                      type="button"
-                      class="product-card__cart-btn"
-                      :class="{ 'product-card__cart-btn--added': product.isAdded }"
-                      :aria-label="product.isAdded ? '取消购物车' : '加入购物车'"
-                      @click.stop="handleToggleCart(product)"
-                    >
-                      <span class="product-card__cart-icon" aria-hidden="true" />
-                    </button>
+                    <div class="product-card__tags">
+                      <span v-if="getProductTypeLabel(product)" class="product-card__tag product-card__tag--primary">
+                        {{ getProductTypeLabel(product) }}
+                      </span>
+                      <span v-if="getProductIndustryLabel(product)" class="product-card__tag">
+                        {{ getProductIndustryLabel(product) }}
+                      </span>
+                    </div>
+                    <p class="product-card__desc" :title="product.productDesc">{{ product.productDesc }}</p>
                   </div>
                 </div>
-              </div>
-            </article>
-          </template>
-          <template v-else>
-            <article v-for="resource in resourceList" :key="resource.resourceId" class="resource-card">
-              <div class="resource-card__body">
-                <div class="resource-card__title">{{ resource.resourceName }}</div>
-                <div class="resource-card__company">
-                  <img class="resource-card__company-icon" :src="titleIcon" alt="" />
-                  <span class="resource-card__company-name">{{ resource.dataProvider }}</span>
-                </div>
-                <p class="resource-card__desc">{{ resource.resourceDesc }}</p>
-              </div>
 
-              <div class="resource-card__actions">
-                <button type="button" class="resource-card__detail-btn" @click.stop="handleViewResourceDetail(resource)">查看详情</button>
-              </div>
-            </article>
-          </template>
+                <div class="product-card__footer">
+                  <div class="product-card__price">
+                    <template v-if="product.price && product.pricingUnit">
+                      <span class="product-card__price-symbol">¥</span>
+                      <span class="product-card__price-amount">{{ product.price }}</span>
+                      <span class="product-card__price-unit">
+                        {{ LISTING_PRICING_UNIT.find((item) => item.value === product.pricingUnit)?.label }}
+                      </span>
+                    </template>
+                    <span v-else class="product-card__price-text">面议</span>
+                  </div>
+                  <span class="product-card__sold">已售：{{ product.sellCount ?? 0 }}</span>
+                </div>
+
+                <!-- 悬停时底部滑出操作区，保持卡片常态简洁 -->
+                <div class="product-card__actions">
+                  <button type="button" class="product-card__order-btn" @click.stop="handleOrder(product)">立即订购</button>
+                  <button
+                    v-if="product.experienceStatus === '1'"
+                    type="button"
+                    class="product-card__trial-btn"
+                    @click.stop="handleApplyExperience(product)"
+                  >
+                    申请体验
+                  </button>
+                  <button type="button" class="product-card__detail-btn" @click.stop="handleViewDetail(product)">查看详情</button>
+                  <button
+                    type="button"
+                    class="product-card__cart-btn"
+                    :class="{ 'product-card__cart-btn--added': product.isAdded }"
+                    :aria-label="product.isAdded ? '取消购物车' : '加入购物车'"
+                    @click.stop="handleToggleCart(product)"
+                  >
+                    <span class="product-card__cart-icon" aria-hidden="true" />
+                  </button>
+                </div>
+              </article>
+            </div>
+
+            <pagination
+              v-show="totalCount > 0"
+              :page-sizes="[12, 24, 48, 96]"
+              v-model:page="pageNum"
+              v-model:limit="pageSize"
+              :total="totalCount"
+              @pagination="getList"
+            />
+          </section>
         </div>
-
-        <pagination
-          v-show="totalCount > 0"
-          :page-sizes="[12, 24, 48, 96]"
-          v-model:page="pageNum"
-          v-model:limit="pageSize"
-          :total="totalCount"
-          @pagination="getList"
-        />
       </div>
     </div>
   </div>
 </template>
 
-<script setup lang="ts" name="TradingFloor">
+<script setup lang="ts" name="DataProductHall">
 import { computed, reactive, ref } from 'vue';
-import { useRouter } from 'vue-router';
-import type { CheckboxValueType } from 'element-plus';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { CaretBottom, Close } from '@element-plus/icons-vue';
-import industryCategoryIcon from '@/assets/icons/svg/industryCategory.svg';
-import dataTypeIcon from '@/assets/icons/svg/dataType.svg';
-import dataTradeIcon from '@/assets/icons/svg/zhuanqu.svg';
-import chanpinleixingIcon from '@/assets/icons/svg/chanpinleixing.svg';
+import { CaretBottom, Close, Refresh } from '@element-plus/icons-vue';
+import industryCategoryIcon from '@/assets/icons/png/industryCategory.png';
+import dataTypeIcon from '@/assets/icons/png/dataType.png';
+import dataTradeIcon from '@/assets/icons/png/zone.png';
+import chanpinleixingIcon from '@/assets/icons/png/productType.png';
 import titleIcon from '@/assets/images/titleIcon.png';
-import recommendBadgeIcon from '@/assets/images/recommendation.png';
 import trialBadgeIcon from '@/assets/images/tiyan.png';
+// 推荐角标盾牌图标（由用户提供图片落地到 assets）
+import recommendShieldIcon from '@/assets/images/recommendShield.png';
 import productCoverPlaceholder from '@/assets/images/data_quotientLogo.png';
-import {
-  getDataProductList,
-  getFavoriteList,
-  getDataResourceList,
-  addToCart,
-  deleteCartItem,
-  getSearchKeywords,
-  deleteSearchKeywords
-} from '@/api/portal/tradingfloor';
-import { ProductItem, ResourceItem } from '@/api/portal/tradingfloor/types';
+import { getDataProductList, getFavoriteList, addToCart, deleteCartItem, getSearchKeywords, deleteSearchKeywords } from '@/api/portal/tradingfloor';
+import { ProductItem } from '@/api/portal/tradingfloor/types';
 import { getIndustryClassificationOptions } from '@/utils/industryClassification';
-import { getDicts } from '@/api/system/dict/data';
-import type { DictDataVO } from '@/api/system/dict/data/types';
 import FilterResultBar from '@/components/FilterResultBar/index.vue';
 import { useCartStore } from '@/store/modules/cart';
-import { useUserStore } from '@/store/modules/user';
+import { checkOrderEligibility } from '@/utils/checkOrderEligibility';
+import { LISTING_PRICING_UNIT } from '@/utils/dict';
 
 interface FilterOption {
   label: string;
   value: string | number;
-}
-
-interface FilterTreeOption extends FilterOption {
-  children?: FilterOption[];
 }
 
 interface FilterGroup {
@@ -312,81 +257,22 @@ interface FilterGroup {
   label: string;
   icon: string;
   options: FilterOption[];
-  treeOptions?: FilterTreeOption[];
 }
 
-/** 设计稿中的资源格式分组（字典无父子关系时按标签匹配） */
-const RESOURCE_FORMAT_GROUP_DEFS: Array<{ label: string; value: string; children: string[] }> = [
-  {
-    label: '电子文件存储',
-    value: 'electronic_file',
-    children: ['et', 'xls', 'xlsx']
-  },
-  {
-    label: '数据库类存储',
-    value: 'database_storage',
-    children: ['Dm', 'KingbaseES', 'access', 'dbf', 'dbase', 'sysbase', 'oracle', 'sqlserver', 'db2']
-  },
-  {
-    label: '图形图像类存储',
-    value: 'image_storage',
-    children: ['jpg', 'gif', 'bmp']
-  },
-  {
-    label: '流媒体类存储',
-    value: 'stream_storage',
-    children: ['swf', 'rm', 'mpg']
-  }
-];
-
-const buildResourceFormatTree = (list: DictDataVO[]): FilterTreeOption[] => {
-  const normalized = list.map((item) => ({
-    label: item.dictLabel,
-    value: item.dictValue,
-    parent: (item.remark || '').trim()
-  }));
-
-  const parents = normalized.filter((item) => !item.parent || item.parent === '0');
-  const children = normalized.filter((item) => item.parent && item.parent !== '0');
-  const hasTree = parents.some((parent) => children.some((child) => child.parent === parent.value));
-
-  if (hasTree) {
-    return parents.map((parent) => ({
-      label: parent.label,
-      value: parent.value,
-      children: children.filter((child) => child.parent === parent.value).map((child) => ({ label: child.label, value: child.value }))
-    }));
-  }
-
-  const byLabel = new Map(normalized.map((item) => [item.label.toLowerCase(), item]));
-  return RESOURCE_FORMAT_GROUP_DEFS.map((group) => ({
-    label: group.label,
-    value: group.value,
-    children: group.children.map((label) => {
-      const matched = byLabel.get(label.toLowerCase());
-      return matched ? { label: matched.label, value: matched.value } : { label, value: label };
-    })
-  }));
-};
+/** 筛选分组折叠阈值：默认展示前 4 项，超出后提供「展开全部」 */
+const FILTER_COLLAPSE_LIMIT = 4;
 
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 // 数据类型
 const { data_type } = toRefs<any>(proxy?.useDict('data_type'));
 // 产品类型
 const { product_type } = toRefs<any>(proxy?.useDict('product_type'));
-// 数据资源
-const { data_resource_data_source } = toRefs<any>(proxy?.useDict('data_resource_data_source'));
-// 是否包含个人信息
-const { personal_information } = toRefs<any>(proxy?.useDict('personal_information'));
-// 单位
-const { listing_pricing_unit } = toRefs<any>(proxy?.useDict('listing_pricing_unit'));
 const FILTER_TITLE_KEY_MAP: Record<string, string> = {
   所属专区: 'zone',
   产品类型: 'productType'
 };
 const router = useRouter();
 const cartStore = useCartStore();
-const userStore = useUserStore();
 const keyword = ref('');
 const sortType = ref('default');
 /** 体验筛选：空=全部产品，1=支持体验产品 */
@@ -398,54 +284,28 @@ const searchHistory = ref([]);
 const MAX_SEARCH_HISTORY = 8;
 // 数据产品列表
 const productList = ref<ProductItem[]>([]);
-// 数据资源列表
-const resourceList = ref<ResourceItem[]>([]);
 // 总条数
 const totalCount = ref(0);
 // 筛选区加载状态
 const filterLoading = ref(false);
 // 列表加载状态
 const loading = ref(false);
-const formatTreeOptions = ref<FilterTreeOption[]>([]);
-const expandedFormatKey = ref('');
-
-type HallTabKey = 'product' | 'resource';
-const hallTabs: { key: HallTabKey; label: string }[] = [
-  { key: 'product', label: '数据产品' },
-  { key: 'resource', label: '数据资源' }
-];
-const activeHallTab = ref<HallTabKey>('product');
-
-// 数据产品和数据资源切换
-const handleHallTabChange = (key: HallTabKey) => {
-  if (activeHallTab.value === key) {
-    return;
-  }
-  activeHallTab.value = key;
-  pageNum.value = 1;
-  keyword.value = '';
-  experienceStatus.value = '';
-  searchHistory.value = [];
-  getSearchKeywordsList();
-  getList();
-};
+// 已展开的筛选分组
+const expandedGroups = ref<string[]>([]);
 
 const filters = reactive<Record<string, Array<string | number>>>({
   industry: [],
   dataType: [],
   zone: [],
-  productType: [],
-  format: [],
-  source: [],
-  personal: []
+  productType: []
 });
 
 const industryOptions = ref<FilterOption[]>([]);
 const zoneOptions = ref<FilterOption[]>([]);
 const productTypeOptions = ref<FilterOption[]>([]);
 
-// 过滤条件
-const allFilterGroups = computed<FilterGroup[]>(() => [
+// 数据产品筛选分组：行业分类 / 数据类型 / 所属专区 / 产品类型
+const filterGroups = computed<FilterGroup[]>(() => [
   {
     key: 'industry',
     label: '行业分类',
@@ -475,39 +335,27 @@ const allFilterGroups = computed<FilterGroup[]>(() => [
       label: item.label,
       value: item.value
     }))
-  },
-  {
-    key: 'format',
-    label: '资源格式',
-    icon: dataTypeIcon,
-    options: [],
-    treeOptions: formatTreeOptions.value
-  },
-  {
-    key: 'source',
-    label: '数据来源',
-    icon: dataTradeIcon,
-    options: (data_resource_data_source.value ?? []).map((item: DictDataOption) => ({
-      label: item.label,
-      value: item.value
-    }))
-  },
-  {
-    key: 'personal',
-    label: '是否包含个人信息',
-    icon: chanpinleixingIcon,
-    options: (personal_information.value ?? []).map((item: DictDataOption) => ({
-      label: item.label,
-      value: item.value
-    }))
   }
 ]);
 
-// 行业分类共用；产品显示数据类型/所属专区/产品类型；资源显示资源格式/数据来源
-const filterGroups = computed(() => {
-  const keys = activeHallTab.value === 'product' ? ['industry', 'dataType', 'zone', 'productType'] : ['industry', 'format', 'source', 'personal'];
-  return allFilterGroups.value.filter((group) => keys.includes(group.key));
-});
+/** 折叠态仅展示前 N 项 */
+const getVisibleOptions = (group: FilterGroup) => {
+  if (isGroupExpanded(group.key)) return group.options;
+  return group.options.slice(0, FILTER_COLLAPSE_LIMIT);
+};
+
+const hasMoreOptions = (group: FilterGroup) => group.options.length > FILTER_COLLAPSE_LIMIT;
+
+const isGroupExpanded = (key: string) => expandedGroups.value.includes(key);
+
+const toggleGroupExpand = (key: string) => {
+  const index = expandedGroups.value.indexOf(key);
+  if (index >= 0) {
+    expandedGroups.value.splice(index, 1);
+  } else {
+    expandedGroups.value.push(key);
+  }
+};
 
 const removeSelectedFilter = (tag: { key: string; value: string | number }) => {
   filters[tag.key] = (filters[tag.key] ?? []).filter((value) => String(value) !== String(tag.value));
@@ -521,42 +369,26 @@ const clearSelectedFilters = () => {
   handleFilterChange();
 };
 
-const setFilterOptions = (key: string, options: FilterOption[]) => {
-  if (key === 'industry') {
-    industryOptions.value = options;
-  } else if (key === 'zone') {
-    zoneOptions.value = options;
-  } else if (key === 'productType') {
-    productTypeOptions.value = options;
-  }
-};
-
-const getFormatChildValues = (option: FilterTreeOption) => (option.children ?? []).map((child) => child.value);
-
-const getFormatParentChecked = (option: FilterTreeOption) => {
-  const childValues = getFormatChildValues(option);
-  return childValues.length > 0 && childValues.every((value) => filters.format.includes(value));
-};
-
-const getFormatParentIndeterminate = (option: FilterTreeOption) => {
-  const childValues = getFormatChildValues(option);
-  const selectedCount = childValues.filter((value) => filters.format.includes(value)).length;
-  return selectedCount > 0 && selectedCount < childValues.length;
-};
-
-const handleFormatParentChange = (option: FilterTreeOption, checked: CheckboxValueType) => {
-  const childValues = getFormatChildValues(option);
-  if (checked) {
-    filters.format = Array.from(new Set([...filters.format, ...childValues]));
-  } else {
-    filters.format = filters.format.filter((value) => !childValues.includes(value));
-  }
+/** 点击「不限」清空当前分组 */
+const handleClearGroup = (key: string) => {
+  filters[key] = [];
   handleFilterChange();
 };
 
-const handleFormatPopoverHide = (value: string | number) => {
-  if (expandedFormatKey.value === String(value)) {
-    expandedFormatKey.value = '';
+/** 重置全部筛选与折叠状态 */
+const handleResetFilters = () => {
+  Object.keys(filters).forEach((key) => {
+    filters[key] = [];
+  });
+  expandedGroups.value = [];
+  handleFilterChange();
+};
+
+const setFilterOptions = (key: string, options: FilterOption[]) => {
+  if (key === 'zone') {
+    zoneOptions.value = options;
+  } else if (key === 'productType') {
+    productTypeOptions.value = options;
   }
 };
 
@@ -565,17 +397,7 @@ const loadIndustryOptions = async () => {
   industryOptions.value = await getIndustryClassificationOptions();
 };
 
-// 加载资源格式树
-const loadResourceFormatOptions = async () => {
-  try {
-    const res = await getDicts('resource_format');
-    formatTreeOptions.value = buildResourceFormatTree(res.data ?? []);
-  } catch {
-    formatTreeOptions.value = buildResourceFormatTree([]);
-  }
-};
-
-// 加载产品选项
+// 加载产品筛选项（所属专区 / 产品类型）
 const loadProductOptions = async () => {
   try {
     const res = await getFavoriteList();
@@ -601,13 +423,12 @@ const loadProductOptions = async () => {
 const loadFilterOptions = async () => {
   filterLoading.value = true;
   try {
-    await Promise.all([getSearchKeywordsList(), loadIndustryOptions(), loadProductOptions(), loadResourceFormatOptions()]);
+    await Promise.all([getSearchKeywordsList(), loadIndustryOptions(), loadProductOptions()]);
   } finally {
     filterLoading.value = false;
   }
 };
 
-// 保存搜索历史
 const getHistoryKeyword = (item: unknown) => {
   if (typeof item === 'string') return item;
   if (item && typeof item === 'object' && 'keyword' in item) {
@@ -661,18 +482,18 @@ const handleDateRangeChange = () => {
   getList();
 };
 
-// 搜索历史
+// 点击搜索历史
 const handleHistoryClick = (item: any) => {
   keyword.value = getHistoryKeyword(item);
   handleSearch();
 };
 
-// 删除搜索历史
+// 删除单条搜索历史
 const handleHistoryRemove = async (item: unknown, index: number) => {
   const id = getHistoryId(item);
   if (id != null) {
     try {
-      await deleteSearchKeywords({ keywordIds: [id.toString()], type: activeHallTab.value === 'product' ? 1 : 2, all: false });
+      await deleteSearchKeywords({ keywordIds: [id.toString()], type: 1, all: false });
     } catch {
       return;
     }
@@ -693,7 +514,7 @@ const handleHistoryClearAll = async () => {
     cancelButtonText: '取消',
     type: 'warning'
   }).then(async () => {
-    await deleteSearchKeywords({ type: activeHallTab.value === 'product' ? 1 : 2, all: true });
+    await deleteSearchKeywords({ type: 1, all: true });
     searchHistory.value = [];
   });
 };
@@ -724,28 +545,14 @@ const getProductTypeLabel = (product: ProductItem) => {
 const getProductIndustryLabel = (product: ProductItem) => product.industryName || product.industry || '';
 
 // 立即订购
-const handleOrder = (product: ProductItem) => {
-  // 检查是否有买方身份
-  if (!userStore.roles.includes('BuyerUser')) {
-    ElMessageBox.alert('您当前账号没有买方身份，无法下单。请联系管理员开通买方权限。', '提示', {
-      confirmButtonText: '确定',
-      type: 'warning'
-    });
-    return;
-  }
-
+const handleOrder = async (product: ProductItem) => {
+  if (!(await checkOrderEligibility())) return;
   router.push({ name: 'PortalTradeOrder', params: { id: product.productId } });
 };
 
 /** 申请体验：跳转订单页（体验模式） */
-const handleApplyExperience = (product: ProductItem) => {
-  if (!userStore.roles.includes('BuyerUser')) {
-    ElMessageBox.alert('您当前账号没有买方身份，无法申请体验。请联系管理员开通买方权限。', '提示', {
-      confirmButtonText: '确定',
-      type: 'warning'
-    });
-    return;
-  }
+const handleApplyExperience = async (product: ProductItem) => {
+  if (!(await checkOrderEligibility('申请体验'))) return;
 
   router.push({
     name: 'PortalTradeOrder',
@@ -757,16 +564,6 @@ const handleApplyExperience = (product: ProductItem) => {
 // 查看详情
 const handleViewDetail = (product: ProductItem) => {
   router.push({ name: 'PortalTradeDetail', params: { id: product.productId } });
-};
-
-/** 产品扫码入口 */
-const handleProductQr = (_product: ProductItem) => {
-  ElMessage.info('扫码功能即将上线');
-};
-
-// 查看数据资源详情
-const handleViewResourceDetail = (resource: ResourceItem) => {
-  router.push({ name: 'PortalTradeResourceDetail', params: { id: resource.resourceId } });
 };
 
 /** 加入 / 取消购物车 */
@@ -825,23 +622,8 @@ const getList = async () => {
       params.productTypes = filters.productType.join(',');
     }
 
-    // 资源格式
-    if (filters.format.length) {
-      params.resourceFormats = filters.format.join(',');
-    }
-
-    // 数据来源
-    if (filters.source.length) {
-      params.dataSources = filters.source.join(',');
-    }
-
-    // 是否包含个人信息
-    if (filters.personal.length) {
-      params.personalInformation = filters.personal.join(',');
-    }
-
     // 体验状态：全部传空，支持体验传 1
-    if (activeHallTab.value === 'product' && experienceStatus.value) {
+    if (experienceStatus.value) {
       params.experienceStatus = experienceStatus.value;
     }
 
@@ -858,14 +640,6 @@ const getList = async () => {
         params.orderByColumn = 'sellCount';
         params.isAsc = 'desc';
         break;
-      case 'timeAsc':
-        params.orderByColumn = 'createTime';
-        params.isAsc = 'asc';
-        break;
-      case 'timeDesc':
-        params.orderByColumn = 'createTime';
-        params.isAsc = 'desc';
-        break;
       default:
         break;
     }
@@ -875,23 +649,17 @@ const getList = async () => {
       params.endDate = dateRange.value[1];
     }
 
-    if (activeHallTab.value === 'product') {
-      const productRes = await getDataProductList(params);
-      productList.value = productRes.rows ?? [];
-      totalCount.value = productRes.total ?? 0;
-    } else {
-      const resourceRes = await getDataResourceList(params);
-      resourceList.value = resourceRes.rows ?? [];
-      totalCount.value = resourceRes.total ?? 0;
-    }
+    const productRes = await getDataProductList(params);
+    productList.value = productRes.rows ?? [];
+    totalCount.value = productRes.total ?? 0;
   } finally {
     loading.value = false;
   }
 };
 
-// 获取用户搜索关键词
+// 获取用户搜索关键词（数据产品类型固定为 1）
 const getSearchKeywordsList = async () => {
-  const res = await getSearchKeywords({ types: activeHallTab.value === 'product' ? 1 : 2, count: 10 });
+  const res = await getSearchKeywords({ types: 1, count: 10 });
   searchHistory.value = res.data ?? [];
 };
 // 初始化
@@ -901,38 +669,5 @@ onMounted(async () => {
 });
 </script>
 
+<style src="../../../assets/styles/portal-hall.scss" scoped></style>
 <style src="./index.scss" scoped></style>
-
-<style lang="scss">
-.format-filter-popper {
-  padding: 16px 20px !important;
-  border: 1px solid #f0f0f0 !important;
-  border-radius: 8px !important;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08) !important;
-
-  .format-filter__children {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 20px;
-
-    .el-checkbox {
-      --el-checkbox-input-height: 16px;
-      --el-checkbox-input-width: 16px;
-      margin-right: 0;
-      height: 28px;
-      align-items: center;
-    }
-
-    .el-checkbox__label {
-      font-size: 14px;
-      font-weight: 400;
-      color: #404040;
-      line-height: 22px;
-    }
-
-    .el-checkbox__input.is-checked + .el-checkbox__label {
-      color: #262626;
-    }
-  }
-}
-</style>

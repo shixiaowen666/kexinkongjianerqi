@@ -16,7 +16,7 @@
     - 2026-12-13：阶段 2 UI 改版（R6）：列表骨架 + 档案抽屉 4 页签按 035/031–034 改版（W3）
 -->
 <template>
-  <div class="ts-page list-page">
+  <div class="form-label-full ts-page list-page">
     <div class="ts-page-head page-head">
       
       <space-badge />
@@ -91,24 +91,24 @@
           <template #default="{ row }"><span v-for="r in (row.roles || '').split(',').filter(Boolean)" :key="r" class="ts-tag mr-1" :class="roleTagClass(r)">{{ dictLabel(ts_partner_role, r) }}</span></template>
         </el-table-column>
         <el-table-column prop="industryNames" label="行业" width="100" show-overflow-tooltip />
-        <el-table-column prop="coopStartDate" label="入驻时间" width="110"><template #default="{ row }">{{ row.coopStartDate || parseTime(row.createTime, '{y}-{m}-{d}') || '—' }}</template></el-table-column>
+        <el-table-column prop="coopStartDate" label="入驻时间" width="110"><template #default="{ row }">{{ parseTime(row.coopStartDate, '{y}-{m}-{d}') || parseTime(row.createTime, '{y}-{m}-{d}') || '—' }}</template></el-table-column>
         <el-table-column prop="partnerLevel" label="价值标签" width="160" sortable="custom">
           <template #default="{ row }">
             <span class="ts-tag" :class="levelTagClass(row.partnerLevel)">{{ dictLabel(ts_partner_level, row.partnerLevel) }}</span>
            <span v-if="row.ratingScore != null" class="ts-tag ts-tag--grey ml-1">评分 {{ row.ratingScore }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="coopStatus" label="合作状态" width="100" sortable="custom">
+        <el-table-column prop="coopStatus" label="合作状态" width="116" sortable="custom">
           <template #default="{ row }"><span :class="pillClass(row.coopStatus)">{{ dictLabel(ts_coop_status, row.coopStatus) }}</span></template>
         </el-table-column>
         <el-table-column prop="qualExpireDate" label="资质状态" width="170" sortable="custom">
           <template #default="{ row }">
             <span :class="pillClass(row.qualStatus || 'VALID')">{{ row.qualStatus === 'VALID' || !row.qualStatus ? '证照齐全' : dictLabel(ts_qual_status, row.qualStatus) }}</span>
-           <span v-if="row.qualExpireDate" class="ts-cell-sub">至 {{ row.qualExpireDate }}</span>
+           <span v-if="row.qualExpireDate" class="ts-cell-sub">至 {{ parseTime(row.qualExpireDate, '{y}-{m}-{d}') }}</span>
           </template>
         </el-table-column>
         <el-table-column prop="managerName" label="客户经理" width="90" />
-        <el-table-column label="操作" width="150" fixed="right">
+        <el-table-column label="操作" width="170" fixed="right">
           <template #default="{ row }">
             <div class="ts-ops">
               <el-button type="primary" link @click="openDetail(row)">档案详情</el-button>
@@ -123,7 +123,7 @@
 
 
     <!-- 伙伴电子档案抽屉（多页签，保留 ts-drawer） -->
-    <el-drawer v-model="detail.visible" class="ts-drawer partner-archive-drawer" size="880px" destroy-on-close>
+    <el-drawer v-model="detail.visible" class="form-label-full ts-drawer partner-archive-drawer" size="880px" destroy-on-close>
       <template #header><span>伙伴电子档案 · {{ detail.data?.partnerName || '' }}</span></template>
       <template v-if="detail.data">
         <div class="archive-head">
@@ -243,7 +243,7 @@
     </el-drawer>
 
     <!-- 编辑档案 -->
-    <el-dialog v-model="edit.visible" title="编辑伙伴档案" class="ts-dialog ts-dialog--md" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="edit.visible" title="编辑伙伴档案" class="form-label-full ts-dialog ts-dialog--md" align-center destroy-on-close append-to-body>
       <el-form ref="editRef" :model="edit.data" :rules="editRules" label-position="top">
         <el-row :gutter="16">
           <el-col :span="12"><el-form-item label="展示名称" prop="displayName"><el-input v-model="edit.data.displayName" maxlength="100" /></el-form-item></el-col>
@@ -273,7 +273,7 @@
     </el-dialog>
 
     <!-- 调整分级 -->
-    <el-dialog v-model="level.visible" :title="`调整分级 · ${level.row?.partnerName || ''}`" class="ts-dialog ts-dialog--sm" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="level.visible" :title="`调整分级 · ${level.row?.partnerName || ''}`" class="form-label-full ts-dialog ts-dialog--sm" align-center destroy-on-close append-to-body>
       <el-form ref="levelRef" :model="level.data" :rules="levelRules" label-position="top">
         <el-form-item label="当前分级"><span class="ts-tag" :class="levelTagClass(level.row?.partnerLevel)">{{ dictLabel(ts_partner_level, level.row?.partnerLevel) }}</span></el-form-item>
         <el-form-item label="目标分级" prop="toLevel">

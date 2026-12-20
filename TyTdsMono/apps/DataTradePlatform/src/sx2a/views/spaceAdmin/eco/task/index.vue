@@ -16,7 +16,7 @@
     - 2026-12-13：R7 UI 收尾：列表骨架 + 页签 + 分派两步弹窗 + 详情弹窗组件化（本地 .stat-card / .link 等换积木）（W3）
 -->
 <template>
-  <div class="ts-page list-page">
+  <div class="form-label-full ts-page list-page">
     <div class="ts-page-head page-head">
       
       <space-badge />
@@ -76,11 +76,11 @@
       </div>
 
       <el-table v-loading="loading" :data="rows" class="ts-table" :row-class-name="rowClass" @sort-change="onSortChange">
-        <el-table-column prop="taskNo" label="任务编号" width="150" />
+        <el-table-column prop="taskNo" label="任务编号" width="165" />
         <el-table-column prop="title" label="任务名称" min-width="240" sortable="custom">
           <template #default="{ row }">
             <!-- R9 UA-20：逾期只红「截止」与状态标签，标题不再整体变红 -->
-            <span class="ts-cell-title link" @click="openDetail(row)">{{ row.title }}</span>
+            <span class="ts-cell-title ts-cell-title--wrap2 link" @click="openDetail(row)">{{ row.title }}</span>
             <span class="ts-cell-sub">{{ row.refType ? `${row.refType} · ${row.refName || row.refId}` : row.description || '' }}</span>
           </template>
         </el-table-column>
@@ -122,7 +122,7 @@
     <file-preview-drawer ref="previewRef" />
 
     <!-- 分派任务（墨刀 045；两步：选受理人 → 填任务） -->
-    <el-dialog v-model="create.visible" title="分派任务" class="ts-dialog ts-dialog--lg eco-task-assign-dialog" align-center destroy-on-close append-to-body :close-on-click-modal="false">
+    <el-dialog v-model="create.visible" title="分派任务" class="form-label-full ts-dialog ts-dialog--lg eco-task-assign-dialog" align-center destroy-on-close append-to-body :close-on-click-modal="false">
       <el-steps :active="create.step" finish-status="success" align-center class="ts-steps">
         <el-step title="选择受理人" description="生态伙伴（仅合作中）或内部同事" />
         <el-step title="填写任务" description="名称 / 类型 / 截止 / 说明 / 附件" />
@@ -161,7 +161,7 @@
     </el-dialog>
 
     <!-- 追加分派 / 转交 -->
-    <el-dialog v-model="assign.visible" :title="assign.mode === 'transfer' ? '转交任务' : '追加分派'" class="ts-dialog ts-dialog--md" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="assign.visible" :title="assign.mode === 'transfer' ? '转交任务' : '追加分派'" class="form-label-full ts-dialog ts-dialog--md" align-center destroy-on-close append-to-body>
       <el-form ref="assignRef" :model="assign" label-position="top">
         <div class="ts-desc ts-desc--cols-1 mb-3"><div class="ts-desc__item"><span class="ts-desc__label">任务</span><span class="ts-desc__value">{{ assign.row?.taskNo }} · {{ assign.row?.title }}</span></div></div>
         <el-form-item v-if="assign.mode === 'transfer'" label="转出受理人" prop="fromReceiverId" :rules="[{ required: true, message: '请选择被转交的受理人', trigger: 'change' }]">
@@ -181,7 +181,7 @@
     </el-dialog>
 
     <!-- 验收通过 -->
-    <el-dialog v-model="acc.visible" title="验收通过" class="ts-dialog ts-dialog--sm" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="acc.visible" title="验收通过" class="form-label-full ts-dialog ts-dialog--sm" align-center destroy-on-close append-to-body>
       <el-form label-position="top">
         <div class="ts-desc ts-desc--cols-1 mb-3"><div class="ts-desc__item"><span class="ts-desc__label">任务</span><span class="ts-desc__value">{{ acc.row?.taskNo }} · {{ acc.row?.title }}</span></div></div>
         <el-form-item label="伙伴评分"><el-rate v-model="acc.score" :max="5" allow-half show-score /><span class="ts-cell-sub ml-2">0 分表示不评分</span></el-form-item>
@@ -194,7 +194,7 @@
     </el-dialog>
 
     <!-- 驳回 -->
-    <el-dialog v-model="rej.visible" title="验收不通过（驳回交付物）" class="ts-dialog ts-dialog--md" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="rej.visible" title="验收不通过（驳回交付物）" class="form-label-full ts-dialog ts-dialog--md" align-center destroy-on-close append-to-body>
       <el-form ref="rejRef" :model="rej" label-position="top">
         <div class="ts-desc ts-desc--cols-1 mb-3"><div class="ts-desc__item"><span class="ts-desc__label">任务</span><span class="ts-desc__value">{{ rej.row?.taskNo }} · {{ rej.row?.title }}</span></div></div>
         <el-form-item label="驳回范围">
@@ -219,6 +219,7 @@
 </template>
 
 <script setup lang="ts" name="EcoTask">
+import FileUpload from '@sx2a/components/FileUpload.vue';
 import { useDict as sx2aUseDict } from '@sx2a/utils/dict';
 import { listTask, getTask, createTask, assignTask, transferTask, acceptanceTask, rejectTask, overdueScanTask } from '@sx2a/api/trustspace/task';
 import type { TsTaskBo, TsTaskDeliverableVo, TsTaskQuery, TsTaskReceiverBo, TsTaskVo, TaskAction } from '@sx2a/api/trustspace/task/types';

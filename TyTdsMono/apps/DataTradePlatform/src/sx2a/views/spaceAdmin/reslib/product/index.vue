@@ -13,7 +13,7 @@
               2026-12-13 v3.0 架构师 阶段 C：按墨刀 space/019 改版（卡片 → ts-filter + ts-table；详情抽屉 → 同页二级页）
 -->
 <template>
-  <div class="ts-page list-page reslib-page">
+  <div class="form-label-full ts-page list-page reslib-page">
     <!-- ================= P11 二级页 ================= -->
     <product-detail v-if="view === 'detail'" :product-id="detail.id" @back="backToList" @changed="load" @switch="(id: number | string) => (detail.id = id)" />
 

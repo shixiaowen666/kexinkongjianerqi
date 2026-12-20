@@ -1,106 +1,94 @@
 <!--
   标题：         index.vue
-  功能：         客户端授权管理列表页（查询、新增、修改、删除）
-  当前版本：     1.2
-  创建人：       原作者未标注
-  创建信息：     Created on 未知
+  功能：         客户端管理列表页
+  说明：         包含客户端查询、新增/修改、状态切换与分页列表
+  当前版本：     1.3
+  创建信息：     历史文件，创建信息不详
   修改记录：
   修改人：       沈鑫
-    -  2026-11-17：创建文件头信息块；弹窗 footer 按钮取消在前、确定在后，去除文字中间空格
+    -  2026-11-09：分页器统一固定底部：根容器套用 fixed-pagination-page、表格卡片套用 fixed-pagination-card 公共规范，表格启用 height=100% 内部滚动
   -  2026-11-20：弹窗取消按钮统一补充 type="primary" plain
+  -  2026-11-21：弹窗按钮顺序调整为取消在前、确定在后，去除按钮文字中间空格
+  修改人：        yaolei
+    - 2026-12-17：写操作仅 superadmin 可见，其余角色仅查询
+    - 2026-12-17：查询区改用 PageQueryForm，列表改用 PageDataTable；去掉 right-toolbar
 -->
 <template>
-  <div class="p-2">
-    <transition>
-      <div v-show="showSearch" class="search">
-        <el-form ref="queryFormRef" :model="queryParams" :inline="true" label-width="85px">
-          <el-form-item label="客户端key" prop="clientKey">
-            <el-input v-model="queryParams.clientKey" placeholder="请输入客户端key" clearable @keyup.enter="handleQuery" />
-          </el-form-item>
-          <el-form-item label="客户端秘钥" prop="clientSecret">
-            <el-input v-model="queryParams.clientSecret" placeholder="请输入客户端秘钥" clearable @keyup.enter="handleQuery" />
-          </el-form-item>
-          <el-form-item label="状态" prop="status">
-            <el-select v-model="queryParams.status" placeholder="状态" clearable>
-              <el-option v-for="dict in sys_normal_disable" :key="dict.value" :label="dict.label" :value="dict.value" />
-            </el-select>
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
-            <el-button icon="Refresh" @click="resetQuery">重置</el-button>
-          </el-form-item>
-        </el-form>
-      </div>
-    </transition>
+  <div class="list-page no-form-label-tooltip">
+    <PageQueryForm
+      v-show="showSearch"
+      :model="queryParams"
+      :fields="queryFields"
+      :loading="loading"
+      label-width="100px"
+      actions-inline
+      reset-button-type="primary"
+      input-background="#f7f8fa"
+      :reset-fields-on-reset="false"
+      @search="handleQuery"
+      @reset="resetQuery"
+    />
 
-    <el-card shadow="never">
-      <template #header>
+    <PageDataTable
+      :data="clientList"
+      :columns="tableColumns"
+      :total="total"
+      :loading="loading"
+      row-key="id"
+      toolbar-inside
+      table-class="client-data-table"
+      v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize"
+      @pagination="getList"
+      @selection-change="handleSelectionChange"
+    >
+      <template v-if="isSuperAdmin" #toolbar>
         <el-row :gutter="10" class="mb8">
           <el-col :span="1.5">
-            <el-button v-hasPermi="['system:client:add']" type="primary" plain icon="Plus" @click="handleAdd">新增</el-button>
+            <el-button v-hasPermi="['system:client:add']" type="primary" icon="Plus" @click="handleAdd">新增</el-button>
           </el-col>
           <el-col :span="1.5">
-            <el-button v-hasPermi="['system:client:edit']" type="success" plain icon="Edit" :disabled="single" @click="handleUpdate()">
-              修改
+            <el-button v-hasPermi="['system:client:edit']" type="primary" icon="Edit" :disabled="single" @click="handleUpdate()">修改</el-button>
+          </el-col>
+          <el-col :span="1.5">
+            <el-button v-hasPermi="['system:client:export']" class="export-btn" type="primary" @click="handleExport">
+              <svg class="svg-icon" aria-hidden="true">
+                <use xlink:href="#icon-downloadBtn"></use>
+              </svg>
+              导出
             </el-button>
           </el-col>
-          <el-col :span="1.5">
-            <el-button v-hasPermi="['system:client:remove']" type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete()">
-              删除
-            </el-button>
-          </el-col>
-          <el-col :span="1.5">
-            <el-button v-hasPermi="['system:client:export']" type="warning" plain icon="Download" @click="handleExport">导出</el-button>
-          </el-col>
-          <right-toolbar v-model:show-search="showSearch" @query-table="getList"></right-toolbar>
         </el-row>
       </template>
 
-      <el-table v-loading="loading" :data="clientList" border @selection-change="handleSelectionChange">
-        <el-table-column type="selection" width="55" align="center" />
-        <el-table-column v-if="true" label="id" align="center" prop="id" />
-        <el-table-column label="客户端id" align="center" prop="clientId" />
-        <el-table-column label="客户端key" align="center" prop="clientKey" />
-        <el-table-column label="客户端秘钥" align="center" prop="clientSecret" />
-        <el-table-column label="授权类型" align="center">
-          <template #default="scope">
-            <dict-tag :options="sys_grant_type" :value="scope.row.grantTypeList" />
-          </template>
-        </el-table-column>
-        <el-table-column label="设备类型" align="center">
-          <template #default="scope">
-            <dict-tag :options="sys_device_type" :value="scope.row.deviceType" />
-          </template>
-        </el-table-column>
-        <el-table-column label="Token活跃超时时间" align="center" prop="activeTimeout" />
-        <el-table-column label="Token固定超时时间" align="center" prop="timeout" />
-        <el-table-column key="status" label="状态" align="center">
-          <template #default="scope">
-            <el-switch v-model="scope.row.status" active-value="0" inactive-value="1" @change="handleStatusChange(scope.row)"></el-switch>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-          <template #default="scope">
-            <el-tooltip content="修改" placement="top">
-              <el-button v-hasPermi="['system:client:edit']" link type="primary" icon="Edit" @click="handleUpdate(scope.row)"></el-button>
-            </el-tooltip>
-            <el-tooltip content="删除" placement="top">
-              <el-button v-hasPermi="['system:client:remove']" link type="primary" icon="Delete" @click="handleDelete(scope.row)"></el-button>
-            </el-tooltip>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <pagination v-show="total > 0" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" :total="total" @pagination="getList" />
-    </el-card>
+      <template #grantTypeList="{ row }">
+        <dict-tag :options="sys_grant_type" :value="row.grantTypeList" />
+      </template>
+      <template #deviceType="{ row }">
+        <dict-tag :options="sys_device_type" :value="row.deviceType" />
+      </template>
+      <template #status="{ row }">
+        <el-switch
+          v-if="isSuperAdmin"
+          v-model="row.status"
+          active-value="0"
+          inactive-value="1"
+          :before-change="() => beforeClientStatusChange(row as ClientVO)"
+        />
+        <dict-tag v-else :options="sys_normal_disable" :value="row.status" />
+      </template>
+      <template v-if="isSuperAdmin" #actions="{ row }">
+        <el-button v-hasPermi="['system:client:edit']" link type="primary" @click="handleUpdate(row as ClientVO)">编辑</el-button>
+      </template>
+    </PageDataTable>
     <!-- 添加或修改客户端管理对话框 -->
     <el-dialog v-model="dialog.visible" :title="dialog.title" width="500px" append-to-body>
       <el-form ref="clientFormRef" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="客户端key" prop="clientKey">
           <el-input v-model="form.clientKey" :disabled="form.id != null" placeholder="请输入客户端key" />
         </el-form-item>
-        <el-form-item label="客户端秘钥" prop="clientSecret">
-          <el-input v-model="form.clientSecret" :disabled="form.id != null" placeholder="请输入客户端秘钥" />
+        <el-form-item v-if="form.id == null" label="客户端秘钥" prop="clientSecret">
+          <el-input v-model="form.clientSecret" placeholder="请输入客户端秘钥" />
         </el-form-item>
         <el-form-item label="授权类型" prop="grantTypeList">
           <el-select v-model="form.grantTypeList" multiple placeholder="请输入授权类型">
@@ -144,7 +132,6 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <!-- 取消在左、确定在右；按钮 76*36 尺寸由全局样式 element-ui.scss 统一控制 -->
           <el-button type="primary" plain @click="cancel">取消</el-button>
           <el-button :loading="buttonLoading" type="primary" @click="submitForm">确定</el-button>
         </div>
@@ -156,13 +143,25 @@
 <script setup name="Client" lang="ts">
 import { listClient, getClient, delClient, addClient, updateClient, changeStatus } from '@/api/system/client';
 import { ClientVO, ClientQuery, ClientForm } from '@/api/system/client/types';
+import PageDataTable from '@/components/PageDataTable/index.vue';
+import type { PageTableColumn } from '@/components/PageDataTable/types';
+import { PageQueryForm } from '@trustspace/components';
+import { type PageQueryFieldConfig } from '@trustspace/components';
+import { checkRole } from '@/utils/permission';
+import { useUserStore } from '@/store/modules/user';
+
+const userStore = useUserStore();
+const isSuperAdmin = computed(() => {
+  void userStore.roles;
+  return checkRole(['superadmin']);
+});
 
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 const { sys_normal_disable } = toRefs<any>(proxy?.useDict('sys_normal_disable'));
 const { sys_grant_type } = toRefs<any>(proxy?.useDict('sys_grant_type'));
 const { sys_device_type } = toRefs<any>(proxy?.useDict('sys_device_type'));
 
-const clientList = ref<ClientVO[]>([]);
+const clientList = ref<Record<string, unknown>[]>([]);
 const buttonLoading = ref(false);
 const loading = ref(true);
 const showSearch = ref(true);
@@ -171,7 +170,6 @@ const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
 
-const queryFormRef = ref<ElFormInstance>();
 const clientFormRef = ref<ElFormInstance>();
 
 const dialog = reactive<DialogOption>({
@@ -216,13 +214,48 @@ const data = reactive<PageData<ClientForm, ClientQuery>>({
 
 const { queryParams, form, rules } = toRefs(data);
 
+const queryFields = computed<PageQueryFieldConfig[]>(() => [
+  { prop: 'clientKey', label: '客户端key', type: 'input', placeholder: '请输入客户端key' },
+  { prop: 'clientSecret', label: '客户端秘钥', type: 'input', placeholder: '请输入客户端秘钥' },
+  { prop: 'status', label: '状态', type: 'select', placeholder: '状态', options: sys_normal_disable.value, clearable: true }
+]);
+
+const emptyPlaceholder = (value: unknown) => (value === undefined || value === null || value === '' ? '无' : String(value));
+
+const tableColumns = computed<PageTableColumn[]>(() => {
+  const cols: PageTableColumn[] = [
+    { prop: 'id', label: 'id', width: 72, align: 'center', showOverflowTooltip: true, formatter: emptyPlaceholder },
+    { prop: 'clientId', label: '客户端id', minWidth: 180, align: 'center', showOverflowTooltip: true, formatter: emptyPlaceholder },
+    { prop: 'clientKey', label: '客户端key', minWidth: 120, align: 'center', showOverflowTooltip: true, formatter: emptyPlaceholder },
+    { prop: 'grantTypeList', label: '授权类型', minWidth: 200, align: 'center', slot: 'grantTypeList', className: 'client-grant-type-col' },
+    { prop: 'deviceType', label: '设备类型', minWidth: 100, align: 'center', slot: 'deviceType' },
+    { prop: 'activeTimeout', label: 'Token活跃超时时间', minWidth: 150, align: 'center', showOverflowTooltip: true, formatter: emptyPlaceholder },
+    { prop: 'timeout', label: 'Token固定超时时间', minWidth: 150, align: 'center', showOverflowTooltip: true, formatter: emptyPlaceholder },
+    { prop: 'status', label: '状态', width: 88, align: 'center', slot: 'status' }
+  ];
+  if (isSuperAdmin.value) {
+    cols.unshift({ type: 'selection', label: 'selection', width: 55, align: 'center', fixed: 'left' });
+    cols.push({ label: '操作', width: 100, fixed: 'right', align: 'center', slot: 'actions' });
+  }
+  return cols;
+});
+
+/** 将接口 status 规范为开关用的 0/1 字符串，避免加载时 el-switch 误触发 change */
+const normalizeClientRow = (row: ClientVO): ClientVO => {
+  const status = row.status === '0' || row.status === 0 ? '0' : '1';
+  return { ...row, status };
+};
+
 /** 查询客户端管理列表 */
 const getList = async () => {
   loading.value = true;
-  const res = await listClient(queryParams.value);
-  clientList.value = res.rows;
-  total.value = res.total;
-  loading.value = false;
+  try {
+    const res = await listClient(queryParams.value);
+    clientList.value = (res.rows || []).map((row) => normalizeClientRow(row)) as unknown as Record<string, unknown>[];
+    total.value = res.total || 0;
+  } finally {
+    loading.value = false;
+  }
 };
 
 /** 取消按钮 */
@@ -245,13 +278,16 @@ const handleQuery = () => {
 
 /** 重置按钮操作 */
 const resetQuery = () => {
-  queryFormRef.value?.resetFields();
+  queryParams.value.clientKey = undefined;
+  queryParams.value.clientSecret = undefined;
+  queryParams.value.status = undefined;
   handleQuery();
 };
 
 /** 多选框选中数据 */
-const handleSelectionChange = (selection: ClientVO[]) => {
-  ids.value = selection.map((item) => item.id);
+const handleSelectionChange = (selection: Record<string, unknown>[]) => {
+  const rows = selection as unknown as ClientVO[];
+  ids.value = rows.map((item) => item.id);
   single.value = selection.length != 1;
   multiple.value = !selection.length;
 };
@@ -259,6 +295,9 @@ const handleSelectionChange = (selection: ClientVO[]) => {
 /** 新增按钮操作 */
 const handleAdd = () => {
   reset();
+  if (!rules.value.clientSecret?.length) {
+    rules.value.clientSecret = [{ required: true, message: '客户端秘钥不能为空', trigger: 'blur' }];
+  }
   dialog.visible = true;
   dialog.title = '添加客户端管理';
 };
@@ -269,6 +308,7 @@ const handleUpdate = async (row?: ClientVO) => {
   const _id = row?.id || ids.value[0];
   const res = await getClient(_id);
   Object.assign(form.value, res.data);
+  rules.value.clientSecret = [];
   dialog.visible = true;
   dialog.title = '修改客户端管理';
 };
@@ -278,14 +318,20 @@ const submitForm = () => {
   clientFormRef.value?.validate(async (valid: boolean) => {
     if (valid) {
       buttonLoading.value = true;
-      if (form.value.id) {
-        await updateClient(form.value).finally(() => (buttonLoading.value = false));
-      } else {
-        await addClient(form.value).finally(() => (buttonLoading.value = false));
+      const isEdit = !!form.value.id;
+      try {
+        if (isEdit) {
+          const { clientSecret: _clientSecret, ...updatePayload } = form.value;
+          await updateClient(updatePayload);
+        } else {
+          await addClient(form.value);
+        }
+        proxy?.$modal.msgSuccess(isEdit ? '修改成功' : '新增成功');
+        dialog.visible = false;
+        await getList();
+      } finally {
+        buttonLoading.value = false;
       }
-      proxy?.$modal.msgSuccess('修改成功');
-      dialog.visible = false;
-      await getList();
     }
   });
 };
@@ -310,19 +356,30 @@ const handleExport = () => {
   );
 };
 
-/** 状态修改  */
-const handleStatusChange = async (row: ClientVO) => {
-  const text = row.status === '0' ? '启用' : '停用';
-  try {
-    await proxy?.$modal.confirm('确认要"' + text + '"吗?');
-    await changeStatus(row.clientId, row.status);
-    proxy?.$modal.msgSuccess(text + '成功');
-  } catch (err) {
-    row.status = row.status === '0' ? '1' : '0';
-  }
+/** 状态开关：仅用户点击时确认并调接口 */
+const beforeClientStatusChange = (row: ClientVO) => {
+  const nextStatus = row.status === '0' ? '1' : '0';
+  const text = nextStatus === '0' ? '启用' : '停用';
+  return proxy?.$modal
+    .confirm(`确认要${text}吗？`)
+    .then(() => changeStatus(row.clientId, nextStatus))
+    .then(() => {
+      proxy?.$modal.msgSuccess(`${text}成功`);
+      return true;
+    })
+    .catch(() => false);
 };
 
 onMounted(() => {
   getList();
 });
 </script>
+
+<style lang="scss" scoped>
+:deep(.client-data-table .client-grant-type-col .cell) {
+  flex-wrap: wrap;
+  gap: 4px;
+  row-gap: 4px;
+}
+</style>
+

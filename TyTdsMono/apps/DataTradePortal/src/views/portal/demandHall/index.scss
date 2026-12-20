@@ -1,496 +1,199 @@
-.demand-hall {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 100%;
-  background: #f5f8fd;
-}
+/**
+ * 标题：         index.scss
+ * 功能：         需求大厅专属样式（需求卡片、状态标签）
+ * 说明：         两栏骨架、筛选侧栏、搜索框、结果条、分页样式由 portal-hall.scss 提供
+ * 当前版本：     2.0
+ * 创建信息：     Created by  黄斌斌 on 2026-06-27
+ * 修改记录：
+ * 修改人：        XXX
+ *   -  2026-06-27：[修改内容]
+ *   -  2026-08-06：validTag 按状态区分文字与背景色
+ * 修改人：        沈鑫
+ *   -  2026-12-11：按新设计稿重写需求卡片：白底两列、需求方上移、底部价格与操作区加分隔线，状态标签新增「匹配中」蓝色态
+ *   -  2026-12-15：硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）；浅蓝背景/边框/文字色统一替换为门户浅紫（如 #e8f3ff 类）
+ */
 
-.demand-hall__title {
-  margin: 0 0 16px;
-  font-size: 36px;
-  font-weight: 600;
-  line-height: 1.4;
-  color: #262626;
-  text-align: center;
-}
-
-.demand-hall__body {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 28px 24px 64px;
-  background: url('@/assets/images/jiaoyibg.png') no-repeat;
-  background-size: cover;
-}
-
-.demand-hall__inner {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 1550px;
-  margin: 0 auto;
-}
-
-.demand-hall__search {
-  width: 594px;
-  margin: 0 auto 88px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.search-box {
-  display: flex;
-  align-items: center;
-  width: 594px;
-  height: 50px;
-  box-sizing: border-box;
-  padding: 0 7px 0 18px;
-  border-radius: 8px;
-  background: #ffffff;
-  border: 1px solid #f0f0f0;
-
-  &__field {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    align-self: stretch;
-    gap: 8px;
-  }
-
-  &__hint {
-    flex-shrink: 0;
-    font-size: 16px;
-    font-weight: 400;
-    color: #404040;
-    white-space: nowrap;
-  }
-
-  &__input-area {
-    position: relative;
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-  }
-
-  &__hint-text {
-    position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 16px;
-    color: #999999;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    pointer-events: none;
-  }
-
-  &__input {
-    flex: 1;
-    min-width: 0;
-    width: 100%;
-    padding: 0;
-    border: none;
-    outline: none;
-    background: transparent;
-    font-size: 16px;
-    font-weight: 400;
-    line-height: 1;
-    color: #404040;
-    :deep(.el-input__wrapper) {
-      background: transparent !important;
-    }
-  }
-
-  .search-btn {
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 66px;
-    height: 32px;
-    padding: 0;
-    border: none;
-    background: #177fff;
-    border-radius: 5px;
-    color: #fff;
-    cursor: pointer;
-
-    :deep(.svg-icon) {
-      width: 24px;
-      height: 24px;
-      font-size: 24px;
-    }
-  }
-}
-
-.publish-btn {
-  margin-top: 24px;
-  padding: 8px 24px;
-  border: 1px solid #177fff;
-  border-radius: 8px;
-  background: transparent;
-  font-size: 16px;
-  font-weight: 400;
-  color: #177fff;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.filter-panel {
-  position: relative;
-  box-sizing: border-box;
-  width: 1550px;
-  max-width: 100%;
-  min-height: 120px;
-  padding: 25px;
-  margin: 0 auto;
-  border-radius: 8px;
-  background: #ffffff;
-}
-
-.filter-row {
-  display: flex;
-  align-items: flex-start;
-  min-height: 40px;
-  gap: 16px;
-
-  &__label {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-shrink: 0;
-    // width: 120px;
-    height: 40px;
-  }
-
-  &__icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    flex-shrink: 0;
-
-    img {
-      width: 24px;
-      height: 24px;
-      object-fit: contain;
-    }
-  }
-
-  &__text {
-    font-size: 14px;
-    font-weight: 400;
-    color: #262626;
-    white-space: nowrap;
-  }
-
-  &__options {
-    flex: 1;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 24px;
-
-    :deep(.el-checkbox) {
-      --el-checkbox-input-height: 14px;
-      --el-checkbox-input-width: 14px;
-      margin-right: 0;
-      height: 40px;
-      align-items: center;
-    }
-
-    :deep(.el-checkbox__input) {
-      width: 14px;
-      height: 14px;
-      line-height: 14px;
-    }
-
-    :deep(.el-checkbox__inner) {
-      width: 14px;
-      height: 14px;
-      transform: none;
-    }
-
-    :deep(.el-checkbox__input.is-checked .el-checkbox__inner::after) {
-      box-sizing: content-box;
-      width: 3px;
-      height: 7px;
-      left: 50%;
-      top: 45%;
-      border-width: 2px;
-      transform: translate(-50%, -50%) rotate(45deg) scaleY(1);
-      transform-origin: center;
-    }
-
-    :deep(.el-checkbox__label) {
-      font-size: 14px;
-      font-weight: 400;
-      color: #404040;
-      line-height: 22px;
-    }
-
-    :deep(.el-checkbox__input.is-checked + .el-checkbox__label) {
-      color: #262626;
-    }
-  }
-}
-
-.demand-grid {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-  min-height: 260px;
-}
-
+/* ============ 需求卡片 ============ */
 .demand-card {
   position: relative;
   box-sizing: border-box;
-  min-width: 0;
-  min-height: 260px;
-  padding: 24px;
-  border: 1px solid transparent;
-  border-radius: 12px;
-  background: #ffffff;
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  // min-height: 232px;
+  padding: 20px 22px;
+  border: 1px solid #f0eef6;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(38, 22, 82, 0.04);
   cursor: pointer;
   transition:
-    border-color 0.3s ease,
-    box-shadow 0.3s ease,
-    transform 0.3s ease;
+    border-color 0.25s,
+    box-shadow 0.25s,
+    transform 0.25s;
 
   &:hover {
-    border-color: #177fff;
-    box-shadow: 0 4px 16px rgba(23, 127, 255, 0.12);
+    border-color: rgba(124, 50, 174, 0.35);
+    box-shadow: 0 10px 28px rgba(86, 41, 203, 0.14);
     transform: translateY(-2px);
   }
+}
 
-  &__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 12px;
-    min-width: 0;
-    width: 100%;
+.demand-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 10px;
+  min-width: 0;
+}
+
+.demand-card__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #262233;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 状态标签：按 validTag 文案区分配色 */
+.demand-card__status {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: 4px;
+  background: #f2f2f5;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #8f8aa0;
+  white-space: nowrap;
+
+  /* 长期有效 */
+  &--active {
+    background: #e7faf5;
+    color: #1fbf9c;
   }
 
-  &__title {
-    flex: 1 1 0;
-    min-width: 0;
-    margin: 0;
-    font-size: 22px;
-    font-weight: 600;
-    color: #262626;
-    line-height: 1.4;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  /* 即将截止 */
+  &--warning {
+    background: #fff7e7;
+    color: #ff9c1a;
   }
 
-  &__status {
-    flex: 0 0 auto;
-    padding: 4px 10px;
-    border-radius: 4px;
-    background: #f0f0f0;
-    font-size: 12px;
-    font-weight: 400;
-    color: #595959;
-    line-height: 1.4;
-    white-space: nowrap;
-
-    /* 征集中 / 进行中 */
-    &--active {
-      background: #e6faf7;
-      color: #2fc0a8;
-    }
-
-    /* 即将截止 */
-    &--warning {
-      background: #fff7e7;
-      color: #ffbf36;
-    }
-
-    /* 已截止 / 已结束 */
-    &--ended {
-      background: #f0f0f0;
-      color: #262626;
-    }
-
-    /* 未识别文案兜底 */
-    &--default {
-      background: #f0f0f0;
-      color: #595959;
-    }
+  /* 匹配中 */
+  &--matching {
+    background: #f5f0fd;
+    color: #5629cb;
   }
 
-  &__desc {
-    margin: 0 0 12px;
-    font-size: 16px;
-    font-weight: 400;
-    line-height: 1.6;
-    color: #404040;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+  /* 已截止 */
+  &--ended {
+    background: #f2f2f5;
+    color: #9a94ab;
   }
 
-  &__type {
-    display: inline-flex;
-    align-self: flex-start;
-    padding: 4px 10px;
-    margin-bottom: 12px;
-    border-radius: 4px;
-    background: #e6f4ff;
-    font-size: 12px;
-    font-weight: 400;
-    color: #0960e3;
-    line-height: 1.4;
-    white-space: nowrap;
-  }
-
-  &__requester {
-    margin: 0;
-    font-size: 14px;
-    font-weight: 400;
-    color: #999999;
-    line-height: 1.4;
-  }
-
-  &__footer {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    margin-top: auto;
-    padding-top: 20px;
-  }
-
-  &__price {
-    display: flex;
-    align-items: baseline;
-    gap: 2px;
-    color: #262626;
-  }
-
-  &__price-symbol,
-  &__price-amount {
-    font-size: 22px;
-    font-weight: 600;
-    line-height: 1;
-  }
-
-  &__price-text {
-    font-size: 32px;
-    font-weight: 600;
-    color: #262626;
-  }
-
-  &__claim-btn {
-    flex-shrink: 0;
-    padding: 10px 20px;
-    border: none;
-    border-radius: 8px;
-    background: #177fff;
-    font-size: 14px;
-    font-weight: 400;
-    color: #ffffff;
-    cursor: pointer;
-    transition: background 0.2s;
-
-    &:hover {
-      background: #0f6fe0;
-    }
+  &--default {
+    background: #f2f2f5;
+    color: #8f8aa0;
   }
 }
 
-/* 分页样式对齐 Platform 上架管理，避免被上方筛选框灰底样式覆盖 */
-:deep(.pagination-container) {
-  margin-top: 20px;
-  padding: 10px 0 0 !important;
-
-  .el-pagination {
-    --el-pagination-hover-color: #177fff;
-    --el-pagination-button-bg-color: #f3f4f5;
-    --el-disabled-bg-color: #f3f4f5;
-
-    .el-select__wrapper,
-    .el-input__wrapper {
-      min-height: 32px !important;
-      background-color: #f3f4f5 !important;
-      border-radius: 4px !important;
-      // border: 1px solid #dadde6 !important;
-      box-shadow: none !important;
-      color: var(--el-input-text-color, var(--el-text-color-regular)) !important;
-    }
-
-    .btn-prev,
-    .btn-next,
-    .el-pager li {
-      border-radius: 4px;
-    }
-
-    &.is-background {
-      .btn-prev,
-      .btn-next,
-      .el-pager li:not(.is-active) {
-        background-color: #f3f4f5;
-      }
-
-      .el-pager li.is-active {
-        background-color: #177fff;
-        color: #ffffff;
-        font-weight: 600;
-        border-radius: 6px;
-      }
-    }
-
-    .number {
-      margin-right: 4px;
-    }
-  }
+.demand-card__requester {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: #8f8aa0;
 }
 
-:deep(.el-input__wrapper),
-:deep(.el-select__wrapper),
-:deep(.el-textarea__inner) {
-  min-height: 34px !important;
-  border-radius: 2px !important;
-  background: #f7f8fa !important;
-  box-shadow: none !important;
+.demand-card__requester-icon {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: #b3adc1;
 }
 
-@media (max-width: 1200px) {
-  .demand-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.demand-card__requester-text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
-@media (max-width: 992px) {
-  .demand-hall__search,
-  .search-box {
-    width: 100%;
-    max-width: 594px;
-  }
+.demand-card__desc {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #8f8aa0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 
-  .filter-row {
-    flex-direction: column;
-    gap: 12px;
+.demand-card__type {
+  display: inline-flex;
+  align-self: flex-start;
+  margin-bottom: 4px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #f5f0fd;
+  font-size: 12px;
+  line-height: 18px;
+  color: #5629cb;
+  white-space: nowrap;
+}
 
-    &__label {
-      width: auto;
-    }
-  }
+/* 底部价格行：与上方内容用分隔线区隔，贴卡片底部 */
+.demand-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid #f2f0f8;
+}
 
-  .demand-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.demand-card__price {
+  display: flex;
+  align-items: baseline;
+  gap: 1px;
+  color: #262233;
+}
 
-  .pagination-wrap {
-    justify-content: center;
+.demand-card__price-symbol,
+.demand-card__price-amount {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.demand-card__price-text {
+  font-size: 20px;
+  font-weight: 600;
+  color: #262233;
+}
+
+.demand-card__claim-btn {
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #7c32ae 0%, #5629cb 100%);
+  font-size: 13px;
+  color: #fff;
+  cursor: pointer;
+  transition: opacity 0.2s;
+
+  &:hover {
+    opacity: 0.9;
   }
 }

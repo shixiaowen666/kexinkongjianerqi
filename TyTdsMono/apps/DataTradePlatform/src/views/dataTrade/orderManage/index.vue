@@ -113,7 +113,7 @@
           <el-table-column prop="createTime" label="创建时间" width="170" show-overflow-tooltip>
             <template #default="{ row }">{{ row.createTime || '无' }}</template>
           </el-table-column>
-          <el-table-column label="操作" width="120" fixed="right" align="center">
+          <el-table-column label="操作" width="140" fixed="right" align="center">
             <template #default="{ row }">
               <el-button type="primary" link @click="openDetail(row)">详情</el-button>
               <el-button v-if="canConfigServiceFee(row)" type="primary" link @click="handleServiceFeeConfig(row)">服务费配置</el-button>

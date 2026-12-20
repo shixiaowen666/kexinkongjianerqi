@@ -17,7 +17,7 @@
     - 2026-12-13：阶段 2 UI 改版（W5 R7）：墨刀 P14 版式；详情抽屉 → 居中弹窗；el-tag → ts-tag；去写死颜色；来源商机只读弹窗
 -->
 <template>
-  <div class="ts-page list-page">
+  <div class="form-label-full ts-page list-page">
     <div class="ts-page-head page-head">
       
       <div class="ts-page-head__extra">
@@ -75,10 +75,10 @@
       </div>
 
       <el-table v-loading="loading" :data="rows" class="ts-table" :row-class-name="rowClass" @sort-change="onSortChange">
-        <el-table-column prop="projectNo" label="项目编号" width="150" />
+        <el-table-column prop="projectNo" label="项目编号" width="170" />
         <el-table-column label="项目名称" min-width="220">
           <template #default="{ row }">
-            <b class="link ts-cell-title" @click="openDetail(row.projectId)">{{ row.projectName }}</b>
+            <b class="link ts-cell-title ts-cell-title--wrap2" @click="openDetail(row.projectId)">{{ row.projectName }}</b>
             <div class="ts-cell-sub">订单 {{ row.orderNo }}</div>
           </template>
         </el-table-column>
@@ -95,7 +95,7 @@
         <el-table-column label="里程碑" width="80" align="center"><template #default="{ row }">{{ row.milestoneDone }} / {{ row.milestoneTotal }}</template></el-table-column>
         <el-table-column prop="planEndDate" label="计划周期" width="190" sortable="custom">
           <template #default="{ row }">
-            {{ row.planStartDate }} ~ {{ row.planEndDate }}
+            <span class="period-text">{{ fmtDate(row.planStartDate) }} ~ {{ fmtDate(row.planEndDate) }}</span>
             <div class="ts-cell-sub" :class="{ 'od-text': row.overdue }">{{ remainText(row) }}</div>
           </template>
         </el-table-column>
@@ -124,7 +124,7 @@
 
 
     <!-- 新建 / 编辑（≥8 字段 → --lg） -->
-    <el-dialog v-model="form.visible" :title="form.data.projectId ? '编辑项目' : '新建项目'" class="ts-dialog ts-dialog--lg" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="form.visible" :title="form.data.projectId ? '编辑项目' : '新建项目'" class="form-label-full ts-dialog ts-dialog--lg" align-center destroy-on-close append-to-body>
       <el-form ref="formRef" :model="form.data" :rules="rules" label-position="top">
         <el-row :gutter="16">
           <el-col :span="12"><el-form-item label="项目名称" prop="projectName"><el-input v-model="form.data.projectName" maxlength="60" show-word-limit /></el-form-item></el-col>
@@ -153,7 +153,7 @@
     </el-dialog>
 
     <!-- 项目详情（原抽屉 → ts-dialog--xl；墨刀 103/105/109/111 四态） -->
-    <el-dialog v-model="detail.visible" class="ts-dialog ts-dialog--xl crm-project-dialog" align-center destroy-on-close>
+    <el-dialog v-model="detail.visible" class="form-label-full ts-dialog ts-dialog--xl crm-project-dialog" align-center destroy-on-close>
       <template #header>
         <div class="ts-dialog__head">
           <b class="ts-dialog__head-title">{{ detail.data?.projectName || '项目详情' }}</b>
@@ -315,7 +315,7 @@
                   <div class="ts-desc__item"><div class="ts-desc__label">客户</div><div class="ts-desc__value">{{ detail.data.customerName }}</div></div>
                   <div class="ts-desc__item"><div class="ts-desc__label">签约金额</div><div class="ts-desc__value">{{ fmtAmount(detail.data.signAmount) }} 元</div></div>
                   <div class="ts-desc__item"><div class="ts-desc__label">项目负责人</div><div class="ts-desc__value">{{ fmtUser(detail.data.ownerName, detail.data.ownerDeptName) }}</div></div>
-                  <div class="ts-desc__item"><div class="ts-desc__label">项目周期</div><div class="ts-desc__value">{{ detail.data.planStartDate }} ~ {{ detail.data.planEndDate }}<div class="ts-cell-sub" :class="{ 'od-text': detail.data.overdue }">{{ remainText(detail.data) }}</div></div></div>
+                  <div class="ts-desc__item"><div class="ts-desc__label">项目周期</div><div class="ts-desc__value">{{ fmtDate(detail.data.planStartDate) }} ~ {{ fmtDate(detail.data.planEndDate) }}<div class="ts-cell-sub" :class="{ 'od-text': detail.data.overdue }">{{ remainText(detail.data) }}</div></div></div>
                   <div class="ts-desc__item"><div class="ts-desc__label">实际完成</div><div class="ts-desc__value">{{ detail.data.actualEndDate || '—' }}</div></div>
                   <div class="ts-desc__item ts-desc__item--full"><div class="ts-desc__label">交付内容</div><div class="ts-desc__value pre-wrap">{{ detail.data.deliveryContent }}</div></div>
                 </div>
@@ -359,7 +359,7 @@
     </el-dialog>
 
     <!-- F-17 来源商机（只读） -->
-    <el-dialog v-model="srcOpp.visible" class="ts-dialog ts-dialog--md project-src-opp-dialog" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="srcOpp.visible" class="form-label-full ts-dialog ts-dialog--md project-src-opp-dialog" align-center destroy-on-close append-to-body>
       <template #header>
         <div class="ts-dialog__head">
           <b class="ts-dialog__head-title">来源商机<template v-if="srcOpp.data"> · {{ srcOpp.data.opportunityName }}<span class="ts-dialog__head-sub">{{ srcOpp.data.opportunityNo }}</span></template></b>
@@ -395,7 +395,7 @@
       </template>
     </el-dialog>
     <!-- 里程碑（墨刀 104 新建计划任务） -->
-    <el-dialog v-model="milestone.visible" :title="milestone.data.milestoneId ? '编辑里程碑' : '新建计划任务'" class="ts-dialog ts-dialog--md" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="milestone.visible" :title="milestone.data.milestoneId ? '编辑里程碑' : '新建计划任务'" class="form-label-full ts-dialog ts-dialog--md" align-center destroy-on-close append-to-body>
       <el-form ref="milestoneRef" :model="milestone.data" :rules="milestoneRules" label-position="top">
         <el-row :gutter="16">
           <el-col :span="24"><el-form-item label="名称" prop="milestoneName"><el-input v-model="milestone.data.milestoneName" maxlength="60" placeholder="如：生产环境接入" /></el-form-item></el-col>
@@ -416,7 +416,7 @@
     </el-dialog>
 
     <!-- 交付物（墨刀 106 提交交付物） -->
-    <el-dialog v-model="deliverable.visible" title="提交交付物" class="ts-dialog ts-dialog--md" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="deliverable.visible" title="提交交付物" class="form-label-full ts-dialog ts-dialog--md" align-center destroy-on-close append-to-body>
       <el-form ref="deliverableRef" :model="deliverable.data" :rules="{ title: [{ required: true, message: '请输入标题', trigger: 'blur' }] }" label-position="top">
         <el-form-item label="类型"><el-radio-group v-model="deliverable.data.deliverableType"><el-radio v-for="d in ts_project_deliverable_type" :key="d.value" :value="d.value">{{ d.label }}</el-radio></el-radio-group></el-form-item>
         <el-form-item label="交付物名称" prop="title"><el-input v-model="deliverable.data.title" maxlength="100" placeholder="同标题再次上传即新版本" /></el-form-item>
@@ -431,7 +431,7 @@
     </el-dialog>
 
     <!-- 纪要（墨刀 107 添加沟通纪要） -->
-    <el-dialog v-model="minutes.visible" title="添加沟通纪要" class="ts-dialog ts-dialog--md" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="minutes.visible" title="添加沟通纪要" class="form-label-full ts-dialog ts-dialog--md" align-center destroy-on-close append-to-body>
       <el-form ref="minutesRef" :model="minutes.data" :rules="minutesRules" label-position="top">
         <el-row :gutter="16">
           <el-col :span="12"><el-form-item label="沟通主题" prop="title"><el-input v-model="minutes.data.title" maxlength="100" placeholder="如：生产部署方案评审会" /></el-form-item></el-col>
@@ -448,7 +448,7 @@
     </el-dialog>
 
     <!-- 风险 -->
-    <el-dialog v-model="risk.visible" :title="risk.flag ? '标记风险' : '解除风险'" class="ts-dialog ts-dialog--sm" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="risk.visible" :title="risk.flag ? '标记风险' : '解除风险'" class="form-label-full ts-dialog ts-dialog--sm" align-center destroy-on-close append-to-body>
       <el-form v-if="risk.flag" label-position="top"><el-form-item label="风险说明" required><el-input v-model="risk.desc" type="textarea" :rows="3" maxlength="500" show-word-limit /></el-form-item></el-form>
       <div v-else>确认解除该项目的风险标记？</div>
       <template #footer>
@@ -458,7 +458,7 @@
     </el-dialog>
 
     <!-- 发起验收 / 结项（墨刀 108 / 110） -->
-    <el-dialog v-model="accept.visible" :title="accept.type === 'ACCEPT' ? '发起验收' : '发起结项'" class="ts-dialog ts-dialog--md" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="accept.visible" :title="accept.type === 'ACCEPT' ? '发起验收' : '发起结项'" class="form-label-full ts-dialog ts-dialog--md" align-center destroy-on-close append-to-body>
       <template v-if="accept.type === 'ACCEPT'">
         <div class="ts-section-title">验收交付物</div>
         <div v-if="detail.data?.deliverables?.length" class="file-list mb-3">
@@ -490,7 +490,7 @@
     </el-dialog>
 
     <!-- 终止 -->
-    <el-dialog v-model="terminate.visible" title="终止项目" class="ts-dialog ts-dialog--sm" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="terminate.visible" title="终止项目" class="form-label-full ts-dialog ts-dialog--sm" align-center destroy-on-close append-to-body>
       <el-form label-position="top"><el-form-item label="终止原因" required><el-input v-model="terminate.reason" type="textarea" :rows="3" maxlength="500" show-word-limit /></el-form-item></el-form>
       <div class="ts-tip-bar ts-tip-bar--warning">终止后项目转为只读归档，不可恢复；关联订单可被其它项目重新关联。</div>
       <template #footer>
@@ -502,6 +502,7 @@
 </template>
 
 <script setup lang="ts" name="CrmProject">
+import FileUpload from '@sx2a/components/FileUpload.vue';
 import { checkPermi as sx2aCheckPermi } from '@sx2a/utils/permission';
 const sx2aHasPermi = (p: string) => sx2aCheckPermi([p]);
 import { useDict as sx2aUseDict } from '@sx2a/utils/dict';
@@ -515,7 +516,7 @@ import { searchUserOptions } from '@sx2a/api/trustspace/common';
 import type { TsUserOptionVo } from '@sx2a/api/trustspace/types';
 import { pillClass } from '@sx2a/enums/trustspace';
 import { useConfirmAction, usePageList } from '@sx2a/hooks/trustspace';
-import { fmtAmount, fmtTime, fmtUser } from '@sx2a/utils/trustspace/format';
+import { fmtAmount, fmtDate, fmtTime, fmtUser } from '@sx2a/utils/trustspace/format';
 import { useUserStore } from '@/store/modules/user';
 import type { FormInstance, FormRules } from 'element-plus';
 import OrderPicker from '../opportunity/orderPicker.vue';
@@ -547,7 +548,7 @@ const STATUS_TABS: { label: string; value: string; statuses?: string[]; riskOnly
   { label: '有风险', value: 'RISK', riskOnly: true }
 ];
 const ACC_LABEL: Record<string, string> = { PENDING: '待验收确认', PASS: '已验收', REJECT: '验收未过', CLOSING: '待结项确认', CLOSED: '已结项' };
-const remainText = (p: TsProjectVo) => (isProjectReadonly(p.projectStatus) ? (p.actualEndDate ? `实际完成 ${p.actualEndDate}` : '已归档') : p.remainDays! < 0 ? `已超期 ${-p.remainDays!} 天` : `剩余 ${p.remainDays} 天`);
+const remainText = (p: TsProjectVo) => (isProjectReadonly(p.projectStatus) ? (p.actualEndDate ? `实际完成 ${fmtDate(p.actualEndDate)}` : '已归档') : p.remainDays! < 0 ? `已超期 ${-p.remainDays!} 天` : `剩余 ${p.remainDays} 天`);
 const rowClass = ({ row }: { row: TsProjectVo }) => (row.overdue ? 'row-overdue' : '');
 
 // ---------------------------------------------------------------- 列表
@@ -831,6 +832,7 @@ onMounted(async () => {
 </script>
 
 <style lang="scss" scoped>
+.period-text { white-space: nowrap; font-size: 13px; }
 /* 全部走 Element / ts Token，无写死颜色 */
 .pre-wrap { white-space: pre-wrap; word-break: break-all; }
 .od-text { color: var(--el-color-danger); font-weight: 600; }

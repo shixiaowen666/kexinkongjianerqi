@@ -14,6 +14,8 @@
   修改人：       沈鑫
   -  2026-11-20：弹窗取消按钮统一补充 type="primary" plain（沈鑫）
   -  2026-11-26：「样式属性」下拉抽离为公共组件 StatusPillSelect（@trustspace/components），status-pill 样式抽离至 @trustspace/styles 统一引用
+  修改人：        yaolei
+    - 2026-12-17：写操作仅 superadmin 可见，其余角色仅查询；工具栏样式对齐基础支撑
 -->
 <template>
   <div class="list-page">
@@ -34,24 +36,25 @@
         @reset="handleTypeResetQuery"
       />
 
-      <!-- 操作按钮区域 -->
-      <el-row>
-        <el-col :span="24" class="table-toolbarNew">
-          <el-form-item label-width="0">
-            <el-button type="primary" icon="Plus" v-hasPermi="['system:dict:add']" @click="handleTypeAdd">新增</el-button>
-            <el-button type="primary" v-hasPermi="['system:dict:export']" class="export-btn" @click="handleTypeExport">
-              <svg class="svg-icon" aria-hidden="true">
-                <use xlink:href="#icon-downloadBtn"></use>
-              </svg>
-              导出
-            </el-button>
-            <el-button v-hasPermi="['system:dict:remove']" type="primary" icon="Refresh" @click="handleRefreshCache">刷新缓存</el-button>
-          </el-form-item>
-        </el-col>
-      </el-row>
-
       <!-- 字典类型表格 -->
       <el-card class="table-card" shadow="never">
+        <el-row v-if="isSuperAdmin">
+          <el-col :span="24" class="table-toolbar">
+            <el-form-item label-width="0">
+              <el-button class="dict-toolbar-btn" type="primary" icon="Plus" v-hasPermi="['system:dict:add']" @click="handleTypeAdd">新增</el-button>
+              <el-button type="primary" v-hasPermi="['system:dict:export']" class="export-btn dict-toolbar-btn" @click="handleTypeExport">
+                <svg class="svg-icon" aria-hidden="true">
+                  <use xlink:href="#icon-downloadBtn"></use>
+                </svg>
+                导出
+              </el-button>
+              <el-button class="dict-toolbar-btn" v-hasPermi="['system:dict:remove']" type="primary" icon="Refresh" @click="handleRefreshCache"
+                >刷新缓存</el-button
+              >
+            </el-form-item>
+          </el-col>
+        </el-row>
+
         <el-table
           ref="typeTableRef"
           v-loading="typeLoading"
@@ -62,7 +65,7 @@
           @row-click="handleTypeRowClick"
           @selection-change="handleTypeSelectionChange"
         >
-          <el-table-column type="selection" width="55" align="center" fixed="left" />
+          <el-table-column v-if="isSuperAdmin" type="selection" width="55" align="center" fixed="left" />
           <el-table-column label="字典编号" align="center" prop="dictId" fixed="left" />
           <el-table-column label="字典名称" align="center" prop="dictName" show-overflow-tooltip />
           <el-table-column label="字典类型" align="center" prop="dictType" show-overflow-tooltip>
@@ -76,10 +79,9 @@
               <span>{{ proxy.parseTime(scope.row.createTime) }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="操作" fixed="right" align="center" width="150" class-name="small-padding fixed-width">
+          <el-table-column v-if="isSuperAdmin" label="操作" fixed="right" align="center" width="150" class-name="small-padding fixed-width">
             <template #default="scope">
               <el-button v-hasPermi="['system:dict:edit']" link type="primary" @click.stop="handleTypeUpdate(scope.row)">修改</el-button>
-              <el-button v-hasPermi="['system:dict:remove']" link type="primary" @click.stop="handleTypeDelete(scope.row)">删除</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -119,25 +121,24 @@
         @reset="handleDataResetQuery"
       />
 
-      <!-- 操作按钮区域：右侧放置返回字典管理按钮 -->
-      <el-row>
-        <el-col :span="24" class="table-toolbarNew">
-          <el-form-item label-width="0">
-            <el-button v-hasPermi="['system:dict:add']" type="primary" icon="Plus" @click="handleDataAdd">新增</el-button>
-            <el-button type="primary" v-hasPermi="['system:dict:export']" class="export-btn" @click="handleDataExport">
-              <svg class="svg-icon" aria-hidden="true">
-                <use xlink:href="#icon-downloadBtn"></use>
-              </svg>
-              导出
-            </el-button>
-          </el-form-item>
-        </el-col>
-      </el-row>
-
       <!-- 字典数据表格 -->
       <el-card class="table-card" shadow="never">
+        <el-row v-if="isSuperAdmin">
+          <el-col :span="24" class="table-toolbar">
+            <el-form-item label-width="0">
+              <el-button class="dict-toolbar-btn" v-hasPermi="['system:dict:add']" type="primary" icon="Plus" @click="handleDataAdd">新增</el-button>
+              <el-button type="primary" v-hasPermi="['system:dict:export']" class="export-btn dict-toolbar-btn" @click="handleDataExport">
+                <svg class="svg-icon" aria-hidden="true">
+                  <use xlink:href="#icon-downloadBtn"></use>
+                </svg>
+                导出
+              </el-button>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
         <el-table ref="dataTableRef" v-loading="dataLoading" border :data="dataList" class="dict-table" @selection-change="handleDataSelectionChange">
-          <el-table-column type="selection" width="55" align="center" fixed="left" />
+          <el-table-column v-if="isSuperAdmin" type="selection" width="55" align="center" fixed="left" />
           <el-table-column label="字典编码" align="center" prop="dictCode" fixed="left" />
           <el-table-column label="字典标签" align="center" prop="dictLabel" min-width="120" show-overflow-tooltip>
             <template #default="scope">
@@ -154,10 +155,9 @@
               <span>{{ proxy.parseTime(scope.row.createTime) }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="操作" fixed="right" align="center" width="150" class-name="small-padding fixed-width">
+          <el-table-column v-if="isSuperAdmin" label="操作" fixed="right" align="center" width="150" class-name="small-padding fixed-width">
             <template #default="scope">
               <el-button v-hasPermi="['system:dict:edit']" link type="primary" @click="handleDataUpdate(scope.row)">修改</el-button>
-              <el-button v-hasPermi="['system:dict:remove']" link type="primary" @click="handleDataDelete(scope.row)">删除</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -254,6 +254,14 @@ import { DictTypeForm, DictTypeQuery, DictTypeVO } from '@/api/system/dict/type/
 import { DictDataForm, DictDataQuery, DictDataVO } from '@/api/system/dict/data/types';
 import { PageQueryForm, StatusPillSelect } from '@trustspace/components';
 import { type PageQueryFieldConfig } from '@trustspace/components';
+import { checkRole } from '@/utils/permission';
+import { useUserStore } from '@/store/modules/user';
+
+const userStore = useUserStore();
+const isSuperAdmin = computed(() => {
+  void userStore.roles;
+  return checkRole(['superadmin']);
+});
 
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 
@@ -730,5 +738,18 @@ onMounted(() => {
 
 .dict-label-danger {
   color: var(--el-color-danger);
+}
+
+.table-toolbar {
+  flex-shrink: 0;
+  margin-bottom: 0;
+
+  :deep(.dict-toolbar-btn.el-button) {
+    --el-button-size: 32px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 16px !important;
+    line-height: 1 !important;
+  }
 }
 </style>

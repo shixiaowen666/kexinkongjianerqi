@@ -17,7 +17,7 @@
     - 2026-12-13：阶段 2 UI 改版 R6（W1，仅版式）
 -->
 <template>
-  <div class="ts-page list-page">
+  <div class="form-label-full ts-page list-page">
     <div class="ts-page-head page-head">
       
       <space-badge />
@@ -27,7 +27,7 @@
     </div>
 
     <div class="ts-card table-card">
-      <div class="ts-filter query-card" style="--ts-filter-cols: 4">
+      <div class="ts-filter query-card" style="--ts-filter-cols: 3">
         <div class="ts-filter__grid">
           <div class="ts-filter__row">
             <label class="ts-filter__label">关键字</label>
@@ -43,15 +43,13 @@
             <label class="ts-filter__label">申请时间</label>
             <el-date-picker v-model="dateRange" type="daterange" value-format="YYYY-MM-DD" start-placeholder="开始日期" end-placeholder="结束日期" />
           </div>
-          <div class="ts-filter__row">
-            <label class="ts-filter__label">范围</label>
-            <el-checkbox v-model="query.mineOnly" border @change="search">仅看我的申请</el-checkbox>
-          </div>
         </div>
         <div class="ts-table-toolbar table-toolbar">
           <div class="ts-table-toolbar__left">
             <el-button type="primary" :loading="loading" @click="search">查询</el-button>
             <el-button @click="handleReset">重置</el-button>
+            <el-divider direction="vertical" />
+            <el-checkbox v-model="query.mineOnly" @change="search">仅看我的申请</el-checkbox>
           </div>
           <div class="ts-table-toolbar__right">共 {{ total }} 条</div>
         </div>
@@ -65,7 +63,7 @@
         <el-table-column prop="industryName" label="行业" width="100"><template #default="{ row }"><span class="ts-tag ts-tag--grey">{{ row.industryName }}</span></template></el-table-column>
         <el-table-column prop="operatorSubject" label="运营主体" min-width="160" show-overflow-tooltip />
         <el-table-column prop="ownerName" label="运营管理员" width="110" />
-        <el-table-column prop="createByName" label="申请人" width="100" />
+        <el-table-column prop="createByName" label="申请人" width="120" />
         <el-table-column prop="submitTime" label="申请时间" width="150">
           <template #default="{ row }">{{ parseTime(row.submitTime || row.createTime, '{y}-{m}-{d} {h}:{i}') }}</template>
         </el-table-column>
@@ -89,7 +87,7 @@
 
 
     <!-- 发起 / 编辑申请（墨刀 004）：ts-dialog--md + label-top -->
-    <el-dialog v-model="form.visible" class="ts-dialog ts-dialog--md space-apply-form-dialog" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="form.visible" class="form-label-full ts-dialog ts-dialog--md space-apply-form-dialog" align-center destroy-on-close append-to-body>
       <template #header><span class="el-dialog__title">{{ form.data.applyId ? '编辑申请' : '发起子空间创建申请' }}</span></template>
       <div class="ts-tip-bar mb-3">申请审核通过后，系统将<b>自动创建</b>该子空间的门户站点与配套运营中心，并生成子空间运营管理员角色。</div>
       <el-form ref="formRef" :model="form.data" :rules="rules" label-position="top">
@@ -107,7 +105,7 @@
           <el-col :span="12"><el-form-item label="门户标题" prop="portalTitle"><el-input v-model="form.data.portalTitle" maxlength="20" placeholder="默认同空间名称" /></el-form-item></el-col>
           <el-col :span="12"><el-form-item label="运营主体" prop="operatorSubject"><el-input v-model="form.data.operatorSubject" maxlength="100" placeholder="负责子空间日常运营的主体" /></el-form-item></el-col>
           <el-col :span="12"><el-form-item label="空间负责人" prop="ownerUserId">
-            <el-select v-model="form.data.ownerUserId" filterable remote :remote-method="searchUsers" :loading="userLoading" placeholder="输入姓名搜索" @change="onOwnerChange">
+            <el-select v-model="form.data.ownerUserId" filterable placeholder="输入姓名/账号搜索" @change="onOwnerChange">
               <el-option v-for="u in userOptions" :key="u.userId" :label="`${u.nickName}（${u.userName}）`" :value="u.userId" />
             </el-select>
           </el-form-item></el-col>
@@ -126,7 +124,7 @@
     </el-dialog>
 
     <!-- 详情 / 审核（墨刀 006）：ts-dialog--lg + ts-steps + ts-desc + *审核意见 + 底部「驳回 ｜ 审核通过」 -->
-    <el-dialog v-model="detail.visible" class="ts-dialog ts-dialog--lg space-apply-audit-dialog" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="detail.visible" class="form-label-full ts-dialog ts-dialog--lg space-apply-audit-dialog" align-center destroy-on-close append-to-body>
       <template #header><span class="el-dialog__title">空间创建申请{{ canAudit ? '审核' : '' }} · {{ detail.data?.applyNo || '' }}</span></template>
       <template v-if="detail.data">
         <el-steps :active="stepActive" :process-status="detail.data.applyStatus === SpaceApplyStatus.REJECTED ? 'error' : 'process'" finish-status="success" align-center class="ts-steps">
@@ -183,6 +181,7 @@
 </template>
 
 <script setup lang="ts" name="SpaceApply">
+import FileUpload from '@sx2a/components/FileUpload.vue';
 import { checkPermi as sx2aCheckPermi } from '@sx2a/utils/permission';
 const sx2aHasPermi = (p: string) => sx2aCheckPermi([p]);
 import { useDict as sx2aUseDict } from '@sx2a/utils/dict';
@@ -202,7 +201,7 @@ import type { TsSpaceApplyBo, TsSpaceApplyQuery, TsSpaceApplyVo, TsSpaceTemplate
 import { SpaceApplyStatus, pillClass } from '@sx2a/enums/trustspace';
 import { usePageList, useConfirmAction } from '@sx2a/hooks/trustspace';
 import { parseTime } from '@sx2a/utils/ruoyi';
-import { searchUserOptions } from '@sx2a/api/trustspace/common';
+import { listUserOptions } from '@sx2a/api/trustspace/common';
 import type { TsUserOptionVo } from '@sx2a/api/trustspace/types';
 import { useUserStore } from '@/store/modules/user';
 import type { FormInstance, FormRules } from 'element-plus';
@@ -232,15 +231,9 @@ onMounted(async () => {
   if (route.query.applyId) openDetail({ applyId: String(route.query.applyId) } as TsSpaceApplyVo);
 });
 const userOptions = ref<TsUserOptionVo[]>([]);
-const userLoading = ref(false);
-const searchUsers = async (kw: string) => {
-  userLoading.value = true;
-  try {
-    const res = await searchUserOptions({ keyword: kw, withPhone: true, limit: 20 });
-    userOptions.value = res.data || [];
-  } finally {
-    userLoading.value = false;
-  }
+const loadAllUsers = async () => {
+  const res = await listUserOptions();
+  userOptions.value = res.data || [];
 };
 
 // ---------------------------------------------------------------- 表单
@@ -263,7 +256,7 @@ const onIndustryChange = (code: string) => {
   if (!form.data.portalTitle) form.data.portalTitle = t.defaultTitle.slice(0, 20);
 };
 const onOwnerChange = (uid: number | string) => {
-  const u = userOptions.value.find((x) => x.userId === uid);
+  const u = userOptions.value.find((x) => String(x.userId) === String(uid));
   if (u) {
     form.data.ownerName = u.nickName;
     form.data.ownerPhone = u.phonenumber || form.data.ownerPhone;
@@ -272,13 +265,14 @@ const onOwnerChange = (uid: number | string) => {
 const openForm = async (row?: TsSpaceApplyVo) => {
   form.data = emptyForm();
   form.attachments = '';
+  await loadAllUsers();
   if (row) {
     const d = (await getSpaceApply(row.applyId)).data;
     form.data = { ...d, attachmentOssIds: (d.attachments || []).map((a) => a.ossId) } as TsSpaceApplyBo;
     form.attachments = (d.attachments || []).map((a) => a.ossId).join(',');
-    if (d.ownerUserId) userOptions.value = [{ userId: d.ownerUserId, nickName: d.ownerName || '', userName: '' }];
-  } else {
-    userOptions.value = [{ userId: userStore.userId, nickName: userStore.nickname, userName: '' }];
+    if (d.ownerUserId && !userOptions.value.some((u) => String(u.userId) === String(d.ownerUserId))) {
+      userOptions.value.unshift({ userId: d.ownerUserId, nickName: d.ownerName || '', userName: '' });
+    }
   }
   form.visible = true;
 };

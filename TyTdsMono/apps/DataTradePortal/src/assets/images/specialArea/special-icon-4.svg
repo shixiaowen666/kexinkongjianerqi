@@ -2,7 +2,7 @@
 <g id="&#229;&#155;&#190;&#230;&#160;&#135;-&#230;&#150;&#135;&#229;&#140;&#150;&#230;&#151;&#133;&#230;&#184;&#184;" clip-path="url(#clip0_2299_1403)">
 <circle id="Ellipse 14" cx="22.5" cy="22.5" r="17.5" fill="url(#paint0_linear_2299_1403)"/>
 <foreignObject x="22" y="22" width="25" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="backdrop-filter:blur(2px);clip-path:url(#bgblur_1_2299_1403_clip_path);height:100%;width:100%"></div></foreignObject><g id="Rectangle 431" filter="url(#filter0_ii_2299_1403)" data-figma-bg-blur-radius="4">
-<path d="M26 27C26 26.4477 26.4477 26 27 26H38C40.7614 26 43 28.2386 43 31V42C43 42.5523 42.5523 43 42 43H31C28.2386 43 26 40.7614 26 38V27Z" fill="#CBE5FF" fill-opacity="0.59"/>
+<path d="M26 27C26 26.4477 26.4477 26 27 26H38C40.7614 26 43 28.2386 43 31V42C43 42.5523 42.5523 43 42 43H31C28.2386 43 26 40.7614 26 38V27Z" fill="#eae2f6" fill-opacity="0.59"/>
 </g>
 <g id="Subtract" filter="url(#filter1_d_2299_1403)">
 <path d="M34.5 29C36.9853 29 39 31.0147 39 33.5C38.9997 35.9853 35.5384 40.0762 34.5 40.0762C33.4616 40.0762 30.0003 35.9853 30 33.5C30 31.0147 32.0147 29 34.5 29ZM34.501 31.7686C33.5451 31.7686 32.7695 32.5432 32.7695 33.499C32.7695 34.4549 33.5451 35.2295 34.501 35.2295C35.4567 35.2293 36.2314 34.4548 36.2314 33.499C36.2314 32.5433 35.4567 31.7688 34.501 31.7686Z" fill="white"/>
@@ -51,12 +51,12 @@
 <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_2299_1403" result="shape"/>
 </filter>
 <linearGradient id="paint0_linear_2299_1403" x1="22.5" y1="5" x2="22.5" y2="40" gradientUnits="userSpaceOnUse">
-<stop stop-color="#4EA0FF"/>
-<stop offset="1" stop-color="#1550FF"/>
+<stop stop-color="#6d3bd4"/>
+<stop offset="1" stop-color="#5629cb"/>
 </linearGradient>
 <linearGradient id="paint1_linear_2299_1403" x1="41.1364" y1="25.262" x2="32.1747" y2="8.13165" gradientUnits="userSpaceOnUse">
 <stop stop-color="#FBFDFF"/>
-<stop offset="1" stop-color="#CEE5FF"/>
+<stop offset="1" stop-color="#eae2f6"/>
 </linearGradient>
 <clipPath id="clip0_2299_1403">
 <rect width="48" height="48" fill="white"/>

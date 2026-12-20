@@ -14,7 +14,7 @@
     6. 第 4 轮：P20「逾期扫描」→ P19 收件箱出现「任务已逾期」提醒并可打开 → P20 交付物「预览」抽屉（PDF iframe / 下载）
     7. 第 5 轮：受理人页签「查看伙伴门户主页」→ 新标签 URL 含 /space/fin/merchant 与 partnerId=
   每步截图到 shots/w3/，收集 console error / 页面异常 / 失败请求，任一出现即判失败。
-用法：python3 e2e_w3_eco.py [--base http://localhost:5177] [--redis-pwd CHANGE_ME_PASSWORD]
+用法：python3 e2e_w3_eco.py [--base http://localhost:5177] [--redis-pwd trustspace123]
 前置：前端 dev server(5177) 与后端(8080) 已启动；验证码通过 redis-cli 直读。
 
 版本：v2.0.0-m1   创建：AI研发(W3)   日期：2026-12-11
@@ -103,7 +103,7 @@ def select_item(page, dlg, label, option_text):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--base', default='http://localhost:5177')
-    ap.add_argument('--redis-pwd', default=os.environ.get('TS_REDIS_PASSWORD', 'CHANGE_ME_PASSWORD'))
+    ap.add_argument('--redis-pwd', default=os.environ.get('TS_REDIS_PASSWORD', 'trustspace123'))
     a = ap.parse_args()
     suffix = time.strftime('%H%M%S')
     name = f'E2E生态科技{suffix}'

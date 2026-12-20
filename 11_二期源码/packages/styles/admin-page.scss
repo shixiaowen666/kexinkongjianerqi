@@ -260,6 +260,47 @@
     color: var(--el-text-color-secondary);
     line-height: 18px;
   }
+  // 主名称列允许两行：公司 + 项目/商机等长名称不再只露半截
+  .ts-cell-title.ts-cell-title--wrap2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    white-space: normal;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+// 合并期修复：一期 element-ui.scss 对全站 el-table 强制了 52px 表头 / 58px 行高 / 0 内边距，
+// 并让 td > .cell 变成横向 flex；二期 ts-table 的「标题 + 副标」两行结构会被排成一行，
+// 多行内容也会被定高裁切。这里按二期规范复位（本文件同时被一期合并工程与二期独立工程引用）。
+.ts-table.el-table,
+.ts-card .el-table,
+.table-card .el-table {
+  th.el-table__cell {
+    height: 44px !important;
+    padding: 0 !important;
+  }
+  tbody td.el-table__cell {
+    height: auto !important;
+    padding: 10px 0 !important;
+    vertical-align: middle;
+  }
+  tbody td.el-table__cell > .cell {
+    display: block;
+    height: auto;
+    min-height: 22px;
+    padding: 0 12px;
+    line-height: 22px;
+    white-space: normal;
+  }
+  tbody td.el-table__cell > .cell:not(:has(> *)) {
+    line-height: 22px;
+  }
+  // 操作列是 inline-flex 按钮组，宽度常与列宽差 0.5px；避免 text-overflow 给最后一个按钮补出「…」
+  tbody td.el-table__cell > .cell:has(> .ts-ops) {
+    text-overflow: clip;
+  }
 }
 
 // R9 UA-61：原因 / 说明类 MessageBox.prompt 统一外观 —— 480 宽、textarea ≥4 行、标题左对齐
@@ -832,6 +873,13 @@
     height: 28px;
     margin-bottom: 4px;
   }
+}
+
+
+// 二期表格自定义空态（ts-empty / empty-tip）已自带图标；抑制一期全局 180px 空态插画，避免双图标叠加
+.el-table__empty-text:has(.ts-empty, .empty-tip)::before {
+  display: none !important;
+  content: none !important;
 }
 
 // ------------------------------------------------------------------

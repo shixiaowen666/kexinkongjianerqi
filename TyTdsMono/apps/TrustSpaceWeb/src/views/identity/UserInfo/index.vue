@@ -17,6 +17,9 @@
   修改人：        郭旭东
   修改时间：      2026-08-13
   修改内容：      去掉查询区 label 140px 覆盖，展开后与其他列表页一行 4 项对齐
+  修改人：        yaolei
+  修改时间：      2026-12-10
+  修改内容：      列表操作列注释隐藏重置密码、禁用、强制注销（代码保留）
 -->
 <template>
   <div class="list-page">
@@ -54,18 +57,22 @@
       <template #actions="{ row }">
         <div>
           <el-button type="primary" link @click="goDetail(row as TradeUserManageVo)">详情</el-button>
+          <!-- 2026-12-10 按要求暂隐藏
           <el-button v-if="canOperateNormalAccount(row as TradeUserManageVo)" type="primary" link @click="resetPwd(row as TradeUserManageVo)">
             重置密码
           </el-button>
           <el-button v-if="canOperateNormalAccount(row as TradeUserManageVo)" type="primary" link @click="disableAccount(row as TradeUserManageVo)">
             禁用
           </el-button>
+          -->
           <el-button v-if="isDisabledAccount(row as TradeUserManageVo)" type="primary" link @click="enableAccount(row as TradeUserManageVo)">
             启用
           </el-button>
+          <!-- 2026-12-10 按要求暂隐藏
           <el-button v-if="canEditAccount(row as TradeUserManageVo)" type="primary" link @click="forceCancel(row as TradeUserManageVo)">
             强制注销
           </el-button>
+          -->
         </div>
       </template>
       <!-- 列表场景：固定脱敏（无切换按钮） -->
@@ -89,10 +96,10 @@ import PageDataTable from '@/components/PageDataTable/index.vue';
 import type { PageTableColumn } from '@/components/PageDataTable/types';
 import {
   fetchUserInfoList,
-  postUserInfoResetPwd,
-  postUserInfoDisable,
+  // postUserInfoResetPwd,
+  // postUserInfoDisable,
   postUserInfoEnable,
-  postUserInfoForceCancel,
+  // postUserInfoForceCancel,
   type UserInfoQuery,
   type TradeUserManageVo
 } from '@/api/identity/userinfo';
@@ -177,7 +184,7 @@ const tableColumns = computed<PageTableColumn[]>(() => {
     },
     { prop: 'phonenumber', label: '手机号', width: 145, showOverflowTooltip: true, slot: 'phonenumber' },
     { prop: 'isAgent', label: '是否为经办人', width: 120, formatter: (value) => getAgentLabel(value) },
-    { label: '操作', width: 340, fixed: 'right', className: 'action-column', slot: 'actions' }
+    { label: '操作', width: 120, fixed: 'right', className: 'action-column', slot: 'actions' }
   ];
 });
 
@@ -209,13 +216,15 @@ const router = useRouter();
 
 const formatEmpty = (value?: unknown) => (value == null || value === '' ? '无' : String(value));
 
-const isNormalAccount = (row: TradeUserManageVo) => String(row.status) === '0';
-
 const isDisabledAccount = (row: TradeUserManageVo) => String(row.status) === '1';
+
+/* 2026-12-10 操作列按钮暂隐藏，逻辑保留
+const isNormalAccount = (row: TradeUserManageVo) => String(row.status) === '0';
 
 const canEditAccount = (row: TradeUserManageVo) => isNormalAccount(row) || isDisabledAccount(row);
 
 const canOperateNormalAccount = (row: TradeUserManageVo) => isNormalAccount(row);
+*/
 
 // 根据日期范围数组构建 begin/end 时间字符串（含边界的整日）
 const buildRegisterTimeParams = () => {
@@ -289,6 +298,7 @@ const goDetail = (row: TradeUserManageVo) => {
   });
 };
 
+/* 2026-12-10 操作列按钮暂隐藏，逻辑保留
 const resetPwd = async (row: TradeUserManageVo) => {
   try {
     await proxy?.$modal.confirm(`是否确认重置「${row.displayName}」的密码？`);
@@ -322,6 +332,7 @@ const disableAccount = async (row: TradeUserManageVo) => {
     }
   }
 };
+*/
 
 const enableAccount = async (row: TradeUserManageVo) => {
   try {
@@ -340,6 +351,7 @@ const enableAccount = async (row: TradeUserManageVo) => {
   }
 };
 
+/* 2026-12-10 操作列按钮暂隐藏，逻辑保留
 const forceCancel = async (row: TradeUserManageVo) => {
   try {
     await proxy?.$modal.confirm(`是否确认强制注销「${row.displayName}」的账号？`);
@@ -356,6 +368,7 @@ const forceCancel = async (row: TradeUserManageVo) => {
     }
   }
 };
+*/
 
 const handleReset = () => {
   Object.assign(queryParams, initQuery());

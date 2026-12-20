@@ -1,3 +1,14 @@
+<!--
+  标题：         index.vue
+  功能：         布局设置抽屉：导航模式 / 主题色 / 圆角等可视化配置
+  说明：         predefineColors 首个色值与门户品牌紫保持一致
+  当前版本：     1.1
+  创建人：       原作者未标注
+  创建信息：     Created on 未知
+  修改记录：
+  修改人：       沈鑫
+    -  2026-12-15：主题色预选首个色值由 Element 蓝 #409EFF 改为门户品牌紫 #7c32ae；硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）
+-->
 <template>
   <el-drawer v-model="showSettings" :with-header="false" direction="rtl" size="300px" close-on-click-modal>
     <h3 class="drawer-title">菜单导航设置</h3>
@@ -147,7 +158,7 @@ const showSettings = ref(false);
 const theme = ref(settingsStore.theme);
 const sideTheme = ref(settingsStore.sideTheme);
 const storeSettings = computed(() => settingsStore);
-const predefineColors = ref(['#409EFF', '#ff4500', '#ff8c00', '#ffd700', '#90ee90', '#00ced1', '#1e90ff', '#c71585']);
+const predefineColors = ref(['#7c32ae', '#ff4500', '#ff8c00', '#ffd700', '#90ee90', '#00ced1', '#1e90ff', '#c71585']);
 const navType = ref(settingsStore.navType);
 const radiusBase = ref(settingsStore.radiusBase);
 // 是否暗黑模式
@@ -293,7 +304,7 @@ defineExpose({
       height: 100%;
       padding-top: 15px;
       padding-left: 24px;
-      color: #1890ff;
+      color: #7c32ae;
       font-weight: 700;
       font-size: 14px;
     }

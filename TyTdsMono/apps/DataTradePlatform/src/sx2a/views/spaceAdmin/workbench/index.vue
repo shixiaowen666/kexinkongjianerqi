@@ -13,7 +13,7 @@
                2026-12-14 v3.2 架构师 R9 UA-05：核心指标 label 单位去重；左栏补小标题与右图对齐
 -->
 <template>
-  <div class="ts-page list-page">
+  <div class="form-label-full ts-page list-page">
     <!-- 页头 -->
     <div class="ts-page-head page-head">
       
@@ -123,7 +123,7 @@
     </div>
 
     <!-- 更多待办 -->
-    <el-drawer v-model="moreTodo" title="全部待办" size="520px" class="ts-drawer ts-drawer--fit">
+    <el-drawer v-model="moreTodo" title="全部待办" size="520px" class="form-label-full ts-drawer ts-drawer--fit">
       <todo-list end-type="SPACE" :space-id="spaceStore.currentSpaceId" />
     </el-drawer>
   </div>

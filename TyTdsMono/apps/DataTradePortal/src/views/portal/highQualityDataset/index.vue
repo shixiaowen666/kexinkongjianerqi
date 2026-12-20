@@ -2,7 +2,7 @@
   标题：      highQualityDataset/index.vue
   功能：      门户「高质量数据集」静态页
   说明：      严格按蓝湖 1920 稿还原；顶栏/底栏复用门户壳；图资源见 assets/images/highQualityDataset
-  当前版本：  1.0
+  当前版本：  1.1
   开发信息：  Created by 郭旭东 on 2026-09-10
   修改记录：
     - 2026-09-10：按蓝湖设计稿落地静态页（Banner / 一站式服务 / 数据集动态 / 数据集统计）
@@ -21,13 +21,16 @@
     - 2026-09-11：动态卡底部角标/日期贴齐内边距底边（footer margin-top: auto）
     - 2026-09-11：Banner 第二行标题左缘对齐能力卡（缩进 81px，卡片不动）
     - 2026-09-24：「产品检索」跳转改为交易大厅（修改人：郭旭东）
+  修改人：       沈鑫
+    -  2026-12-11：一站式服务「产品检索」跳转由交易大厅 /trade-hall 改为数据产品 /data-product
+    -  2026-12-15：硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）
 -->
 <template>
   <div class="hq-dataset-page">
     <!-- Banner + 四大能力 -->
     <section class="hq-hero" :style="{ backgroundImage: `url(${heroBanner})` }">
       <div class="hq-hero__inner">
-        <!-- 主标题：蓝湖 48px / 行高 88px / 字重 700 / #177FFF -->
+        <!-- 主标题：蓝湖 48px / 行高 88px / 字重 700 / 品牌紫 #7c32ae -->
         <h1 class="hq-hero__title">
           <span>建立“逻辑汇聚”的数据集资源目录</span>
           <!-- 第二行左缘对齐能力卡 left:183（相对标题区 left:102，缩进 81） -->
@@ -185,7 +188,7 @@ const featureList: FeatureItem[] = [
     title: '产品检索',
     desc: '数据产品的检索，精准定位产品信息',
     icon: iconProductSearch,
-    path: '/trade-hall'
+    path: '/data-product'
   },
   {
     key: 'voucher',
@@ -284,7 +287,7 @@ const statsList = [
   font-weight: 700;
   font-size: 48px;
   line-height: 88px;
-  color: #177fff;
+  color: #7c32ae;
 
   span {
     display: block;
@@ -326,7 +329,7 @@ const statsList = [
     background: rgba(255, 255, 255, 0.55);
 
     &:hover {
-      border-color: #177fff;
+      border-color: #7c32ae;
     }
   }
 
@@ -432,7 +435,7 @@ const statsList = [
   cursor: pointer;
 
   &:hover {
-    color: #177fff;
+    color: #7c32ae;
   }
 }
 
@@ -464,7 +467,7 @@ const statsList = [
     height: 180px;
     border-radius: 16px;
     background: #ffffff;
-    box-shadow: 0 8px 24px rgba(23, 127, 255, 0.08);
+    box-shadow: 0 8px 24px rgba(124, 50, 174, 0.08);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -649,7 +652,7 @@ const statsList = [
   padding: 0 40px;
   border-radius: 12px;
   background: #ffffff;
-  box-shadow: 0 8px 24px rgba(23, 127, 255, 0.06);
+  box-shadow: 0 8px 24px rgba(124, 50, 174, 0.06);
   display: flex;
   align-items: center;
 
@@ -674,7 +677,7 @@ const statsList = [
     font-size: 36px;
     line-height: 36px;
     font-weight: 700;
-    color: #177fff;
+    color: #7c32ae;
   }
 }
 </style>

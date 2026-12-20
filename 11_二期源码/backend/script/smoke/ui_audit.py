@@ -125,7 +125,7 @@ METRIC_JS = r"""
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--base', default='http://localhost:5177')
-    ap.add_argument('--redis-pwd', default='CHANGE_ME_PASSWORD')
+    ap.add_argument('--redis-pwd', default='trustspace123')
     ap.add_argument('--only', default='')
     ap.add_argument('--vw', type=int, default=1440)
     ap.add_argument('--vh', type=int, default=900)

@@ -6,6 +6,8 @@
   修改人：        杨一良
     -  2026-09-07：详情页增加返回按钮
     -  2026-09-08：返回按钮移入白色内容卡片内左上角
+  修改人：       沈鑫
+    -  2026-12-15：浅蓝背景/边框/文字色统一替换为门户浅紫（如 #e8f3ff 类）
 -->
 <template>
   <div class="news-page">
@@ -93,7 +95,7 @@ watch(
 
 <style lang="scss" scoped>
 .news-page {
-  background: #f5f8fd;
+  background: #f8f5fe;
   min-height: 60vh;
 }
 

@@ -1,3 +1,14 @@
+/**
+ * 标题：         settings.ts
+ * 功能：         门户默认布局与主题配置（Element Plus 主色等）
+ * 说明：         theme 为 Element Plus 主色来源，由 App.vue 经 handleThemeStyle 写成 --el-color-primary 系列内联变量；门户统一使用品牌紫 #7c32ae
+ * 当前版本：     1.1
+ * 创建人：       原作者未标注
+ * 创建信息：     Created on 未知
+ * 修改记录：
+ * 修改人：       沈鑫
+ *   -  2026-12-15：Element Plus 默认主色由 #409EFF 蓝改为门户品牌紫 #7c32ae；硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）
+ */
 import { LanguageEnum } from '@/enums/LanguageEnum';
 import { NavTypeEnum } from '@/enums/NavTypeEnum';
 
@@ -7,7 +18,8 @@ const setting: DefaultSettings = {
    */
   title: import.meta.env.VITE_APP_TITLE,
 
-  theme: '#409EFF',
+  /** Element Plus 主色：门户品牌紫（handleThemeStyle 会据此派生 light/dark 色阶） */
+  theme: '#7c32ae',
 
   /**
    * 侧边栏主题 深色主题theme-dark，浅色主题theme-light

@@ -127,7 +127,7 @@ const certPeriod = computed(() => {
 // （优先用查询接口返回的证书编号，兜底路由 query 参数；地址为空时 CertPdfView 展示「暂无证书文件」，
 //   文件拉取与解析统一由 CertPdfView 内部处理，失败时组件内展示错误文案）
 const certPdfUrl = computed(() => {
-  const no = detail.certificateNo || (route.query.certificateNo as string) || '';
+  const no = detail.propertyTransId || (route.query.propertyTransId as string) || '';
   return buildPropertyCertificateDownloadUrl(no);
 });
 

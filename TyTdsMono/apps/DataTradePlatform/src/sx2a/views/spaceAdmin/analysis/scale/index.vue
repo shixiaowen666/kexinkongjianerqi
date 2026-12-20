@@ -13,7 +13,7 @@
       保留 .scale-page .stat-card .stat-card__value .achieve-card .period-group .el-drawer（e2e 按 filter(has_text=维护经营目标) 定位）
 -->
 <template>
-  <div class="ts-page list-page scale-page">
+  <div class="form-label-full ts-page list-page scale-page">
     <!-- 页头：标题 + 说明；右侧 周期 / 对比 / 指标 / 空间 / 查询（墨刀 050 右上） -->
     <div class="ts-page-head page-head scale-head">
       <div class="ts-page-head__main">
@@ -135,7 +135,7 @@
 
 
     <!-- 维护经营目标：多字段表单 + 列表（档案类），按 docs/11 保留 el-drawer.ts-drawer -->
-    <el-drawer v-model="target.visible" title="维护经营目标" size="640px" class="ts-drawer ts-drawer--fit target-drawer" destroy-on-close>
+    <el-drawer v-model="target.visible" title="维护经营目标" size="640px" class="form-label-full ts-drawer ts-drawer--fit target-drawer" destroy-on-close>
       <div class="ts-section-title">新增 / 修改目标</div>
       <el-form :model="target.form" :rules="targetRules" ref="targetFormRef" label-position="top" class="ts-filter target-form" style="--ts-filter-cols: 3">
         <div class="ts-filter__grid">

@@ -69,6 +69,14 @@ public interface ISysOssService {
     void download(Long ossId, HttpServletResponse response) throws IOException;
 
     /**
+     * 文件预览方法（内联输出文件内容）
+     *
+     * @param ossId    OSS对象ID
+     * @param response HttpServletResponse对象
+     */
+    void preview(Long ossId, HttpServletResponse response) throws IOException;
+
+    /**
      * 删除OSS对象存储
      *
      * @param ids     OSS对象ID串

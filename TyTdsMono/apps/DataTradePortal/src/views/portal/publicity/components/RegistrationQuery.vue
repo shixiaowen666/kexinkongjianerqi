@@ -4,6 +4,9 @@
   说明: 提供用户根据条件查询已登记的数据。
   当前版本: 1.0
   开发信息: Created by 李春雷 2026-07-22
+  修改记录：
+  修改人：       沈鑫
+    -  2026-12-15：硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）；浅蓝背景/边框/文字色统一替换为门户浅紫（如 #e8f3ff 类）
 -->
 <template>
   <div class="registration-query-page">
@@ -146,7 +149,7 @@ const getList = async () => {
 .registration-query-page {
   width: 100%;
   min-height: calc(100vh - 70px);
-  background: #f5f8fd;
+  background: #f8f5fe;
   padding: 40px 24px 60px;
   background-image: url('@/assets/images/publicityListBg.png');
 }
@@ -206,7 +209,7 @@ const getList = async () => {
 
   &:hover,
   &:focus-within {
-    border-color: #177fff;
+    border-color: #7c32ae;
   }
 
   &--initial {
@@ -282,15 +285,15 @@ const getList = async () => {
     width: 84px;
     height: 38px;
     padding: 0;
-    background: #177fff;
-    border-color: #177fff;
+    background: #7c32ae;
+    border-color: #7c32ae;
     border-radius: 8px;
     color: #fff;
     font-size: 16px;
 
     &:hover {
-      background: #409eff;
-      border-color: #409eff;
+      background: #7c32ae;
+      border-color: #7c32ae;
     }
   }
 }
@@ -437,7 +440,7 @@ const getList = async () => {
   padding: 10px 0 0 !important;
 
   .el-pagination {
-    --el-pagination-hover-color: #177fff;
+    --el-pagination-hover-color: #7c32ae;
     --el-pagination-button-bg-color: #f3f4f5;
     --el-disabled-bg-color: #f3f4f5;
 
@@ -465,7 +468,7 @@ const getList = async () => {
       }
 
       .el-pager li.is-active {
-        background-color: #177fff;
+        background-color: #7c32ae;
         color: #ffffff;
         font-weight: 600;
         border-radius: 6px;

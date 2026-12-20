@@ -18,7 +18,7 @@
     8. 第 5 轮：伙伴导出 5000 行守卫（SQL 造 5001 行夹具 → 提示缩小范围 → 缩小后成功 → 清理）；任务详情 spaceCode（门户主页跳转）
 
 依赖：python3 + cryptography + requests；psql（校验留痕表）。
-用法：python3 smoke_w3_eco.py [--base http://localhost:8080] [--redis-pwd CHANGE_ME_PASSWORD]
+用法：python3 smoke_w3_eco.py [--base http://localhost:8080] [--redis-pwd trustspace123]
 注意：脚本会新增入驻申请 / 伙伴 / 消息，如需还原执行 06_seed.sql。
 
 版本：v2.0.0-m1   创建：AI研发(W3)   日期：2026-12-11
@@ -48,7 +48,7 @@ def ok(name, cond, detail=''):
 
 
 def psql(sql):
-    env = dict(os.environ, PGPASSWORD=os.environ.get('TS_DB_PASSWORD', 'CHANGE_ME_PASSWORD'))
+    env = dict(os.environ, PGPASSWORD=os.environ.get('TS_DB_PASSWORD', 'trustspace123'))
     r = subprocess.run(['psql', '-h', os.environ.get('TS_DB_HOST', 'localhost'), '-U', os.environ.get('TS_DB_USER', 'trustspace'),
                         '-d', os.environ.get('TS_DB_NAME', 'trustspace'), '-tAc', sql], capture_output=True, text=True, env=env)
     return r.stdout.strip()
@@ -61,7 +61,7 @@ def rand_credit():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--base', default=os.environ.get('TS_BASE', 'http://localhost:8080'))
-    ap.add_argument('--redis-pwd', default=os.environ.get('TS_REDIS_PASSWORD', 'CHANGE_ME_PASSWORD'))
+    ap.add_argument('--redis-pwd', default=os.environ.get('TS_REDIS_PASSWORD', 'trustspace123'))
     a = ap.parse_args()
     suffix = ''.join(random.choices(string.ascii_uppercase, k=4))
     FIN = {'X-Space-Id': '1001'}

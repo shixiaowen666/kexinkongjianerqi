@@ -11,7 +11,7 @@
 <template>
   <el-dialog
     :model-value="modelValue"
-    class="ts-dialog ts-dialog--sm shelf-off-dialog"
+    class="form-label-full ts-dialog ts-dialog--sm shelf-off-dialog"
     align-center
     destroy-on-close
     append-to-body

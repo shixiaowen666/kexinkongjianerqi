@@ -1185,3 +1185,6 @@ insert into sys_role_menu (role_id, menu_id) values (16, 1602);
 insert into sys_role_menu (role_id, menu_id) values (17, 1600);
 insert into sys_role_menu (role_id, menu_id) values (17, 1601);
 insert into sys_role_menu (role_id, menu_id) values (17, 1602);
+
+-- 二期文件上传统一走一期 OSS，管理员角色需要文件删除权限（前端移除已上传文件调用 DELETE /resource/oss/{ossIds}）
+insert into sys_role_menu (role_id, menu_id) select 11, 1603 where not exists (select 1 from sys_role_menu where role_id = 11 and menu_id = 1603);

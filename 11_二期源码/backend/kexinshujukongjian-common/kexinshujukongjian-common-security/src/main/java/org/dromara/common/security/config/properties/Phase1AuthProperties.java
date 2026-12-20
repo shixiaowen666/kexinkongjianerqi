@@ -3,9 +3,6 @@ package org.dromara.common.security.config.properties;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
-
 /**
  * 一期统一认证配置
  *
@@ -36,23 +33,28 @@ public class Phase1AuthProperties {
     private String clientId = "e5cd7e4891bf95d1d19206ce24a7b32e";
 
     /**
+     * 调用一期后端（如 OSS 代理）时使用的服务 Token（可选；不配置则仍透传当前请求 Authorization）
+     */
+    private String serviceToken = "";
+
+    /**
      * 连接超时时间（毫秒）
      */
     private long connectTimeoutMs = 3000;
 
     /**
-     * 读取超时时间（毫秒）
+     * 读取超时时间（毫秒），用于一期 token 校验、OSS 元数据查询、下载/预览/删除
      */
     private long readTimeoutMs = 5000;
 
     /**
-     * 一期角色 key 到二期本地角色 key 的映射
+     * 调用一期文件上传接口的总超时时间（毫秒），覆盖连接、发送请求体、读取响应全过程
      */
-    private Map<String, String> roleMapping = new LinkedHashMap<>();
+    private long uploadTimeoutMs = 15000;
 
     /**
-     * 一期角色未命中映射时使用的二期默认角色 key
+     * 一期上传接口超时/连接失败后的快速失败熔断时长（毫秒），0 表示关闭
      */
-    private String defaultRoleKey = "ts_portal_user";
+    private long uploadFailFastMs = 15000;
 
 }

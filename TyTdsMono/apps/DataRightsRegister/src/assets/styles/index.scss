@@ -6,6 +6,7 @@
   修改记录：
   修改人：       沈鑫
     -  2026-11-26：创建：补充文件头信息块；status-pill 样式抽离至公共包 @trustspace/styles，改为统一引用
+    -  2026-12-08：补充 .status-filter-tabs--in-card / .query-card-desc 样式，供复刻的日志管理页签与搜索区同卡片布局使用；补充 .export-btn 样式，修复日志管理导出按钮图标缺失且被原生 SVG 默认尺寸撑满卡片的问题
 */
 @use './fonts.scss';
 @use './themes/light.scss';
@@ -527,6 +528,40 @@ aside {
       color: var(--el-color-primary);
     }
   }
+
+  // 嵌入查询卡片内时取消外边距，与搜索区保持同一张卡片
+  &--in-card {
+    margin-bottom: 0;
+  }
+}
+
+// 查询卡片内的页面说明小字
+.query-card-desc {
+  margin: 8px 0 0;
+  padding: 0;
+  font-size: 12px;
+  line-height: 20px;
+  color: #999;
+}
+
+// 导出按钮样式：与数据交易平台保持一致；显式约束原生 SVG 尺寸，避免默认 300x150 撑满工具栏
+.export-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #1677ff;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 28px;
+  font-size: 16px;
+}
+
+.export-btn svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
 }
 
 // 详情页底栏固定：根 detail-page-layout / 内容 detail-page-body / 底栏 detail-page-footer

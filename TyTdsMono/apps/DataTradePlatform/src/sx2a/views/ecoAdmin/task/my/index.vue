@@ -11,7 +11,7 @@
     - 2026-12-13：R7 UI 收尾：列表骨架 + 详情弹窗组件复用（W3）
 -->
 <template>
-  <div class="ts-page list-page">
+  <div class="form-label-full ts-page list-page">
 
     <div class="ts-card ts-card--tabs table-card">
       <el-tabs v-model="tab" @tab-change="search">
@@ -91,7 +91,7 @@
     <file-preview-drawer ref="previewRef" />
 
     <!-- 交付 -->
-    <el-dialog v-model="deliver.visible" title="上传交付物并提交验收" class="ts-dialog ts-dialog--md" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="deliver.visible" title="上传交付物并提交验收" class="form-label-full ts-dialog ts-dialog--md" align-center destroy-on-close append-to-body>
       <el-form ref="deliverRef" :model="deliver" label-position="top">
         <div class="ts-desc ts-desc--cols-1 mb-3"><div class="ts-desc__item"><span class="ts-desc__label">任务</span><span class="ts-desc__value">{{ deliver.row?.taskNo }} · {{ deliver.row?.title }}</span></div></div>
         <el-form-item label="交付文件" prop="files" :rules="[{ validator: (_r: any, v: any, cb: any) => (String(v || '').split(',').filter(Boolean).length ? cb() : cb(new Error('请至少上传一个文件'))), trigger: 'change' }]">
@@ -107,7 +107,7 @@
     </el-dialog>
 
     <!-- 转交 -->
-    <el-dialog v-model="transfer.visible" title="转交任务" class="ts-dialog ts-dialog--sm" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="transfer.visible" title="转交任务" class="form-label-full ts-dialog ts-dialog--sm" align-center destroy-on-close append-to-body>
       <el-form ref="transferRef" :model="transfer" label-position="top">
         <div class="ts-desc ts-desc--cols-1 mb-3"><div class="ts-desc__item"><span class="ts-desc__label">任务</span><span class="ts-desc__value">{{ transfer.row?.taskNo }} · {{ transfer.row?.title }}</span></div></div>
         <el-form-item label="转交给" prop="userId" :rules="[{ required: true, message: '请选择接收人', trigger: 'change' }]">
@@ -128,6 +128,7 @@
 </template>
 
 <script setup lang="ts" name="EcoMyTask">
+import FileUpload from '@sx2a/components/FileUpload.vue';
 import { useDict as sx2aUseDict } from '@sx2a/utils/dict';
 import { listMyTask, acceptTask, deliverTask, transferTask } from '@sx2a/api/trustspace/task';
 import type { TsTaskQuery, TsTaskVo, TaskAction } from '@sx2a/api/trustspace/task/types';

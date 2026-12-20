@@ -3,16 +3,19 @@
   功能：         门户顶部「工作台」入口弹窗，选择并跳转业务平台 / 连接器
   说明：
     1. UI：欢迎登录三卡（数据交易平台 / 运营管理 / 连接器），悬停连接器展开列表
-    2. 连接器列表与跳转对齐数据交易平台：GET /connConnector/available + oauthOutbound(anheng_client_code，connector_code=identityId)
-    3. 运营管理平台对齐数据交易平台：oauthOutbound(jingdong_client_code)，redirect_uri 为字典原址
+    2. 连接器列表 GET /connConnector/available，确认后使用选中项 loginUrl 新窗口跳转
+    3. 数据交易 / 运营管理：环境字典匹配后 dictValue 直开；连接器用 available.loginUrl
   当前版本：     1.3
   创建信息：     Created by 郭旭东
   修改记录：
     - 2026-09-14：连接器改为 available 接口 + 出站 SSO，与数据交易平台一致；修复确认无反应 (修改人：郭旭东)
     - 2026-09-14：弹窗内 ElMessage 提高 z-index，避免提示被遮罩挡住 (修改人：郭旭东)
     - 2026-09-23：连接器 outbound 透传 connector_code=当前选中连接器 identityId (修改人：郭旭东)
+    - 2026-12-11：连接器用 available.loginUrl 直跳；数据交易/运营管理改字典 dictValue 直开，不调 oauth/outbound (修改人：yaolei)
     - 2026-09-24：运营管理平台改为 SSO 跳转（携带 code），与数据交易平台一致 (修改人：郭旭东)
     - 2026-12-01：未登录打开工作台不调连接器列表接口，避免误弹重新登录 (修改人：yaolei)
+    - 2026-12-01：未登录打开工作台不调连接器列表接口，避免误弹重新登录 (修改人：       沈鑫
+    -  2026-12-15：硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）
 -->
 <template>
   <Teleport to="body">
@@ -82,17 +85,13 @@ import changeWork3Icon from '@/assets/icons/svg/changeWork3.svg?raw';
 import goRightIconRaw from '@/assets/icons/svg/goRightIcon.svg?raw';
 import { type WorkbenchPlatformKey } from '@/config/workbenchPlatform';
 import { listAvailableConnectors, normalizeAvailableConnectorList } from '@/api/connector/available';
-import { oauthOutbound } from '@/api/oauth';
 import { getToken } from '@/utils/auth';
 import { needsAccountVerification, syncSubjectIdentityStatus } from '@/utils/subjectIdentity';
 import { jumpToPlatformAuth } from '@/utils/jumpToPlatformAuth';
-import { jumpToDataTradePlatform } from '@/utils/jumpToDataTradePlatform';
 import { jumpToWorkbenchPlatformSso } from '@/utils/jumpToPlatformSso';
 import { useSubjectIdentityStore } from '@/store/modules/subjectIdentity';
 import { ElMessage } from 'element-plus';
 
-/** 连接器出站 SSO 固定客户端编码（与数据交易平台一致） */
-const CONNECTOR_OUTBOUND_CLIENT_CODE = 'anheng_client_code';
 /** EP Message 实际忽略 options.zIndex，需靠 customClass 抬层（弹窗遮罩为 3000） */
 const MESSAGE_CLASS = 'workbench-dialog-message';
 
@@ -117,14 +116,12 @@ interface WorkbenchPlatform {
  * 连接器选项
  * @property label 展示名称
  * @property value 选项唯一值
- * @property loginUrl 可用连接器接口返回的登录地址，作为 outbound 的 redirect_uri
+ * @property loginUrl 可用连接器接口返回的登录地址
  */
 interface ConnectorOption {
   label: string;
   value: string;
   loginUrl?: string;
-  /** 连接器身份标识，作为 outbound 的 connector_code 透传 */
-  identityId?: string;
 }
 
 const props = defineProps<{
@@ -176,11 +173,10 @@ const handlePlatformClick = async (item: WorkbenchPlatform) => {
       return;
     }
     handleClose();
-    await jumpToDataTradePlatform();
+    await jumpToWorkbenchPlatformSso('data-trade');
     return;
   }
 
-  // 运营管理：对齐数据交易平台，oauthOutbound 换带 code 的 redirect_url
   if (item.key === 'operation') {
     if (!getToken()) {
       handleClose();
@@ -215,29 +211,16 @@ const handleConnectorLeave = () => {
 };
 
 /**
- * 连接器出站 SSO：用 loginUrl 换取带 code 的 redirect_url 后新窗口打开（对齐数据交易平台）
- * @param loginUrl 可用连接器接口返回的登录回调地址
+ * 使用 available 返回的 loginUrl 新窗口打开
  */
-const jumpConnectorViaOutbound = async (loginUrl: string, connectorCode: string) => {
+const jumpConnectorByLoginUrl = (loginUrl: string) => {
   if (connectorJumping.value) {
     return;
   }
   connectorJumping.value = true;
   try {
-    const res = await oauthOutbound({
-      client_code: CONNECTOR_OUTBOUND_CLIENT_CODE,
-      redirect_uri: loginUrl,
-      connector_code: connectorCode
-    });
-    const redirectUrl = res?.data?.redirect_url;
-    if (!redirectUrl) {
-      showMessage('error', '获取跳转地址失败');
-      return;
-    }
     handleClose();
-    window.open(redirectUrl, '_blank');
-  } catch {
-    showMessage('error', '跳转失败，请重试');
+    window.open(loginUrl, '_blank');
   } finally {
     connectorJumping.value = false;
   }
@@ -246,7 +229,7 @@ const jumpConnectorViaOutbound = async (loginUrl: string, connectorCode: string)
 /**
  * 确认跳转选中的连接器
  */
-const handleConnectorConfirm = async () => {
+const handleConnectorConfirm = () => {
   if (connectorJumping.value) {
     return;
   }
@@ -260,15 +243,12 @@ const handleConnectorConfirm = async () => {
   }
 
   const option = connectorOptions.value.find((item) => item.value === selectedConnector.value);
-  if (!option?.loginUrl) {
+  const loginUrl = option?.loginUrl?.trim();
+  if (!loginUrl) {
     showMessage('warning', '该连接器暂无跳转地址');
     return;
   }
-  if (!option.identityId) {
-    showMessage('warning', '该连接器缺少身份标识，无法跳转');
-    return;
-  }
-  await jumpConnectorViaOutbound(option.loginUrl, option.identityId);
+  jumpConnectorByLoginUrl(loginUrl);
 };
 
 /**
@@ -281,8 +261,7 @@ const fetchConnectors = async () => {
     connectorOptions.value = rows.map((item) => ({
       label: item.connectorName || String(item.connectorId ?? ''),
       value: String(item.connectorId),
-      loginUrl: item.loginUrl,
-      identityId: item.identityId != null && String(item.identityId).trim() !== '' ? String(item.identityId) : undefined
+      loginUrl: item.loginUrl
     }));
   } catch {
     connectorOptions.value = [];
@@ -448,7 +427,7 @@ onBeforeUnmount(() => {
   width: 194px;
   height: 48px;
   padding: 0 16px 0 13px;
-  border: 1px solid #177fff;
+  border: 1px solid #7c32ae;
   border-radius: 8px;
   background: #ffffff;
   cursor: pointer;
@@ -484,7 +463,7 @@ onBeforeUnmount(() => {
     min-width: 0;
     font-weight: 400;
     font-size: 14px;
-    color: #177fff;
+    color: #7c32ae;
     line-height: 1.4;
     text-align: center;
     white-space: nowrap;
@@ -513,8 +492,8 @@ onBeforeUnmount(() => {
 
   &:hover,
   &.is-active {
-    background: #177fff;
-    border-color: #177fff;
+    background: #7c32ae;
+    border-color: #7c32ae;
 
     .workbench-card__name {
       color: #ffffff;
@@ -572,8 +551,8 @@ onBeforeUnmount(() => {
   }
 
   input:checked + .workbench-connector__radio {
-    border-color: #177fff;
-    background: #177fff;
+    border-color: #7c32ae;
+    background: #7c32ae;
     box-shadow: inset 0 0 0 3px #ffffff;
   }
 }
@@ -582,7 +561,7 @@ onBeforeUnmount(() => {
   box-sizing: border-box;
   width: 16px;
   height: 16px;
-  border: 1.5px solid #177fff;
+  border: 1.5px solid #7c32ae;
   border-radius: 50%;
   background: #ffffff;
   transition:
@@ -603,7 +582,7 @@ onBeforeUnmount(() => {
   margin-top: 16px;
   border: none;
   border-radius: 8px;
-  background: #177fff;
+  background: #7c32ae;
   font-size: 16px;
   font-weight: 500;
   color: #ffffff;

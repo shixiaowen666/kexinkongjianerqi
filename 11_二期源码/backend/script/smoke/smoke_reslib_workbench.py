@@ -11,7 +11,7 @@
   方案列表(非管理员不见他人草稿)/已发布/详情/新建(校验)/编辑/发布/下架/删除/引用
   空间端工作台(指标/趋势/待办/周期校验/跨空间越权)、生态端工作台(ALL/SELF 范围)、待办 list/count
 
-用法：python3 smoke_reslib_workbench.py [--base http://localhost:8080] [--redis-pwd CHANGE_ME_PASSWORD]
+用法：python3 smoke_reslib_workbench.py [--base http://localhost:8080] [--redis-pwd trustspace123]
 依赖：同 smoke_space_flow.py（复用其 Client）
 """
 import argparse
@@ -30,7 +30,7 @@ PASS = FAIL = 0
 
 def sql(q):
     """psql -tAc 单值查询（对账用）"""
-    env = dict(os.environ, PGPASSWORD=os.environ.get('TS_DB_PASSWORD', 'CHANGE_ME_PASSWORD'))
+    env = dict(os.environ, PGPASSWORD=os.environ.get('TS_DB_PASSWORD', 'trustspace123'))
     r = subprocess.run(['psql', '-h', os.environ.get('TS_DB_HOST', 'localhost'), '-U', os.environ.get('TS_DB_USER', 'trustspace'),
                         '-d', os.environ.get('TS_DB_NAME', 'trustspace'), '-tAc', q], capture_output=True, text=True, env=env)
     return r.stdout.strip()
@@ -49,7 +49,7 @@ def check(name, cond, detail=''):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--base', default=os.environ.get('TS_BASE', 'http://localhost:8080'))
-    ap.add_argument('--redis-pwd', default=os.environ.get('TS_REDIS_PASSWORD', 'CHANGE_ME_PASSWORD'))
+    ap.add_argument('--redis-pwd', default=os.environ.get('TS_REDIS_PASSWORD', 'trustspace123'))
     a = ap.parse_args()
     suffix = ''.join(random.choices(string.ascii_uppercase, k=4))
 

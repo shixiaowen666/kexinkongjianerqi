@@ -1,0 +1,75 @@
+{
+  "Vue3.0快速生成模板": {
+    "prefix": "vue3",
+    "body": [
+      "<!--",
+      "  标题：      $TM_FILENAME",
+      "  功能：      $1",
+      "  说明：",
+      "  当前版本：   1.0",
+      "  开发信息：   Created by xxx $CURRENT_YEAR-$CURRENT_MONTH-$CURRENT_DATE",
+      "-->",
+      "<template>",
+      "\t<div></div>",
+      "</template>\n",
+      "<script lang=\"ts\">",
+      "\timport { defineComponent } from 'vue'\n",
+      "\texport default defineComponent({",
+      "\t\tname: '$TM_FILENAME',",
+      "\t\tsetup() {",
+      "\t\t\treturn {}",
+      "\t\t},",
+      "\t})",
+      "</script>\n",
+      "<style lang=\"scss\" scoped></style>",
+      "$2"
+    ],
+    "description": "Vue3"
+  },
+  "Vue setup TS Name Template": {
+    "prefix": "vue3-ts",
+    "body": [
+      "<!--",
+      "  标题：      ${1:$TM_FILENAME}",
+      "  功能：      $2",
+      "  说明：",
+      "  当前版本：   1.0",
+      "  开发信息：   Created by ${3:xxx} $CURRENT_YEAR-$CURRENT_MONTH-$CURRENT_DATE",
+      "  修改记录：",
+      "  修改人：        XXX",
+      "    - $2 $CURRENT_YEAR-$CURRENT_MONTH-$CURRENT_DATE：[修改内容]",
+      "    - [可继续添加多条记录]",
+      "-->",
+      "<template>",
+      "\t<div class=\"${4:$TM_FILENAME}\">$0</div>",
+      "</template>",
+      "",
+      "<script lang=\"ts\" setup name=\"${5:$TM_FILENAME}\">",
+      "\timport { ${6:ref} } from 'vue'",
+      "",
+      "\tconst data = ${6:ref}({})",
+      "</script>",
+      "",
+      "<style lang=\"scss\" scoped></style>",
+      ""
+    ],
+    "description": "Vue3 Setup Typescript Name 单文件组件模板"
+  },
+  "proInfo": {
+    "prefix": "info",
+    "body": [
+      "<!--",
+      "  标题：         $TM_FILENAME",
+      "  功能：         [请描述组件核心功能]",
+      "  说明：         [补充说明（如使用场景、注意事项等）]",
+      "  当前版本：     1.0",
+      "  创建信息：     Created by $1 XXX on $CURRENT_YEAR-$CURRENT_MONTH-$CURRENT_DATE",
+      "  修改记录：",
+      "  修改人：       $1 XXX",
+      "    - $2 $CURRENT_YEAR-$CURRENT_MONTH-$CURRENT_DATE：[修改内容]",
+      "    - [可继续添加多条记录]",
+      " -->"
+    ],
+    "description": "项目文件头部信息注释模板"
+  }
+}

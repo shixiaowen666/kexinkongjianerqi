@@ -1,3 +1,14 @@
+<!--
+  标题：      merchantHall/components/detail/index.vue
+  功能：      数商大厅详情：展示数商基本信息与其发布的数据产品列表
+  说明：      计量单位走本地常量 LISTING_PRICING_UNIT，避免远程字典请求；产品类型等仍走 useDict
+  当前版本：  1.1
+  创建人：    黄斌斌
+  创建信息：  Created by 黄斌斌 on 2026-09-16
+  修改记录：
+  修改人：    沈鑫
+    -  2026-12-15：计量单位由 listing_pricing_unit 字典改为本地常量 LISTING_PRICING_UNIT，补齐文件头信息块
+-->
 <template>
   <div class="merchant-detail">
     <div v-loading="loading" class="merchant-detail__inner">
@@ -46,7 +57,7 @@
                 <span class="info-row__value">{{ displayText(merchant.socialCreditCode) }}</span>
               </div>
               <div class="info-row">
-                <span class="info-row__label">注册日期：</span>
+                <span class="info-row__label">成立日期：</span>
                 <span class="info-row__value">{{ displayText(merchant.registeredDate) }}</span>
               </div>
               <div class="info-row">
@@ -79,7 +90,7 @@
                 <span class="product-card__price-symbol">¥</span>
                 <span class="product-card__price-amount">{{ formatPrice(product.price) }}</span>
                 <span class="product-card__price-unit">
-                  {{ getDictLabel(product.pricingUnit, listing_pricing_unit) }}
+                  {{ getDictLabel(product.pricingUnit, LISTING_PRICING_UNIT) }}
                 </span>
               </template>
               <span v-else class="product-card__price-text">面议</span>
@@ -99,7 +110,7 @@
 import { useRoute, useRouter } from 'vue-router';
 import { getDemandDetail } from '@/api/portal/merchantHall';
 import { DemandListItem } from '@/api/portal/merchantHall/types';
-import { getDictLabel } from '@/utils/dict';
+import { getDictLabel, LISTING_PRICING_UNIT } from '@/utils/dict';
 import ConsultDialog from '@/views/portal/tradingfloor/components/consult/index.vue';
 import defaultMerchantLogo from '@/assets/images/data_quotientLogo.png';
 
@@ -110,8 +121,6 @@ const { dt_org_type } = toRefs<any>(proxy?.useDict('dt_org_type'));
 const { product_type } = toRefs<any>(proxy?.useDict('product_type'));
 // 认证等级
 const { dt_auth_level } = toRefs<any>(proxy?.useDict('dt_auth_level'));
-// 单位
-const { listing_pricing_unit } = toRefs<any>(proxy?.useDict('listing_pricing_unit'));
 const route = useRoute();
 const router = useRouter();
 const consultDialogRef = ref<InstanceType<typeof ConsultDialog>>();

@@ -1,3 +1,14 @@
+/**
+ * 标题：         index.scss
+ * 功能：         全站样式入口：汇总 element-plus、变量、混入与主题文件
+ * 说明：         首页深紫改版新增 @use './portal-dark.scss'，仅注册 CSS 变量，不改变既有规则
+ * 当前版本：     1.1
+ * 创建信息：     Created by 原作者
+ * 修改记录：
+ * 修改人：       沈鑫
+ *   -  2026-12-03：引入门户深紫主题变量文件 portal-dark.scss
+ *   -  2026-12-15：硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）
+ */
 @use 'element-plus/dist/index.css';
 @use './variables.module.scss' as *;
 @use './mixin.scss';
@@ -7,6 +18,7 @@
 @use './btn.scss';
 @use './ruoyi.scss';
 @use 'animate.css';
+@use './portal-dark.scss';
 
 body {
   height: 100%;
@@ -192,11 +204,11 @@ aside {
 
 .link-type,
 .link-type:focus {
-  color: #177fff;
+  color: #7c32ae;
   cursor: pointer;
 
   &:hover {
-    color: #177fff;
+    color: #7c32ae;
   }
 }
 

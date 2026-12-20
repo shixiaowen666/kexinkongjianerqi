@@ -16,7 +16,7 @@
     - 2026-12-14：R8-C3 UA-26：范围 / 权限两枚标签合并为 ts-tip-bar--plain；「仅看我的」switch → 工具行 checkbox（筛选 8 项 → 7 项）
 -->
 <template>
-  <div class="ts-page list-page">
+  <div class="form-label-full ts-page list-page">
     <div class="ts-page-head page-head">
       
       <div class="ts-page-head__extra">
@@ -96,46 +96,46 @@
       </div>
 
       <el-table v-loading="loading" :data="rows" class="ts-table" @sort-change="onSortChange">
-        <el-table-column prop="demandNo" label="需求编号" width="170" />
-        <el-table-column label="需求名称" min-width="220">
+        <el-table-column prop="demandNo" label="需求编号" width="160" />
+        <el-table-column label="需求名称" min-width="182">
           <template #default="{ row }">
-            <b class="link ts-cell-title" @click="openDetail(row)">{{ row.demandName }}</b>
+            <b class="link ts-cell-title ts-cell-title--wrap2" @click="openDetail(row)">{{ row.demandName }}</b>
            <span v-if="row.tags" class="ts-cell-sub">{{ splitTags(row.tags).join(' · ') }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="行业" width="96">
+        <el-table-column label="行业" width="90">
           <template #default="{ row }"><span class="ts-tag ts-tag--grey">{{ row.industryName || '—' }}</span></template>
         </el-table-column>
-        <el-table-column prop="proposerName" label="提出方" min-width="160" show-overflow-tooltip />
-        <el-table-column prop="urgency" label="紧急程度" width="96" sortable="custom">
+        <el-table-column prop="proposerName" label="提出方" min-width="142" show-overflow-tooltip />
+        <el-table-column prop="urgency" label="紧急程度" width="106" sortable="custom">
           <template #default="{ row }"><span class="ts-tag" :class="urgencyClass(row.urgency)">{{ dictLabel(ts_urgency, row.urgency) }}</span></template>
         </el-table-column>
-        <el-table-column label="类型" width="110">
+        <el-table-column label="类型" width="86">
           <template #default="{ row }">{{ dictLabel(ts_demand_type, row.demandType) }}</template>
         </el-table-column>
-        <el-table-column label="来源" width="90">
+        <el-table-column label="来源" width="106">
           <template #default="{ row }"><span class="ts-tag ts-tag--grey">{{ dictLabel(ts_demand_source, row.demandSource) }}</span></template>
         </el-table-column>
-        <el-table-column prop="createTime" label="录入时间" width="150" sortable="custom">
+        <el-table-column prop="createTime" label="录入时间" width="146" sortable="custom">
           <template #default="{ row }">{{ fmtTime(row.createTime) }}</template>
         </el-table-column>
-        <el-table-column prop="demandStatus" label="状态" width="100" sortable="custom">
+        <el-table-column prop="demandStatus" label="状态" width="92" sortable="custom">
           <template #default="{ row }"><span :class="pillClass(row.demandStatus)">{{ dictLabel(ts_demand_status, row.demandStatus) }}</span></template>
         </el-table-column>
-        <el-table-column label="认领人" min-width="150">
+        <el-table-column label="认领人" min-width="120">
           <template #default="{ row }">
             <template v-if="row.claimUserName"><span class="ts-cell-title">{{ row.claimUserName }}</span><span class="ts-cell-sub">{{ row.claimDeptName }} · {{ row.followCount || 0 }} 次跟进</span></template>
             <template v-else><span class="text-gray-400">未认领</span><span class="ts-cell-sub">{{ row.ownerDeptName || '—' }}</span></template>
           </template>
         </el-table-column>
-        <el-table-column label="超市 / 线索" width="150">
+        <el-table-column label="超市 / 线索" width="116">
           <template #default="{ row }">
            <span v-if="row.shelfStatus" :class="pillClass(row.shelfStatus)">{{ shelfLabel(row.shelfStatus) }}</span>
             <span v-else class="text-gray-400">未发布</span>
             <el-link v-if="row.clueNo" type="primary" :underline="false" class="ts-cell-sub" @click="goClue(row)">{{ row.clueNo }}</el-link>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="150" fixed="right">
+        <el-table-column label="操作" width="136" fixed="right">
           <template #default="{ row }">
             <!-- R10 UA-77：操作列固定 3 槽位（详情 ｜ 认领/跟进 ｜ 编辑/删除），不可用置灰占位，行间不再错位 -->
             <div class="ts-ops ts-ops--slots">

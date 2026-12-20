@@ -1,18 +1,23 @@
 <!--
   标题：         index.vue
-  功能：         租户管理列表页（查询、新增、修改、删除）
-  当前版本：     1.2
-  创建人：       原作者未标注
-  创建信息：     Created on 未知
+  功能：         租户管理列表页
+  说明：         包含租户查询、新增/修改/删除、状态切换、租户字典/参数同步与分页列表
+  当前版本：     1.3
+  创建信息：     历史文件，创建信息不详
   修改记录：
   修改人：       沈鑫
-    -  2026-11-17：创建文件头信息块；弹窗 footer 按钮取消在前、确定在后，去除文字中间空格
+    -  2026-11-09：分页器统一固定底部：根容器套用 fixed-pagination-page、表格卡片套用 fixed-pagination-card 公共规范，表格启用 height=100% 内部滚动
   -  2026-11-20：弹窗取消按钮统一补充 type="primary" plain
+  -  2026-11-21：弹窗按钮顺序调整为取消在前、确定在后，去除按钮文字中间空格
+  修改人：        yaolei
+    - 2026-12-17：仅保留查询，隐藏写操作
 -->
 <template>
-  <div class="p-2">
+  <!-- fixed-pagination-page：全局公共规范，页面纵向 flex，分页器固定底部 -->
+  <div class="p-2 fixed-pagination-page">
     <transition>
-      <div v-show="showSearch" class="mb-[10px]">
+      <!-- search-card：查询区不参与高度分配（fixed-pagination-page 公共规范） -->
+      <div v-show="showSearch" class="mb-[10px] search-card">
         <el-card shadow="hover">
           <el-form ref="queryFormRef" :model="queryParams" :inline="true">
             <el-form-item label="租户编号" prop="tenantId">
@@ -27,18 +32,20 @@
             <el-form-item label="企业名称" prop="companyName">
               <el-input v-model="queryParams.companyName" placeholder="请输入企业名称" clearable @keyup.enter="handleQuery" />
             </el-form-item>
-            <el-form-item>
+            <el-form-item class="query-actions page-actions-right">
               <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
-              <el-button icon="Refresh" @click="resetQuery">重置</el-button>
+              <el-button plain icon="Refresh" @click="resetQuery">重置</el-button>
             </el-form-item>
           </el-form>
         </el-card>
       </div>
     </transition>
 
-    <el-card shadow="hover">
+    <!-- fixed-pagination-card：全局公共规范，分页器固定卡片底部，表格内部滚动 -->
+    <el-card class="table-card fixed-pagination-card" shadow="hover">
       <template #header>
         <el-row :gutter="10" class="mb8">
+          <!-- 2026-12-17 仅查询：暂隐藏工具栏写操作
           <el-col :span="1.5">
             <el-button v-hasPermi="['system:tenant:add']" type="primary" plain icon="Plus" @click="handleAdd">新增</el-button>
           </el-col>
@@ -61,12 +68,13 @@
           <el-col :span="1.5">
             <el-button v-if="userId === 1" type="success" plain icon="Refresh" @click="handleSyncTenantConfig">同步租户参数配置</el-button>
           </el-col>
+          -->
           <right-toolbar v-model:show-search="showSearch" @query-table="getList"></right-toolbar>
         </el-row>
       </template>
 
-      <el-table v-loading="loading" border :data="tenantList" @selection-change="handleSelectionChange">
-        <el-table-column type="selection" width="55" align="center" />
+      <!-- height=100%：启用表格内部滚动，配合 flex:1 占满卡片剩余空间 -->
+      <el-table v-loading="loading" border height="100%" :data="tenantList">
         <el-table-column v-if="false" label="id" align="center" prop="id" />
         <el-table-column label="租户编号" align="center" prop="tenantId" />
         <el-table-column label="联系人" align="center" prop="contactUserName" />
@@ -80,9 +88,10 @@
         </el-table-column>
         <el-table-column label="租户状态" align="center" prop="status">
           <template #default="scope">
-            <el-switch v-model="scope.row.status" active-value="0" inactive-value="1" @change="handleStatusChange(scope.row)"></el-switch>
+            <dict-tag :options="sys_normal_disable" :value="scope.row.status" />
           </template>
         </el-table-column>
+        <!-- 2026-12-17 仅查询：暂隐藏操作列
         <el-table-column width="150" label="操作" align="center" fixed="right" class-name="small-padding fixed-width">
           <template #default="scope">
             <el-tooltip content="修改" placement="top">
@@ -97,6 +106,7 @@
             </el-tooltip>
           </template>
         </el-table-column>
+        -->
       </el-table>
 
       <pagination v-show="total > 0" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" :total="total" @pagination="getList" />
@@ -149,7 +159,6 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <!-- 取消在左、确定在右；按钮 76*36 尺寸由全局样式 element-ui.scss 统一控制 -->
           <el-button type="primary" plain @click="cancel">取消</el-button>
           <el-button :loading="buttonLoading" type="primary" @click="submitForm">确定</el-button>
         </div>
@@ -176,6 +185,7 @@ import { TenantForm, TenantQuery, TenantVO } from '@/api/system/tenant/types';
 import { TenantPkgVO } from '@/api/system/tenantPackage/types';
 
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
+const { sys_normal_disable } = toRefs<any>(proxy?.useDict('sys_normal_disable'));
 
 const userStore = useUserStore();
 const userId = ref(userStore.userId);
@@ -392,3 +402,4 @@ onMounted(() => {
   getList();
 });
 </script>
+

@@ -3,7 +3,7 @@ import { createApp } from 'vue';
 import 'virtual:uno.css';
 import 'element-plus/theme-chalk/dark/css-vars.css';
 import '@/assets/styles/index.scss';
-// 二期 A 类（行业空间/生态管理）页面公共样式（ts-page / ts-filter / ts-card / ts-table 等）
+// 二期 A 类（行业空间 / 生态管理）管理端样式
 import '@/sx2a/styles/admin-page.scss';
 
 // App、router、store

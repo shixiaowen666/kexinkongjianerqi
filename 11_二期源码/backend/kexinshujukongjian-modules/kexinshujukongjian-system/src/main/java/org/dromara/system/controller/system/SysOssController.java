@@ -2,6 +2,7 @@ package org.dromara.system.controller.system;
 
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.dev33.satoken.annotation.SaMode;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.RequiredArgsConstructor;
@@ -89,15 +90,41 @@ public class SysOssController extends BaseController {
     }
 
     /**
+     * 预览OSS对象
+     *
+     * @param ossId OSS对象ID
+     */
+    @SaCheckPermission("system:oss:download")
+    @GetMapping("/preview/{ossId}")
+    public void preview(@PathVariable Long ossId, HttpServletResponse response) throws IOException {
+        ossService.preview(ossId, response);
+    }
+
+    /**
      * 删除OSS对象存储
+     * 权限：system:oss:remove 可删除任意文件；仅 system:oss:upload 的用户只能删除本人上传的文件（服务层校验 create_by）
      *
      * @param ossIds OSS对象ID串
      */
-    @SaCheckPermission("system:oss:remove")
+    @SaCheckPermission(value = {"system:oss:remove", "system:oss:upload"}, mode = SaMode.OR)
     @Log(title = "OSS对象存储", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ossIds}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")
                           @PathVariable Long[] ossIds) {
+        return toAjax(ossService.deleteWithValidByIds(List.of(ossIds), true));
+    }
+
+    /**
+     * 删除OSS对象存储（兼容一期 PUT /resource/oss/{ossIds} 契约）
+     * 权限：system:oss:remove 可删除任意文件；仅 system:oss:upload 的用户只能删除本人上传的文件（服务层校验 create_by）
+     *
+     * @param ossIds OSS对象ID串
+     */
+    @SaCheckPermission(value = {"system:oss:remove", "system:oss:upload"}, mode = SaMode.OR)
+    @Log(title = "OSS对象存储", businessType = BusinessType.DELETE)
+    @PutMapping("/{ossIds}")
+    public R<Void> removeByPut(@NotEmpty(message = "主键不能为空")
+                               @PathVariable Long[] ossIds) {
         return toAjax(ossService.deleteWithValidByIds(List.of(ossIds), true));
     }
 

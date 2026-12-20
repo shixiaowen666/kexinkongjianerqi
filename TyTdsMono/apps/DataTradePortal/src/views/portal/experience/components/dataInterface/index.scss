@@ -1,10 +1,21 @@
+/**
+ * 标题：         index.scss
+ * 功能：         数据接口体验区样式
+ * 说明：         本次改动：硬编码蓝色统一替换为门户品牌紫，浅蓝背景/边框/文字色统一替换为门户浅紫
+ * 当前版本：     1.0
+ * 创建人：       原作者未标注
+ * 创建信息：     Created on 未知
+ * 修改记录：
+ * 修改人：       沈鑫
+ *   -  2026-12-15：创建：文件信息块；硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）；浅蓝背景/边框/文字色统一替换为门户浅紫（如 #e8f3ff 类）
+ */
 .data-interface {
   box-sizing: border-box;
   width: 100%;
   min-height: 100%;
   flex: 1;
   padding: 24px 24px 64px;
-  background: #f5f8fd;
+  background: #f8f5fe;
 }
 
 .data-interface__inner {
@@ -39,8 +50,8 @@
     border-color 0.2s;
 
   &:hover {
-    color: #1677ff;
-    border-color: #1677ff;
+    color: #7c32ae;
+    border-color: #7c32ae;
   }
 }
 
@@ -57,7 +68,7 @@
   cursor: pointer;
 
   &:hover {
-    color: #1677ff;
+    color: #7c32ae;
   }
 }
 
@@ -106,11 +117,11 @@
   height: 24px;
   padding: 0 10px;
   border-radius: 4px;
-  background: #e8f3ff;
+  background: #f5f0fd;
   font-size: 12px;
   font-weight: 500;
   line-height: 24px;
-  color: #1677ff;
+  color: #7c32ae;
 }
 
 .hero-card__provider {
@@ -235,7 +246,7 @@
 }
 
 .param-item__type {
-  color: #1677ff;
+  color: #7c32ae;
 }
 
 .param-item__required {
@@ -329,7 +340,7 @@
 
   &--primary {
     border: none;
-    background: #1677ff;
+    background: #7c32ae;
     color: #ffffff;
 
     &:hover:not(:disabled) {
@@ -343,8 +354,8 @@
     color: #4e5969;
 
     &:hover {
-      color: #1677ff;
-      border-color: #1677ff;
+      color: #7c32ae;
+      border-color: #7c32ae;
     }
   }
 }
@@ -375,8 +386,8 @@
   cursor: pointer;
 
   &--active {
-    color: #1677ff;
-    border-bottom-color: #1677ff;
+    color: #7c32ae;
+    border-bottom-color: #7c32ae;
     font-weight: 500;
   }
 }
@@ -439,7 +450,7 @@
 
 .feedback-card__title-icon {
   font-size: 18px;
-  color: #1677ff;
+  color: #7c32ae;
 }
 
 .feedback-card__hint {
@@ -501,8 +512,8 @@
 
 .feedback-box__textarea {
   :deep(.el-textarea__inner) {
-    background: #edf5ff;
-    border-color: #d6e8ff;
+    background: #f5f0fd;
+    border-color: #e9dcf4;
     box-shadow: none;
   }
 }

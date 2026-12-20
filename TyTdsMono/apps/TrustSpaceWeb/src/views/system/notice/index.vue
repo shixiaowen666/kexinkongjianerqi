@@ -8,6 +8,8 @@
   修改人：       沈鑫
     -  2026-11-17：创建文件头信息块；弹窗 footer 按钮取消在前、确定在后，去除文字中间空格
   -  2026-11-20：弹窗取消按钮统一补充 type="primary" plain
+  修改人：        yaolei
+    - 2026-12-17：仅保留查询，隐藏新增/修改等写操作
 -->
 <template>
   <div class="p-2">
@@ -38,6 +40,7 @@
     <el-card shadow="hover">
       <template #header>
         <el-row :gutter="10" class="mb8">
+          <!-- 2026-12-17 仅查询：暂隐藏新增 / 修改
           <el-col :span="1.5">
             <el-button v-hasPermi="['system:notice:add']" type="primary" plain icon="Plus" @click="handleAdd">新增</el-button>
           </el-col>
@@ -46,12 +49,12 @@
               >修改</el-button
             >
           </el-col>
+          -->
           <right-toolbar v-model:show-search="showSearch" @query-table="getList"></right-toolbar>
         </el-row>
       </template>
 
-      <el-table v-loading="loading" border :data="noticeList" @selection-change="handleSelectionChange">
-        <el-table-column type="selection" width="55" align="center" />
+      <el-table v-loading="loading" border :data="noticeList">
         <el-table-column v-if="false" label="序号" align="center" prop="noticeId" width="100" />
         <el-table-column label="公告标题" align="center" prop="noticeTitle" :show-overflow-tooltip="true" />
         <el-table-column label="公告类型" align="center" prop="noticeType" width="100">
@@ -70,6 +73,7 @@
             <span>{{ proxy.parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
           </template>
         </el-table-column>
+        <!-- 2026-12-17 仅查询：暂隐藏操作列
         <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
           <template #default="scope">
             <el-tooltip content="修改" placement="top">
@@ -77,6 +81,7 @@
             </el-tooltip>
           </template>
         </el-table-column>
+        -->
       </el-table>
 
       <pagination v-show="total > 0" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" :total="total" @pagination="getList" />

@@ -63,7 +63,7 @@ import { useSpaceTheme } from '@sx2b/hooks/trustspace';
 import { useSx2bSpaceStore as useSpaceStore } from '@sx2b/store/space';
 import { useUserStore } from '@/store/modules/user';
 import { accessibleAdminEnds } from '@sx2b/utils/trustspace/adminEnd';
-import { redirectToUnifiedLogin } from '@sx2b/utils/trustspace/unifiedLogin';
+import { redirectToUamLogin } from '@/utils/request';
 import { ElMessageBox } from 'element-plus';
 
 const route = useRoute();
@@ -108,7 +108,7 @@ const columns = computed(() => {
 
 const isActive = (code: string) => route.path === `/space/${slug.value}/${code}` || route.path.startsWith(`/space/${slug.value}/${code}/`);
 const goLogin = () => {
-  void redirectToUnifiedLogin();
+  void redirectToUamLogin();
 };
 const onUserCommand = async (cmd: string) => {
   if (cmd === 'workbench' && workbenchPath.value) {

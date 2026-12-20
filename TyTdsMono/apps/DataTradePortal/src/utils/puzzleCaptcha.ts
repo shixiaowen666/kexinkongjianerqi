@@ -1,3 +1,14 @@
+/**
+ * 标题：         puzzleCaptcha.ts
+ * 功能：         滑块拼图验证码工具（生成/校验）
+ * 说明：         本次改动：硬编码蓝色统一替换为门户品牌紫，浅蓝背景/边框/文字色统一替换为门户浅紫
+ * 当前版本：     1.0
+ * 创建人：       原作者未标注
+ * 创建信息：     Created on 未知
+ * 修改记录：
+ * 修改人：       沈鑫
+ *   -  2026-12-15：创建：文件信息块；硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）；浅蓝背景/边框/文字色统一替换为门户浅紫（如 #e8f3ff 类）
+ */
 export interface PuzzleCaptchaResult {
   targetX: number;
   targetY: number;
@@ -50,13 +61,13 @@ const drawBackgroundScene = (ctx: CanvasRenderingContext2D, seed: number) => {
   };
 
   const gradient = ctx.createLinearGradient(0, 0, WIDTH, HEIGHT);
-  gradient.addColorStop(0, '#f5fbff');
-  gradient.addColorStop(0.52, '#e8f4ff');
-  gradient.addColorStop(1, '#d7ebff');
+  gradient.addColorStop(0, '#f8f5fe');
+  gradient.addColorStop(0.52, '#f5f0fd');
+  gradient.addColorStop(1, '#e9dcf4');
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-  ctx.strokeStyle = 'rgba(23, 127, 254, 0.08)';
+  ctx.strokeStyle = 'rgba(124, 50, 174, 0.08)';
   ctx.lineWidth = 1;
   for (let x = 18; x < WIDTH; x += 34) {
     ctx.beginPath();
@@ -71,7 +82,7 @@ const drawBackgroundScene = (ctx: CanvasRenderingContext2D, seed: number) => {
     ctx.stroke();
   }
 
-  ctx.strokeStyle = 'rgba(23, 127, 254, 0.2)';
+  ctx.strokeStyle = 'rgba(124, 50, 174, 0.2)';
   ctx.lineWidth = 2;
   for (let i = 0; i < 4; i++) {
     const y = 34 + rand(72);
@@ -81,7 +92,7 @@ const drawBackgroundScene = (ctx: CanvasRenderingContext2D, seed: number) => {
     ctx.stroke();
   }
 
-  ctx.fillStyle = 'rgba(23, 127, 254, 0.12)';
+  ctx.fillStyle = 'rgba(124, 50, 174, 0.12)';
   for (let i = 0; i < 16; i++) {
     const x = 18 + rand(WIDTH - 36);
     const y = 20 + rand(HEIGHT - 40);
@@ -92,7 +103,7 @@ const drawBackgroundScene = (ctx: CanvasRenderingContext2D, seed: number) => {
 
   const panelGradient = ctx.createLinearGradient(0, HEIGHT * 0.65, 0, HEIGHT);
   panelGradient.addColorStop(0, 'rgba(255, 255, 255, 0.24)');
-  panelGradient.addColorStop(1, 'rgba(23, 127, 254, 0.1)');
+  panelGradient.addColorStop(1, 'rgba(124, 50, 174, 0.1)');
   ctx.fillStyle = panelGradient;
   ctx.fillRect(0, HEIGHT * 0.66, WIDTH, HEIGHT * 0.34);
 };

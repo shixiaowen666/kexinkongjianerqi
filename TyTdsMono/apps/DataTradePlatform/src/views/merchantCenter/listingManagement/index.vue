@@ -1,7 +1,7 @@
 <!--
   标题：         index.vue
   功能：         上架管理页面
-  当前版本：     1.2
+  当前版本：     1.6
   创建信息：     Created by  黄斌斌 on 2026-06-11
   修改记录：
   修改人：        郭旭东
@@ -13,6 +13,8 @@
   -  2026-10-13：批量上架接入 batch_listing_submit 接口
   修改人：       沈鑫
   -  2026-11-09：分页器统一固定底部：卡片套用全局 fixed-pagination-card 公共规范，表格启用 height=100% 内部滚动，移除页内重复的卡片 flex 样式
+  -  2026-12-10：列表新增「登记来源」列（registerSource），位于交付方式之后，优先字典 register_source 展示；批量上架限制仅可勾选同一种登记来源产品，全选按当前页首条可上架产品的登记来源执行；连接器登记产品批量上架时隐藏关联连接器表单；筛选项在产品类型后新增「登记来源」（registerSource）
+  -  2026-12-16：新增导出功能（POST /data-product/seller/export），入参复用分页列表查询参数，按当前条件导出 Excel
 -->
 <script setup lang="ts" name="OrderManagement">
 import { QueryParam, TableRow } from '@/api/dataManagement/listingManagement/types';
@@ -24,8 +26,11 @@ import type { IndustryCategoryOption } from '@/components/IndustryCategorySideba
 import PublishProductDialog from './PublishProductDialog.vue';
 import BatchPublishProductDialog from './BatchPublishProductDialog.vue';
 import OfflineProductDialog from './OfflineProductDialog.vue';
-import { getListingApprovalsPage, cancelProductListing } from '@/api/dataManagement/listingManagement';
+import { getListingApprovalsPage, exportListingApprovals, cancelProductListing } from '@/api/dataManagement/listingManagement';
 import { getDictLabel } from '@/utils/dict';
+import { saveAs } from 'file-saver';
+import { blobValidate } from '@/utils/ruoyi';
+import { errorCode } from '@/utils/errorCode';
 import { PageQueryForm } from '@trustspace/components';
 import type { PageQueryFieldConfig } from '@trustspace/components';
 
@@ -38,8 +43,13 @@ const { delivery_type } = toRefs<any>(proxy?.useDict('delivery_type'));
 const { product_type } = toRefs<any>(proxy?.useDict('product_type'));
 // 产品标签
 const { product_label } = toRefs<any>(proxy?.useDict('product_label'));
+// 登记来源（字典 register_source：1-连接器登记，2-业务侧登记）
+const { register_source } = toRefs<any>(proxy?.useDict('register_source'));
 
-type ListingQueryForm = QueryParam & { shelfTime: string[] };
+type ListingQueryForm = QueryParam & { shelfTime: string[]; registerSource: string };
+
+/** 列表行扩展：补充登记来源字段 */
+type ListingRow = TableRow & { registerSource?: string | number };
 
 // 初始化查询参数
 const initQuery = (): ListingQueryForm => ({
@@ -51,6 +61,7 @@ const initQuery = (): ListingQueryForm => ({
   beginListTime: '',
   endListTime: '',
   productType: '',
+  registerSource: '',
   productLabel: '',
   pageNum: 1,
   pageSize: 10,
@@ -62,10 +73,29 @@ const initQuery = (): ListingQueryForm => ({
 const emptyCellFormatter = (_row: unknown, _column: unknown, value: unknown) =>
   value === undefined || value === null || value === '' ? '无' : String(value);
 
+/** 登记来源已知值兜底文案（字典 register_source 未配置时使用） */
+const REGISTER_SOURCE_TEXT: Record<string, string> = { '1': '连接器登记', '2': '业务侧登记' };
+
+/** 登记来源展示：优先取字典 register_source，缺失时按已知值兜底 */
+const formatRegisterSource = (value?: string | number) => {
+  if (value === undefined || value === null || value === '') return '无';
+  const label = getDictLabel(value, register_source.value ?? []);
+  if (label && label !== String(value)) return label;
+  return REGISTER_SOURCE_TEXT[String(value)] || String(value);
+};
+
+/** 登记来源筛选项：优先字典 register_source，未配置时按已知值兜底 */
+const registerSourceOptions = computed(() => {
+  const options = (register_source.value ?? []).map((item: any) => ({ label: item.label, value: item.value }));
+  return options.length ? options : Object.entries(REGISTER_SOURCE_TEXT).map(([value, label]) => ({ label, value }));
+});
+
 const queryParams = reactive<ListingQueryForm>(initQuery());
-const tableList = ref<TableRow[]>([]);
+const tableList = ref<ListingRow[]>([]);
 const total = ref(0);
 const loading = ref(false);
+/** 导出中标记：防止重复点击导出按钮 */
+const exporting = ref(false);
 const router = useRouter();
 const selectedIndustries = ref<string[]>([]);
 const sidebarCollapsed = ref(false);
@@ -77,20 +107,30 @@ const handleIndustryOptionsLoaded = (options: IndustryCategoryOption[]) => {
 const publishDialogRef = ref<InstanceType<typeof PublishProductDialog>>();
 const batchPublishDialogRef = ref<InstanceType<typeof BatchPublishProductDialog>>();
 const offlineDialogRef = ref<InstanceType<typeof OfflineProductDialog>>();
-/** 表格多选选中的行（仅包含未上架数据） */
-const selectedRows = ref<TableRow[]>([]);
+/** 表格多选选中的行（仅包含未上架、同登记来源数据） */
+const selectedRows = ref<ListingRow[]>([]);
 /** 未上架状态值（用于限制多选范围） */
 const UNLISTED_STATUS = '0';
 /** 表格实例引用：用于重置勾选状态 */
 const tableRef = ref();
 
-/** 限制仅未上架（listStatus === '0'）数据可被勾选 */
-const isRowSelectable = (row: TableRow) => String(row.listStatus) === UNLISTED_STATUS;
+/** 是否未上架可勾选产品 */
+const isUnlistedRow = (row: ListingRow) => String(row.listStatus) === UNLISTED_STATUS;
+/** 登记来源归一化，用于判断是否同一类 */
+const registerSourceKey = (row: ListingRow) => String(row.registerSource ?? '');
+
+/** 限制仅未上架、且与当前已选产品登记来源相同的数据可被勾选（批量上架只能选同一种来源） */
+const isRowSelectable = (row: ListingRow) => {
+  if (!isUnlistedRow(row)) return false;
+  const firstSelected = selectedRows.value[0];
+  return !firstSelected || registerSourceKey(row) === registerSourceKey(firstSelected);
+};
 
 const queryFields = computed<PageQueryFieldConfig[]>(() => [
   { prop: 'productName', label: '产品名称', type: 'input', placeholder: '请输入产品名称' },
   { prop: 'prodNo', label: '数据产品标识码', type: 'input', placeholder: '请输入数据产品标识码' },
   { prop: 'productType', label: '产品类型', type: 'select', options: product_type.value, placeholder: '请选择产品类型' },
+  { prop: 'registerSource', label: '登记来源', type: 'select', options: registerSourceOptions.value, placeholder: '请选择登记来源' },
   { prop: 'productLabel', label: '产品标签', type: 'select', options: product_label.value, placeholder: '请选择产品标签' },
   { prop: 'deliveryMethod', label: '交付方式', type: 'select', options: delivery_type.value, placeholder: '请选择交付方式' },
   { prop: 'listStatus', label: '上架状态', type: 'select', options: trade_seller_data_product_list_status.value, placeholder: '请选择上架状态' },
@@ -183,11 +223,33 @@ const handlePublishSubmit = () => {
 };
 
 /**
- * 表格多选变化：仅保留「未上架」数据，其他状态不进入选中集合
+ * 表格多选变化：仅保留「未上架」且同登记来源的数据
  * （el-table 的 selectable 已限制可选范围，这里再兜底一次，防止外部触发异常值）
  */
-const handleSelectionChange = (rows: TableRow[]) => {
-  selectedRows.value = rows.filter((row) => String(row.listStatus) === UNLISTED_STATUS);
+const handleSelectionChange = (rows: ListingRow[]) => {
+  const unlistedRows = rows.filter(isUnlistedRow);
+  if (!unlistedRows.length) {
+    selectedRows.value = [];
+    return;
+  }
+  const sourceKey = registerSourceKey(unlistedRows[0]);
+  selectedRows.value = unlistedRows.filter((row) => registerSourceKey(row) === sourceKey);
+};
+
+/**
+ * 表头全选：以当前页第一条可上架产品的登记来源为准，仅勾选同来源产品
+ * 说明：el-table 默认会把所有 selectable 行选中，这里在 select-all 事件后重设勾选集合
+ */
+const handleSelectAll = (selection: ListingRow[]) => {
+  const firstSelectable = tableList.value.find(isUnlistedRow);
+  if (!firstSelectable || !selection.length) {
+    tableRef.value?.clearSelection?.();
+    return;
+  }
+  const sourceKey = registerSourceKey(firstSelectable);
+  const targetRows = tableList.value.filter((row) => isUnlistedRow(row) && registerSourceKey(row) === sourceKey);
+  tableRef.value?.clearSelection?.();
+  targetRows.forEach((row) => tableRef.value?.toggleRowSelection?.(row, true));
 };
 
 /** 批量上架：打开弹窗 */
@@ -224,22 +286,58 @@ const handleUpdate = (row: TableRow) => {
   publishDialogRef.value?.open(row, 'update');
 };
 
-// 获取列表数据
-const getListData = async () => {
-  loading.value = true;
+/** 构造列表查询与导出共用的入参：上架时间区间拆分为 beginListTime/endListTime */
+const buildQueryParams = () => {
   const { shelfTime, ...rest } = queryParams;
-  const params = {
+  return {
     ...rest,
     beginListTime: shelfTime?.length > 0 ? shelfTime[0] + ' 00:00:00' : '',
     endListTime: shelfTime?.length > 0 ? shelfTime[1] + ' 23:59:59' : ''
   };
-  const res = await getListingApprovalsPage(params);
+};
+
+// 获取列表数据
+const getListData = async () => {
+  loading.value = true;
+  const res = await getListingApprovalsPage(buildQueryParams());
   tableList.value = res.rows;
   total.value = res.total;
   // 切换查询条件/翻页后清空已选项，避免跨页状态串扰
   selectedRows.value = [];
   tableRef.value?.clearSelection?.();
   loading.value = false;
+};
+
+/**
+ * 按当前查询条件导出卖方上架管理列表
+ * 入参复用 buildQueryParams，与分页列表保持一致；接口返回 blob，失败时解析 blob 中的错误信息
+ */
+const handleExport = async () => {
+  if (exporting.value) return;
+  if (!total.value) {
+    ElMessage.warning('暂无数据可导出');
+    return;
+  }
+
+  exporting.value = true;
+  try {
+    const blob = await exportListingApprovals(buildQueryParams());
+    if (blobValidate(blob)) {
+      saveAs(blob as Blob, `卖方上架管理列表_${Date.now()}.xlsx`);
+      ElMessage.success('导出成功');
+      return;
+    }
+
+    // 某些失败场景接口仍返回 blob，需自行转成 JSON 再提取错误信息。
+    const responseText = await (blob as Blob).text();
+    const response = JSON.parse(responseText);
+    const message = errorCode[response.code] || response.msg || errorCode.default;
+    ElMessage.error(message);
+  } catch (error) {
+    console.error('卖方上架管理列表导出失败：', error);
+  } finally {
+    exporting.value = false;
+  }
 };
 
 // 页面初始化
@@ -285,10 +383,11 @@ onMounted(async () => {
             <el-icon><Top /></el-icon>
             <span>批量上架</span>
           </el-button>
+          <el-button type="primary" plain :loading="exporting" @click="handleExport">导出</el-button>
           <span class="table-card__selected" v-if="selectedRows.length > 0">
             已选 <em>{{ selectedRows.length }}</em> 项
           </span>
-          <span class="table-card__hint">仅「未上架」状态的产品可勾选批量上架</span>
+          <span class="table-card__hint">仅「未上架」状态的产品可勾选，且一次只能选择同一种登记来源</span>
         </div>
         <el-table
           ref="tableRef"
@@ -298,6 +397,7 @@ onMounted(async () => {
           height="100%"
           v-loading="loading"
           @selection-change="handleSelectionChange"
+          @select-all="handleSelectAll"
         >
           <el-table-column type="selection" width="48" align="center" fixed="left" :selectable="isRowSelectable" />
           <el-table-column type="index" label="序号" width="60" align="center" fixed="left" />
@@ -321,6 +421,11 @@ onMounted(async () => {
           <el-table-column prop="deliveryMethod" label="交付方式" min-width="110" show-overflow-tooltip>
             <template #default="{ row }">
               {{ getDictLabel(row.deliveryMethod, delivery_type) || '无' }}
+            </template>
+          </el-table-column>
+          <el-table-column prop="registerSource" label="登记来源" min-width="110" show-overflow-tooltip>
+            <template #default="{ row }">
+              {{ formatRegisterSource(row.registerSource) }}
             </template>
           </el-table-column>
           <el-table-column prop="listStatus" label="上架状态" min-width="100">

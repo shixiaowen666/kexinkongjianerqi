@@ -23,6 +23,8 @@
   修改人：        沈鑫
   修改时间：      2026-11-24
   修改内容：      移除 getList 中 status 码值转中文的映射（正常/禁用），恢复原始码值供字典匹配
+  修改人：        yaolei
+    - 2026-12-14：隐藏下载模板、导入数据、导出数据等操作按钮
 -->
 <template>
   <div class="list-page user-list-page">
@@ -70,6 +72,7 @@
           v-model:limit="queryParams.pageSize"
           @pagination="getList"
         >
+          <!-- 2026-12-14 暂隐藏操作按钮：下载模板 / 导入数据 / 导出数据
           <template #toolbar>
             <el-row :gutter="10">
               <el-col :span="1.5">
@@ -81,9 +84,9 @@
               <el-col :span="1.5">
                 <el-button v-has-permi="['system:user:export']" type="primary" icon="Download" @click="handleExport">导出数据</el-button>
               </el-col>
-              <!-- <right-toolbar v-model:show-search="showSearch" @query-table="getList"></right-toolbar> -->
             </el-row>
           </template>
+          -->
 
           <template #createTime="{ row }">
             <span>{{ row.createTime || '无' }}</span>

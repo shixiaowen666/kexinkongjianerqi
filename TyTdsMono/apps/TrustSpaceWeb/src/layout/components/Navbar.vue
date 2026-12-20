@@ -5,6 +5,7 @@
   修改记录：
     修改人：        郭旭东
       - 2026-09-14：顶部新增「工作台」按钮，弹窗逻辑与样式对齐数据交易平台
+      - 2026-12-11：有 avatar 展示图片；无 avatar 展示紫色渐变首字母
 -->
 <template>
   <div class="navbar" :class="'nav' + navType">
@@ -29,7 +30,8 @@
       <div class="avatar-container">
         <el-dropdown trigger="click" @command="handleCommand">
           <div class="avatar-wrapper">
-            <div class="user-avatar">{{ avatarText }}</div>
+            <img v-if="hasUserAvatar" :src="userStore.avatar" class="user-avatar user-avatar--img" alt="" />
+            <div v-else class="user-avatar user-avatar--placeholder">{{ avatarText }}</div>
             <span class="user-name">{{ displayName }}</span>
             <el-icon class="dropdown-icon"><arrow-down /></el-icon>
           </div>
@@ -66,6 +68,7 @@ import logoTitle from '@/assets/logo/logoTitle.png';
 import TopBar from './TopBar/index.vue';
 import StationMessageCenter from './StationMessageCenter.vue';
 import WorkbenchDialog from '@/components/WorkbenchDialog/index.vue';
+import defAva from '@/assets/images/profile.jpg';
 
 const userStore = useUserStore();
 const settingsStore = useSettingsStore();
@@ -78,6 +81,11 @@ const showWorkbenchDialog = ref(false);
 const navType = computed(() => settingsStore.navType);
 const showLogo = computed(() => settingsStore.sidebarLogo);
 const displayName = computed(() => userStore.userName);
+/** 顶栏：接口有真实头像用图，否则首字母占位（与 store 默认图区分） */
+const hasUserAvatar = computed(() => {
+  const url = userStore.avatar;
+  return !!url && url !== defAva;
+});
 const avatarText = computed(() => {
   const name = userStore.userName;
   return name ? name.charAt(0) : '';
@@ -347,14 +355,22 @@ const handleCommand = (command: string) => {
           width: 32px;
           height: 32px;
           border-radius: 50%;
-          background: #177fff;
-          color: #ffffff;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 14px;
-          font-weight: 500;
-          line-height: 1;
+
+          &--img {
+            object-fit: cover;
+            display: block;
+          }
+
+          &--placeholder {
+            background: linear-gradient(135deg, #7c32ae, #5629cb);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1;
+          }
         }
 
         .user-name {

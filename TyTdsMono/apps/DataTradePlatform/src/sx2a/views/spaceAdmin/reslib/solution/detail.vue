@@ -110,6 +110,7 @@
 import { useDict as sx2aUseDict } from '@sx2a/utils/dict';
 import { Document } from '@element-plus/icons-vue';
 import { getSolution, offlineSolution, publishSolution, removeSolution } from '@sx2a/api/trustspace/reslib';
+import { downloadOss } from '@sx2a/api/system/oss';
 import type { TsSolutionVo } from '@sx2a/api/trustspace/reslib/types';
 import { industryOf, pillClass } from '@sx2a/enums/trustspace';
 import { fmtTime } from '@sx2a/utils/trustspace/format';
@@ -151,7 +152,7 @@ const safeHtml = (s?: string | null) => (s || '—')
 /** F-8：附件下载统一走 OSS 下载接口（带 token，私有桶也可用）；无 ossId 时退化为直链 */
 const downloadFile = (a: { ossId?: number | string; url?: string; fileName?: string }) => {
   if (a.ossId) {
-    proxy?.$download.oss(a.ossId);
+    downloadOss(a.ossId, a.fileName);
   } else if (a.url) {
     window.open(a.url, '_blank', 'noopener');
   }

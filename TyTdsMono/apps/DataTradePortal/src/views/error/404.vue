@@ -1,3 +1,14 @@
+<!--
+  标题：         404.vue
+  功能：         404 错误页
+  说明：         本次改动：硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）
+  当前版本：     1.0
+  创建人：       原作者未标注
+  创建信息：     Created on 未知
+  修改记录：
+  修改人：       沈鑫
+    -  2026-12-15：创建：文件信息块；硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）
+-->
 <template>
   <div class="wscn-http404-container">
     <div class="wscn-http404">
@@ -160,7 +171,7 @@ const message = computed(() => {
       font-size: 32px;
       font-weight: bold;
       line-height: 40px;
-      color: #1482f0;
+      color: #7c32ae;
       opacity: 0;
       margin-bottom: 20px;
       animation-name: slideUp;
@@ -195,7 +206,7 @@ const message = computed(() => {
       float: left;
       width: 110px;
       height: 36px;
-      background: #1482f0;
+      background: #7c32ae;
       border-radius: 100px;
       text-align: center;
       color: #ffffff;

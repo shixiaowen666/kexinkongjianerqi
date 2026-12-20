@@ -11,7 +11,7 @@
   → P03 需求超市：ts_manager1 只见一部待认领 → ts_manager2 认领 → ts_manager1 不可再认领 / 释放他人被拒 → ts_manager2 释放自己成功
   → P07 知识体系：发布知识 → 置顶 → 详情页路由 /eco-admin/support/knowledge/:id → P06 能力库联系留痕。
   每步截图到 shots/w4/，收集 console error / 页面异常 / 失败请求，任一出现即判失败。
-用法：python3 e2e_w4_demand.py [--base http://localhost:5177] [--redis-pwd CHANGE_ME_PASSWORD]
+用法：python3 e2e_w4_demand.py [--base http://localhost:5177] [--redis-pwd trustspace123]
 前置：前端 dev server(5177) 与后端(8080) 已启动；验证码通过 redis-cli 直读。
 说明：工作包第五节链路首段「ts_portal 门户发布需求」依赖 W2 门户需求页，本脚本以 P02 录入（同样进入待认领队列 + 部门待办）替代，
       W2 合入后可把第 1 步切换为门户发布。
@@ -52,7 +52,7 @@ def shot(page, name):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--base', default='http://localhost:5177')
-    ap.add_argument('--redis-pwd', default='CHANGE_ME_PASSWORD')
+    ap.add_argument('--redis-pwd', default='trustspace123')
     a = ap.parse_args()
     suffix = time.strftime('%H%M%S')
     name = f'E2E需求{suffix}'

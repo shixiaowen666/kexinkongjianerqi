@@ -11,6 +11,8 @@
     -  2026-08-24：支持体验下单（隐藏购买数量，单价取 experiencePrice）
                CodeBuddy - 2026-09-22：交易协议改为点击时查询协议接口（status=1、configFileType=2）后预览，并兼容 PDF 已读判定
     -  2026-10-15：使用目的最多 500 字；购买数量/周期最多 6 位
+  修改人：       沈鑫
+    -  2026-12-17：提交订单成功后跳转目标由已废弃的 PortalTradeHall 改为 PortalDataProduct（数据产品列表页）
  -->
 <template>
   <div class="product-order">
@@ -101,7 +103,7 @@
               <div class="agreement-footer">
                 <el-button @click="agreementDialogVisible = false">关闭</el-button>
                 <el-tooltip content="请阅读至协议底部后再同意" :disabled="agreementRead" placement="top">
-                  <el-button type="primary" @click="handleAgree">我已阅读并同意</el-button>
+                  <el-button type="primary" style="padding: 0 12px" @click="handleAgree">我已阅读并同意</el-button>
                 </el-tooltip>
               </div>
             </template>
@@ -379,7 +381,8 @@ const handleSubmit = async () => {
           };
           await submitOrder(params);
           ElMessage.success('提交成功');
-          router.push({ name: 'PortalTradeHall' });
+          // 提交成功后返回数据产品列表页（旧路由名 PortalTradeHall 已废弃，现为 PortalDataProduct）
+          router.push({ name: 'PortalDataProduct' });
         });
       } else {
         ElMessage.error('请先阅读并同意用户协议');

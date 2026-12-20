@@ -4,6 +4,9 @@
   说明: 对公示中的数据产权提出异议
   当前版本: 1.0
   开发信息: Created by 李春雷 2026-07-22
+  修改记录：
+  修改人：       沈鑫
+  -  2026-12-15：浅蓝背景/边框/文字色统一替换为门户浅紫（如 #e8f3ff 类）
 -->
 <template>
   <div class="objection-page">
@@ -159,7 +162,7 @@ const handleSubmit = () => {
   min-height: calc(100vh - 70px);
   box-sizing: border-box;
   padding: 24px;
-  background: #f5f8fd;
+  background: #f8f5fe;
 
   &__inner {
     width: 100%;
@@ -226,7 +229,7 @@ const handleSubmit = () => {
   :deep(.el-input__wrapper) {
     min-height: 36px;
     background-color: #f7f8fa;
-    box-shadow: 0 0 0 1px #edf0f5 inset;
+    box-shadow: 0 0 0 1px #f8f5fe inset;
 
     &.is-focus {
       box-shadow: 0 0 0 1px var(--el-color-primary) inset;
@@ -244,7 +247,7 @@ const handleSubmit = () => {
     padding: 10px 12px;
     border: none;
     background-color: #f7f8fa;
-    box-shadow: 0 0 0 1px #edf0f5 inset;
+    box-shadow: 0 0 0 1px #f8f5fe inset;
     resize: vertical;
 
     &:focus {

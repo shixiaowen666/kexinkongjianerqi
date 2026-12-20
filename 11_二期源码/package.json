@@ -9,9 +9,9 @@
     "lint": "turbo run lint",
     "lint:fix": "turbo run lint:fix",
     "typecheck": "turbo run typecheck",
-    "dev:website": "pnpm --filter sx-data-trade-website dev",
-    "build:website": "pnpm --filter sx-data-trade-website build:prod",
-    "typecheck:website": "pnpm --filter sx-data-trade-website typecheck",
+    "dev:website": "pnpm --filter sx-data-trade-website-erqi dev",
+    "build:website": "pnpm --filter sx-data-trade-website-erqi build:prod",
+    "typecheck:website": "pnpm --filter sx-data-trade-website-erqi typecheck",
     "clone-app": "node scripts/clone-app.mjs"
   },
   "devDependencies": {

@@ -140,7 +140,7 @@ import { INDUSTRIES } from '@sx2b/enums/trustspace';
 import { getToken } from '@/utils/auth';
 import { fmtDate } from '@sx2b/utils/trustspace/format';
 import { usePortal } from '../components/usePortal';
-import { redirectToUnifiedLogin } from '@sx2b/utils/trustspace/unifiedLogin';
+import { redirectToUamLogin } from '@/utils/request';
 import PortalError from '../components/PortalError.vue';
 import DemandCard from '../components/DemandCard.vue';
 import PublishDemandDialog from '../components/PublishDemandDialog.vue';
@@ -200,7 +200,7 @@ const mineLoading = ref(false);
 const mine = ref<PortalDemandMineVo[]>([]);
 const publishRef = ref<InstanceType<typeof PublishDemandDialog>>();
 const goLogin = () => {
-  void redirectToUnifiedLogin();
+  void redirectToUamLogin();
 };
 const onPublish = () => {
   if (!loggedIn.value) {

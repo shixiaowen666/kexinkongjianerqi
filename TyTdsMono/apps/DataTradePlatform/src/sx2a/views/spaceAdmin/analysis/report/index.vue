@@ -20,7 +20,7 @@
     - 2026-12-14：R9 UA-63：任务步骤条失败态只红当前步
 -->
 <template>
-  <div class="ts-page list-page report-page">
+  <div class="form-label-full ts-page list-page report-page">
     <!-- 页头 -->
     <div class="ts-page-head page-head">
       
@@ -144,7 +144,7 @@
 
 
     <!-- 创建抽屉（长表单 ≥8 字段，保留抽屉） -->
-    <el-drawer v-model="form.visible" title="生成报告" size="640px" destroy-on-close class="ts-drawer ts-drawer--fit report-create-drawer">
+    <el-drawer v-model="form.visible" title="生成报告" size="640px" destroy-on-close class="form-label-full ts-drawer ts-drawer--fit report-create-drawer">
       <el-form ref="formRef" :model="form.data" :rules="rules" label-width="96px">
         <el-form-item label="报告模板" prop="templateCode">
           <el-radio-group v-model="form.data.templateCode" @change="onTemplateChange">
@@ -214,7 +214,7 @@
     </el-drawer>
 
     <!-- 任务详情弹窗 -->
-    <el-dialog v-model="detail.visible" :title="`报告任务 · ${detail.data?.taskNo || ''}`" class="ts-dialog ts-dialog--md report-detail-dialog" align-center destroy-on-close>
+    <el-dialog v-model="detail.visible" :title="`报告任务 · ${detail.data?.taskNo || ''}`" class="form-label-full ts-dialog ts-dialog--md report-detail-dialog" align-center destroy-on-close>
       <template v-if="detail.data">
         <!-- R9 UA-63：失败态只红当前步（process-status=error），前两步保持 success；紧凑 ts-steps -->
         <el-steps :active="stepOf(detail.data.taskStatus)" finish-status="success" :process-status="detail.data.taskStatus === 'FAILED' ? 'error' : 'process'" align-center class="ts-steps">
@@ -255,7 +255,7 @@
     </el-dialog>
 
     <!-- 章节预览弹窗（设计稿 051：居中 xl，头部标题 + 右侧下载 / 打印，正文 70vh，底部关闭） -->
-    <el-dialog v-model="preview.visible" class="ts-dialog ts-dialog--xl report-preview-dialog report-preview-drawer" align-center destroy-on-close @opened="renderAllCharts">
+    <el-dialog v-model="preview.visible" class="form-label-full ts-dialog ts-dialog--xl report-preview-dialog report-preview-drawer" align-center destroy-on-close @opened="renderAllCharts">
       <template #header>
         <div class="ts-dialog__head preview-head">
           <b class="ts-dialog__head-title">报告预览 · {{ preview.report?.reportTitle || '' }}</b>

@@ -1,0 +1,247 @@
+/*
+  标题：         sidebar.scss
+  功能：         [管理端左侧主导航 + 顶栏/内容区联动布局样式]
+  说明：         阶段 2 改版（2026-12-13，墨刀稿）：
+                 - 侧栏自顶到底、深色 #304156、宽 215px（折叠 56px，仅图标）；品牌块 58px（Logo.vue）
+                 - 菜单为扁平分组：.ts-side-group 分组标题（12px #8391a5）+ .ts-side-item 条目（44px，激活整行 #409eff）
+                 - 顶栏 .layout-header 与 .main-container 左偏移 = 侧栏宽度，随折叠联动
+                 颜色全部来自 themes/light.scss 的 --sidebar-* / --menu-* 变量，便于换肤。
+  当前版本：     2.0
+  创建信息：     源自 RuoYi 侧栏样式，配合 Layout/Sidebar 组件使用
+  修改记录：
+    - 2026-06-30：统一侧栏尺寸规范（姚磊）
+    - 2026-12-13：阶段 2 UI 改版：深色通栏扁平分组侧栏、顶栏右置（架构师）
+ */
+#app {
+  // ---------- 内容区 / 顶栏：左偏移随侧栏 ----------
+  .main-container {
+    height: 100%;
+    transition: margin-left 0.28s;
+    margin-left: var(--sidebar-width, 215px);
+    position: relative;
+    background: var(--ts-page-bg, var(--el-bg-color-page));
+  }
+
+  .layout-header {
+    transition: left 0.28s;
+    &.fixed-header {
+      left: var(--sidebar-width, 215px);
+    }
+    &.sidebarHide.fixed-header {
+      left: 0 !important;
+    }
+  }
+
+  .sidebarHide {
+    margin-left: 0 !important;
+  }
+
+  // ---------- 侧栏容器 ----------
+  .sidebar-container {
+    -webkit-transition: width 0.28s;
+    transition: width 0.28s;
+    width: var(--sidebar-width, 215px) !important;
+    background-color: var(--sidebar-bg);
+    height: 100%;
+    position: fixed;
+    font-size: 0;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1001;
+    overflow: hidden;
+
+    .horizontal-collapse-transition {
+      transition:
+        0s width ease-in-out,
+        0s padding-left ease-in-out,
+        0s padding-right ease-in-out;
+    }
+
+    .scrollbar-wrapper {
+      overflow-x: hidden !important;
+    }
+
+    .el-scrollbar__bar.is-vertical {
+      right: 0;
+    }
+
+    .el-scrollbar {
+      height: calc(100% - var(--sidebar-logo-height, 58px));
+    }
+
+    .is-horizontal {
+      display: none;
+    }
+
+    a {
+      display: block;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    // ---------- 菜单主体 ----------
+    .el-menu.ts-side-menu {
+      border: none;
+      width: 100% !important;
+      padding: 6px 0 16px;
+      box-sizing: border-box;
+      background: transparent;
+      --el-menu-bg-color: transparent;
+      --el-menu-text-color: var(--sidebar-text);
+      --el-menu-hover-bg-color: var(--sidebar-item-hover-bg);
+      --el-menu-active-color: var(--menu-active-text);
+      --el-menu-item-height: var(--ts-menu-item-height, 44px);
+    }
+
+    // 分组标题：「一、上架管理」
+    .ts-side-group {
+      padding: 14px 20px 6px;
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--sidebar-group-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      user-select: none;
+    }
+
+    // 条目
+    .el-menu-item.ts-side-item {
+      height: var(--ts-menu-item-height, 44px);
+      line-height: var(--ts-menu-item-height, 44px);
+      padding: 0 20px !important;
+      margin: 0;
+      border-radius: 0;
+      color: var(--sidebar-text);
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+      transition: background-color 0.15s;
+
+      .ts-side-item__icon {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        flex-shrink: 0;
+        color: var(--menu-icon-color);
+        fill: currentColor;
+        use {
+          fill: currentColor;
+        }
+      }
+
+      .ts-side-item__dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+        opacity: 0.55;
+        flex-shrink: 0;
+        margin: 0 5px;
+      }
+
+      .menu-title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 14px;
+      }
+
+      &:not(.is-active):hover {
+        background-color: var(--sidebar-item-hover-bg) !important;
+        color: #fff;
+      }
+
+      &.is-active {
+        background-color: var(--menu-active-bg) !important;
+        color: var(--menu-active-text) !important;
+        font-weight: 500;
+        .ts-side-item__icon {
+          color: var(--menu-icon-active-color);
+        }
+        .ts-side-item__dot {
+          opacity: 1;
+        }
+      }
+    }
+
+    // 折叠态：仅图标/圆点居中
+    .el-menu--collapse.ts-side-menu {
+      .el-menu-item.ts-side-item {
+        padding: 0 !important;
+        justify-content: center;
+        .ts-side-item__icon {
+          width: 18px;
+          height: 18px;
+        }
+        .ts-side-item__dot {
+          margin: 0;
+        }
+        .el-menu-tooltip__trigger {
+          display: flex !important;
+          align-items: center;
+          justify-content: center;
+          padding: 0;
+        }
+      }
+    }
+  }
+
+  // ---------- 收起菜单后的联动 ----------
+  .hideSidebar {
+    .sidebar-container {
+      width: var(--sidebar-collapsed-width, 56px) !important;
+    }
+    .main-container {
+      margin-left: var(--sidebar-collapsed-width, 56px);
+    }
+    .layout-header.fixed-header {
+      left: var(--sidebar-collapsed-width, 56px);
+    }
+  }
+
+  // ---------- 移动端：侧栏抽屉化 ----------
+  .mobile {
+    .main-container {
+      margin-left: 0px;
+    }
+    .layout-header.fixed-header {
+      left: 0;
+    }
+
+    .sidebar-container {
+      transition: transform 0.28s;
+      width: var(--sidebar-width, 215px) !important;
+    }
+
+    &.hideSidebar {
+      .sidebar-container {
+        pointer-events: none;
+        transition-duration: 0.3s;
+        transform: translate3d(calc(-1 * var(--sidebar-width, 215px)), 0, 0);
+      }
+    }
+  }
+
+  .withoutAnimation {
+    .main-container,
+    .sidebar-container,
+    .layout-header {
+      transition: none;
+    }
+  }
+}
+
+// 折叠态悬浮提示（el-menu collapse 时 el-menu-item 自带 tooltip，无需弹层菜单）
+.el-menu--vertical {
+  & > .el-menu {
+    .svg-icon {
+      margin-right: 16px;
+    }
+  }
+}

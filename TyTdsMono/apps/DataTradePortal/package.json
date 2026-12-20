@@ -21,10 +21,10 @@
     "url": "https://gitee.com/JavaLionLi/plus-ui.git"
   },
   "dependencies": {
-    "@trustspace/components": "workspace:*",
     "@element-plus/icons-vue": "2.3.2",
     "@file-viewer/doc": "2.2.3",
     "@highlightjs/vue-plugin": "2.1.2",
+    "@trustspace/components": "workspace:*",
     "@vueup/vue-quill": "1.2.0",
     "@vueuse/core": "14.2.1",
     "animate.css": "4.1.1",
@@ -43,6 +43,7 @@
     "pdfjs-dist": "^2.16.105",
     "pinia": "3.0.4",
     "screenfull": "6.0.2",
+    "three": "^0.160.1",
     "vue": "3.5.30",
     "vue-cropper": "1.1.4",
     "vue-i18n": "11.3.0",
@@ -60,6 +61,7 @@
     "@types/js-cookie": "3.0.6",
     "@types/node": "^25.4.0",
     "@types/nprogress": "0.2.3",
+    "@types/three": "^0.160.0",
     "@unocss/preset-attributify": "66.6.6",
     "@unocss/preset-icons": "66.6.6",
     "@unocss/preset-uno": "66.6.6",

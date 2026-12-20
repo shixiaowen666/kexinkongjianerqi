@@ -2,13 +2,15 @@
   标题：         index.vue
   功能：         购物车页面
   说明：         分组全选仅用于批量收藏 / 删除；订购仅支持单选
-  当前版本：     1.2
+  当前版本：     1.3
   创建信息：     Created by  黄斌斌 on 2026-06-27
   修改记录：
   修改人：        黄斌斌
     -  2026-06-27：[修改内容]
     -  2026-08-04：分组增加全选（批量收藏/删除），订购保持单选
               CodeBuddy - 2026-09-23：行内收藏按钮按 isCollected 真正切换收藏/取消收藏，成功后同步本地状态
+  修改人：     沈鑫
+    -  2026-12-15：计量单位由 listing_pricing_unit 字典改为本地常量 LISTING_PRICING_UNIT，移除对应 useDict 请求
  -->
 <template>
   <div class="shopping-cart">
@@ -60,7 +62,7 @@
                       <span class="cart-item__price-symbol">¥</span>
                       <span class="cart-item__price-amount"> {{ item.priceAmount }} </span>
                       <span class="cart-item__price-unit">
-                        {{ listing_pricing_unit.find((val) => val.value === item.pricingUnit)?.label }}
+                        {{ LISTING_PRICING_UNIT.find((val) => val.value === item.pricingUnit)?.label }}
                       </span>
                     </div>
                     <div class="cart-item__price" v-else>
@@ -127,9 +129,8 @@ import emptyIconRaw from '@/assets/icons/svg/konglist.svg?raw';
 import { clearCart, getCartList as getCartListApi, deleteCartItem, moveToFavorite, removeFromFavorite } from '@/api/portal/tradingfloor';
 import { useCartStore } from '@/store/modules/cart';
 import { CartGroup, CartItem } from '@/api/portal/tradingfloor/cart/types';
+import { LISTING_PRICING_UNIT } from '@/utils/dict';
 
-const { proxy } = getCurrentInstance() as ComponentInternalInstance;
-const { listing_pricing_unit } = toRefs<any>(proxy?.useDict('listing_pricing_unit'));
 const router = useRouter();
 const cartStore = useCartStore();
 

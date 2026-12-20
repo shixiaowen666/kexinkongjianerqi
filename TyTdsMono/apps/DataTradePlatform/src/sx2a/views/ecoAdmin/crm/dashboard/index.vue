@@ -14,7 +14,7 @@
       保留 .board-page .query-card .table-card .dim-table .funnel .funnel__row(5 级) .stat-card .stat-card__value .el-table__row（e2e_w7_report 依赖）
 -->
 <template>
-  <div class="ts-page list-page board-page">
+  <div class="form-label-full ts-page list-page board-page">
     <!-- 页头：左标题 + 说明；右侧筛选（墨刀 101 右上「时间 / 应用筛选」） -->
     <div class="ts-page-head page-head">
       

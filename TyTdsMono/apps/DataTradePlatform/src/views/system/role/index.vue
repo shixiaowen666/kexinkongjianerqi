@@ -21,6 +21,8 @@
   - 2026-10-23：隐藏删除按钮
   修改人：        沈鑫
     - 2026-11-09：分页器统一固定底部：核实 PageDataTable 在 list-page 纵向 flex 容器下 flex:1 生效，分页器固定卡片底部，无需结构改动
+  修改人：        yaolei
+    - 2026-12-17：仅保留查询，隐藏工具栏与行内写操作
 -->
 
 <template>
@@ -49,34 +51,11 @@
       @pagination="getList"
       @selection-change="handleSelectionChange"
     >
-      <template #toolbar>
+      <template v-if="false" #toolbar>
         <el-row :gutter="10">
           <el-col :span="1.5">
             <el-button v-hasPermi="['system:role:add']" type="primary" icon="Plus" @click="handleAdd()">新增</el-button>
           </el-col>
-          <!-- <el-col :span="1.5">
-            <el-button
-              v-hasPermi="['system:role:edit']"
-              class="export-btn"
-              type="primary"
-              plain
-              :disabled="single"
-              icon="Edit"
-              @click="handleUpdate()"
-              >修改</el-button
-            >
-          </el-col>
-          <el-col :span="1.5">
-            <el-button
-              v-hasPermi="['system:role:remove']"
-              class="export-btn"
-              type="primary"
-              plain
-              :disabled="ids.length === 0"
-              @click="handleDelete()"
-              >删除</el-button
-            >
-          </el-col> -->
           <el-col :span="1.5">
             <el-button type="primary" v-hasPermi="['system:role:export']" class="export-btn" @click="handleExport">
               <svg class="svg-icon" aria-hidden="true">
@@ -85,7 +64,6 @@
               导出
             </el-button>
           </el-col>
-          <!-- <right-toolbar v-model:show-search="showSearch" @query-table="getList"></right-toolbar> -->
         </el-row>
       </template>
 
@@ -93,7 +71,7 @@
         <dict-tag :options="sys_normal_disable" :value="row.status" />
       </template>
 
-      <template #actions="{ row }">
+      <template v-if="false" #actions="{ row }">
         <div>
           <el-button v-if="row.roleId !== 1" v-hasPermi="['system:role:edit']" type="primary" link @click="handleUpdate(row)">修改</el-button>
           <el-button v-if="row.roleId !== 1" v-hasPermi="['system:role:edit']" type="primary" link @click="handleDataScope(row)">数据权限</el-button>
@@ -321,7 +299,6 @@ const emptyPlaceholder = (value: unknown) => (value === undefined || value === n
 
 /** 表格列配置 */
 const tableColumns = computed<PageTableColumn[]>(() => [
-  { type: 'selection', label: '', width: 55, align: 'left', fixed: 'left' },
   { prop: 'roleName', label: '角色名称', showOverflowTooltip: true, formatter: emptyPlaceholder },
   { prop: 'roleKey', label: '权限字符', showOverflowTooltip: true, formatter: emptyPlaceholder },
   { prop: 'roleSort', label: '显示顺序', formatter: emptyPlaceholder },
@@ -333,8 +310,7 @@ const tableColumns = computed<PageTableColumn[]>(() => [
     align: 'left',
     showOverflowTooltip: true,
     formatter: (value) => proxy?.parseTime(value) || '无'
-  },
-  { label: '操作', width: 300, fixed: 'right', className: 'action-column', slot: 'actions' }
+  }
 ]);
 
 /**

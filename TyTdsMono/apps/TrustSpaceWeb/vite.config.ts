@@ -32,12 +32,13 @@ export default defineConfig(({ mode, command }) => {
         [env.VITE_APP_BASE_API]: {
           // 客户现场测试环境
           // target: 'http://172.16.21.2:20083',
+          target: 'http://172.16.21.2:30083',
           // 公司测试环境
-          target: 'http://172.16.21.2:12003',
+          // target: 'http://172.16.21.2:12003',
           changeOrigin: true,
           ws: true,
-          rewrite: (path) => path.replace(new RegExp('^' + env.VITE_APP_BASE_API), '')
-          // rewrite: (path) => path.replace(new RegExp('^' + env.VITE_APP_BASE_API), '/prod-api')
+          // rewrite: (path) => path.replace(new RegExp('^' + env.VITE_APP_BASE_API), '')
+          rewrite: (path) => path.replace(new RegExp('^' + env.VITE_APP_BASE_API), '/prod-api')
         }
       }
     },

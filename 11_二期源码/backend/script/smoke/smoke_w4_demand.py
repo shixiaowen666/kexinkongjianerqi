@@ -14,7 +14,7 @@
        已发布（ON/AUDITING）详情 canPublish=false；已转线索需求默认列表 / 超市排除，converted=true 可见，stats 同口径
     5. 释放（原因必填）/ 关闭（原因必填、关闭后不可编辑）/ 草稿删除 / 负向校验（行业非法、预算倒挂、手机号格式）
     6. P03 需求超市 tab 过滤 / P06 能力库检索 + 联系留痕 / P07 知识树 + 发布 + 置顶 ≤3 + 阅读量
-用法：python3 smoke_w4_demand.py [--base http://localhost:8080] [--redis-pwd CHANGE_ME_PASSWORD]
+用法：python3 smoke_w4_demand.py [--base http://localhost:8080] [--redis-pwd trustspace123]
 说明：计数断言全部为相对断言（先取基线再比差值），脚本末尾用 psql 清理本次新建的需求 / 跟进 / 认领 / 匹配 / 上架 / 线索 / 知识 / 待办，可重复运行。
 
 版本：v2.0.0-m1   创建：AI研发（W4）   日期：2026-12-12
@@ -32,7 +32,7 @@ from smoke_space_flow import Client, ok  # noqa: E402
 
 
 def psql(sql):
-    env = dict(os.environ, PGPASSWORD=os.environ.get('TS_DB_PASSWORD', 'CHANGE_ME_PASSWORD'))
+    env = dict(os.environ, PGPASSWORD=os.environ.get('TS_DB_PASSWORD', 'trustspace123'))
     r = subprocess.run(['psql', '-h', os.environ.get('TS_DB_HOST', 'localhost'), '-U', os.environ.get('TS_DB_USER', 'trustspace'),
                         '-d', os.environ.get('TS_DB_NAME', 'trustspace'), '-tAc', sql], capture_output=True, text=True, env=env)
     return r.stdout.strip()
@@ -69,7 +69,7 @@ def cleanup():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--base', default=os.environ.get('TS_BASE', 'http://localhost:8080'))
-    ap.add_argument('--redis-pwd', default=os.environ.get('TS_REDIS_PASSWORD', 'CHANGE_ME_PASSWORD'))
+    ap.add_argument('--redis-pwd', default=os.environ.get('TS_REDIS_PASSWORD', 'trustspace123'))
     a = ap.parse_args()
     sfx = ''.join(random.choices(string.ascii_uppercase, k=4))
 

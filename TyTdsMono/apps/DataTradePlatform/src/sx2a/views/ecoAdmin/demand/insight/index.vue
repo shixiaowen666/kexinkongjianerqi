@@ -14,7 +14,7 @@
     - 2026-12-14：R8-C3 UA-28：类型分布环形图改 donutOption 模板并放大 200px；结论正文 13px
 -->
 <template>
-  <div class="ts-page list-page insight-page">
+  <div class="form-label-full ts-page list-page insight-page">
     <!-- 页头：右侧周期切换 + 筛选 + 生成报告 -->
     <div class="ts-page-head page-head">
       
@@ -156,7 +156,7 @@
 
 
     <!-- 069 领域需求明细 -->
-    <el-dialog v-model="domain.visible" class="ts-dialog ts-dialog--lg domain-dialog" align-center destroy-on-close>
+    <el-dialog v-model="domain.visible" class="form-label-full ts-dialog ts-dialog--lg domain-dialog" align-center destroy-on-close>
       <template #header><span class="el-dialog__title">领域需求明细 · {{ domain.item?.name }}（{{ PERIOD_LABEL[query.period] }}）</span></template>
       <el-table v-loading="domain.loading" :data="domain.rows" class="ts-table" max-height="420">
         <el-table-column prop="demandNo" label="需求编号" width="150" />
@@ -182,7 +182,7 @@
     </el-dialog>
 
     <!-- 070 需求热点分析报告 -->
-    <el-dialog v-model="hotReport.visible" class="ts-dialog ts-dialog--xl hot-report-dialog" align-center destroy-on-close>
+    <el-dialog v-model="hotReport.visible" class="form-label-full ts-dialog ts-dialog--xl hot-report-dialog" align-center destroy-on-close>
       <template #header><span class="el-dialog__title">需求热点分析报告 · {{ summary?.periodStart }} ~ {{ summary?.periodEnd }}</span></template>
       <div class="ts-desc">
         <div class="ts-desc__item"><div class="ts-desc__label">报告期</div><div class="ts-desc__value">{{ summary?.periodStart }} ~ {{ summary?.periodEnd }}（{{ PERIOD_LABEL[query.period] }}）</div></div>

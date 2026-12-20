@@ -24,7 +24,8 @@
         <div class="avatar-container">
           <el-dropdown trigger="click" @command="handleCommand">
             <div class="avatar-wrapper">
-              <div class="user-avatar">{{ avatarText }}</div>
+              <img v-if="hasUserAvatar" :src="userStore.avatar" class="user-avatar user-avatar--img" alt="" />
+              <div v-else class="user-avatar user-avatar--placeholder">{{ avatarText }}</div>
               <span class="user-name">{{ displayName }}</span>
               <el-icon class="dropdown-icon"><arrow-down /></el-icon>
             </div>
@@ -52,6 +53,7 @@ import { openPlatformJump } from '@/config/platformUrl';
 import { resolvePostLoginPath } from '@/utils/menu';
 import { PORTAL_HOME_PATH, PORTAL_NAV_ITEMS } from '@/views/portal/constants';
 import logoTitle from '@/assets/logo/logoTitle.png';
+import defAva from '@/assets/images/profile.jpg';
 import { useUserStore } from '@/store/modules/user';
 import { usePermissionStore } from '@/store/modules/permission';
 import { logoutByUam } from '@/api/login';
@@ -62,6 +64,10 @@ const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 
 const navItems = PORTAL_NAV_ITEMS;
 const displayName = computed(() => userStore.userName);
+const hasUserAvatar = computed(() => {
+  const url = userStore.avatar;
+  return !!url && url !== defAva;
+});
 const avatarText = computed(() => {
   const name = userStore.userName;
   return name ? name.charAt(0) : '';
@@ -294,14 +300,22 @@ const handleCommand = (command: string) => {
       width: 32px;
       height: 32px;
       border-radius: 50%;
-      background: #177fff;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      font-weight: 500;
-      line-height: 1;
+
+      &--img {
+        object-fit: cover;
+        display: block;
+      }
+
+      &--placeholder {
+        background: linear-gradient(135deg, #7c32ae, #5629cb);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1;
+      }
     }
 
     .user-name {

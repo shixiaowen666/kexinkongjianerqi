@@ -13,7 +13,7 @@
 <template>
   <el-dialog
     :model-value="modelValue"
-    class="ts-dialog ts-dialog--lg shelf-audit-dialog"
+    class="form-label-full ts-dialog ts-dialog--lg shelf-audit-dialog"
     align-center
     destroy-on-close
     :close-on-click-modal="false"

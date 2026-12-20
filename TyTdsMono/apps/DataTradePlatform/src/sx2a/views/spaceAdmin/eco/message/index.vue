@@ -14,7 +14,7 @@
     - 2026-12-13：R7 UI 收尾：列表骨架 + 页签 + 详情 / 发布弹窗按 044/041/042/043 改版；本地 .dot-unread 保留（无对应积木）（W3）
 -->
 <template>
-  <div class="ts-page list-page">
+  <div class="form-label-full ts-page list-page">
     <div class="ts-page-head page-head">
       
       <space-badge />
@@ -118,7 +118,7 @@
 
 
     <!-- 消息详情（墨刀 041 / 042） -->
-    <el-dialog v-model="detail.visible" class="ts-dialog ts-dialog--md eco-message-dialog" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="detail.visible" class="form-label-full ts-dialog ts-dialog--md eco-message-dialog" align-center destroy-on-close append-to-body>
       <template #header>
         <div class="ts-dialog__head">
           <b class="ts-dialog__head-title">消息详情 · {{ dictLabel(ts_msg_type, detail.data?.msgType) }}</b>
@@ -149,7 +149,7 @@
     </el-dialog>
 
     <!-- 发布通知（墨刀 043） -->
-    <el-dialog v-model="pub.visible" title="发布通知" class="ts-dialog ts-dialog--md eco-message-publish-dialog" align-center destroy-on-close append-to-body :close-on-click-modal="false">
+    <el-dialog v-model="pub.visible" title="发布通知" class="form-label-full ts-dialog ts-dialog--md eco-message-publish-dialog" align-center destroy-on-close append-to-body :close-on-click-modal="false">
       <el-form ref="pubRef" :model="pub.data" :rules="pubRules" label-position="top">
         <el-row :gutter="16">
           <el-col :span="12">

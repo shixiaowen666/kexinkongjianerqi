@@ -2,10 +2,13 @@
   标题：      productDetailInfo/index.vue
   功能：      门户交易大厅数据产品详情展示组件
   说明：      基础信息/持有方信息/计量与交付/评价信息分区展示；产品数据由父组件透传
-  当前版本：  1.1
+  当前版本：  1.2
   修改记录：
   修改人：       沈鑫
     -  2026-11-09：覆盖时间范围改用公共组件 TimeRangeText 统一展示（带时分秒 hover 显示完整时间）；补齐文件头信息块
+    -  2026-12-15：计量单位由 listing_pricing_unit 字典改为本地常量 LISTING_PRICING_UNIT，移除对应 useDict 请求
+    -  2026-12-16：交付方式说明文件无值时仅展示「无」文本，不渲染链接及预览点击事件
+    -  2026-12-17：数据规模无数值时显示 "-"+单位（如 -MB），与上方 productDetail 数据大小展示保持一致
 -->
 <template>
   <section class="product-detail-info">
@@ -132,13 +135,16 @@
       <div class="info-grid__col">
         <div class="info-row">
           <span class="info-row__label">计量单位：</span>
-          <span class="info-row__value">{{ getDictLabel(product.pricingUnit, listing_pricing_unit) || '无' }}</span>
+          <span class="info-row__value">{{ getDictLabel(product.pricingUnit, LISTING_PRICING_UNIT) || '无' }}</span>
         </div>
       </div>
       <div class="info-grid__col">
         <div class="info-row">
           <span class="info-row__label">交付方式说明文件：</span>
+          <!-- 无文件时仅展示「无」文本，避免渲染可点击链接及预览事件 -->
+          <span v-if="!hasDeliveryFile" class="info-row__value">无</span>
           <el-link
+            v-else
             type="primary"
             underline="never"
             class="info-link"
@@ -191,7 +197,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import profileImg from '@/assets/images/profile.jpg';
 import type { ProductDetailData } from '@/api/portal/tradingfloor/detail/types';
 import type { CommentItem } from '@/api/portal/tradingfloor/types';
-import { getDictLabel } from '@/utils/dict';
+import { getDictLabel, LISTING_PRICING_UNIT } from '@/utils/dict';
 import FileViewer from '@/components/FileViewer/index.vue';
 import { TimeRangeText } from '@trustspace/components';
 
@@ -214,6 +220,12 @@ const emit = defineEmits<{
 
 /** 空值统一展示「无」 */
 const displayText = (value?: string | number | null) => (value === undefined || value === null || value === '' ? '无' : String(value));
+
+/** 是否存在有效的交付方式说明文件：文件名非空且不为「无」时才渲染链接与预览事件 */
+const hasDeliveryFile = computed(() => {
+  const name = props.product.deliveryMethodDescriptionFileOssIdFileName;
+  return name != null && String(name).trim() !== '' && String(name).trim() !== '无';
+});
 
 /** 文件预览弹窗 */
 const previewVisible = ref(false);
@@ -313,7 +325,6 @@ const { data_subject } = toRefs<any>(proxy?.useDict('data_subject'));
 const { product_type } = toRefs<any>(proxy?.useDict('product_type'));
 const { provider_type } = toRefs<any>(proxy?.useDict('provider_type'));
 const { listing_pricing_way } = toRefs<any>(proxy?.useDict('listing_pricing_way'));
-const { listing_pricing_unit } = toRefs<any>(proxy?.useDict('listing_pricing_unit'));
 const { data_size_unit } = toRefs<any>(proxy?.useDict('data_size_unit'));
 const { personal_information } = toRefs<any>(proxy?.useDict('personal_information'));
 
@@ -338,12 +349,11 @@ const authorizationUseText = computed(() => {
   return displayText(props.product.authorize);
 });
 
-/** 数据规模：数值 + 单位 */
+/** 数据规模：数值 + 单位；无数值时用 "-" 占位，与上方 productDetail 数据大小展示保持一致（如 -MB） */
 const dataSizeText = computed(() => {
-  const size = props.product.dataSize;
+  const size = props.product.dataSize || '-';
   const unitLabel = getDictLabel(props.product.dataSizeUnit, data_size_unit.value);
   const unit = unitLabel === '-' ? '' : unitLabel;
-  if (!size) return unit || '无';
   return `${size}${unit}`;
 });
 </script>

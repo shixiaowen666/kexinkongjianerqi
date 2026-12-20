@@ -102,7 +102,7 @@ import { getPortalProduct } from '@sx2b/api/trustspace/portal';
 import type { PortalProductDetailVo } from '@sx2b/api/trustspace/portal/types';
 import { fmtAmount, fmtCount, fmtDate, fmtPrice, fmtTime } from '@sx2b/utils/trustspace/format';
 import { usePortal } from '../components/usePortal';
-import { redirectToUnifiedLogin } from '@sx2b/utils/trustspace/unifiedLogin';
+import { redirectToUamLogin } from '@/utils/request';
 import PortalError from '../components/PortalError.vue';
 import PortalSection from '../components/PortalSection.vue';
 import TradeCard from '../components/TradeCard.vue';
@@ -141,7 +141,7 @@ const openPartner = () => {
 const order = async () => {
   if (!getToken()) {
     const go = await ElMessageBox.confirm('订购需要先登录空间账号，是否前往登录？', '提示', { confirmButtonText: '去登录', cancelButtonText: '取消', type: 'info' }).then(() => true).catch(() => false);
-    if (go) void redirectToUnifiedLogin();
+    if (go) void redirectToUamLogin();
     return;
   }
   const p = d.value!;

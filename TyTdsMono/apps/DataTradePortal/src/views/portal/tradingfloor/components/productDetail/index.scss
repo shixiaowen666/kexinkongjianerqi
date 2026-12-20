@@ -1,8 +1,21 @@
+/**
+ * 标题：         index.scss
+ * 功能：         产品详情样式
+ * 说明：         本次改动：硬编码蓝色统一替换为门户品牌紫，浅蓝背景/边框/文字色统一替换为门户浅紫
+ * 当前版本：     1.0
+ * 创建人：       原作者未标注
+ * 创建信息：     Created on 未知
+ * 修改记录：
+ * 修改人：       沈鑫
+ *   -  2026-12-15：创建：文件信息块；硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）；浅蓝背景/边框/文字色统一替换为门户浅紫（如 #e8f3ff 类）
+ *   -  2026-12-16：产品描述限制最多两行超出省略，高度固定为两行（2 × 23px）；右侧证书区加宽至 285px，底部负边距收至 8px 避免超出左侧内容高度
+ *   -  2026-12-17：取消证书底色、边框与悬浮阴影，内部 PdfToImage 背景一并透明；「进入数商主页」按钮移至左侧主内容区，与操作按钮并排展示（宽度按内容自适应，尺寸对齐 action-btn）；右侧证书区加宽至 380px，证书按原始宽高比 892×1263 自适应高度，消除 contain 上下留白
+ */
 .product-detail {
   flex: 1;
   box-sizing: border-box;
   padding: 28px 24px 40px;
-  background: #f3f6fb;
+  background: #f8f5fe;
 }
 
 .product-detail__inner {
@@ -13,7 +26,7 @@
 
 .product-detail__info {
   :deep(.product-detail-info) {
-    padding: 24px;
+    padding: 6px 24px 24px;
   }
 }
 
@@ -110,11 +123,18 @@
   }
 
   &__desc {
-    margin: 0 0 16px;
+    margin: 0 0;
     font-weight: 400;
     font-size: 14px;
     color: #404040;
     line-height: 23px;
+    /* 产品描述最多展示两行，超出省略；高度固定为两行（2 × 23px） */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    height: 46px;
+    overflow: hidden;
   }
 
   &__tags {
@@ -147,9 +167,9 @@
     }
 
     &--primary {
-      border-color: #d5e8ff;
-      background: #ebf3ff;
-      color: #0960e3;
+      border-color: #e9dcf4;
+      background: #f5f0fd;
+      color: #5629cb;
     }
   }
 
@@ -157,7 +177,7 @@
     display: grid;
     grid-template-columns: repeat(6, 1fr);
     gap: 32px 24px;
-    padding: 20px 0;
+    padding: 0 0 20px;
   }
 
   &__bottom {
@@ -210,42 +230,49 @@
     flex-direction: column;
     align-items: center;
     gap: 16px;
-    width: 220px;
+    /* 宽度加大，证书展示更充分 */
+    width: 320px;
+    /* 按钮移至左侧后右侧仅剩证书，按证书自身高度展示，不再拉伸撑满 */
+    align-self: flex-start;
     background: none;
+    margin-bottom: 0;
   }
 
   &__cert {
     display: block;
-    width: 203px;
-    height: 270px;
+    box-sizing: border-box;
+    width: 100%;
+    /* 证书原始尺寸 892 × 1263，按宽高比自适应高度，避免 contain 上下留白 */
+    aspect-ratio: 892 / 1263;
+    height: auto;
     padding: 0;
     border-radius: 8px;
     overflow: hidden;
-    border: 1px solid #e8e8e8;
-    background: #fafafa;
     cursor: pointer;
-    transition: box-shadow 0.2s;
+    border: none;
+    background: transparent;
 
-    &:hover {
-      box-shadow: 0 4px 12px rgba(23, 127, 255, 0.18);
+    /* 证书透明展示，连带去掉 PdfToImage 自身底色 */
+    :deep(.pdf-to-image) {
+      background: transparent;
     }
   }
 
   &__merchant-btn {
-    width: 80%;
-    height: 40px;
-    padding: 0;
-    border: 1px solid #177fff;
+    /* 与左侧操作按钮并排，宽度按内容自适应，尺寸与 action-btn 对齐 */
+    height: 44px;
+    padding: 0 24px;
+    border: 1px solid #7c32ae;
     border-radius: 8px;
     background: #ffffff;
     font-weight: 500;
-    font-size: 14px;
-    color: #177fff;
+    font-size: 16px;
+    color: #7c32ae;
     cursor: pointer;
     transition: all 0.2s;
 
     &:hover {
-      background: #ebf3ff;
+      background: #f5f0fd;
     }
   }
 }
@@ -277,11 +304,11 @@
   }
 
   &:hover {
-    border-color: #177fff;
-    color: #177fff;
+    border-color: #7c32ae;
+    color: #7c32ae;
 
     .favorite-btn__icon {
-      color: #177fff;
+      color: #7c32ae;
     }
   }
 
@@ -348,18 +375,18 @@
   transition: all 0.2s;
 
   &:hover {
-    border-color: #177fff;
-    color: #177fff;
+    border-color: #7c32ae;
+    color: #7c32ae;
   }
 
   &--primary {
-    border-color: #177fff;
-    background: #177fff;
+    border-color: #7c32ae;
+    background: #7c32ae;
     color: #ffffff;
 
     &:hover {
-      background: #0f6fe0;
-      border-color: #0f6fe0;
+      background: #5629cb;
+      border-color: #5629cb;
       color: #ffffff;
     }
   }
@@ -396,7 +423,7 @@
       width: 4px;
       height: 18px;
       border-radius: 2px;
-      background: #177fff;
+      background: #7c32ae;
     }
   }
 
@@ -410,7 +437,7 @@
     background: none;
     font-weight: 400;
     font-size: 14px;
-    color: #177fff;
+    color: #7c32ae;
     cursor: pointer;
 
     &:hover {
@@ -467,7 +494,7 @@
     white-space: nowrap;
     font-weight: 400;
     font-size: 14px;
-    color: #177fff;
+    color: #7c32ae;
     text-decoration: none;
   }
 }

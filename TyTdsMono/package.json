@@ -20,7 +20,9 @@
     "build:website": "pnpm --filter sx-data-trade-website build:prod",
     "dev:delivery": "pnpm --filter data-product-delivery dev",
     "build:delivery": "pnpm --filter data-product-delivery build:prod",
-    "clone-app": "node scripts/clone-app.mjs"
+    "clone-app": "node scripts/clone-app.mjs",
+    "dev:website-erqi": "pnpm --filter sx-data-trade-website-erqi dev",
+    "build:website-erqi": "pnpm --filter sx-data-trade-website-erqi build:prod"
   },
   "devDependencies": {
     "eslint": "9.39.1",

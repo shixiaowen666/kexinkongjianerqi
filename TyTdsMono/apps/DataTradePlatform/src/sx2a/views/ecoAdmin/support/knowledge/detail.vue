@@ -15,7 +15,7 @@
 -->
 <template>
   <!-- 路由页态（墨刀 087） -->
-  <div v-if="asPage" v-loading="loading" class="ts-page list-page knowledge-page">
+  <div v-if="asPage" v-loading="loading" class="form-label-full ts-page list-page knowledge-page">
     <template v-if="d">
       <div class="ts-page-head page-head">
         <div class="ts-page-head__main">
@@ -81,7 +81,7 @@
   <el-dialog
     v-else
     :model-value="modelValue"
-    class="ts-dialog ts-dialog--lg knowledge-detail-dialog"
+    class="form-label-full ts-dialog ts-dialog--lg knowledge-detail-dialog"
     align-center
     destroy-on-close
     append-to-body

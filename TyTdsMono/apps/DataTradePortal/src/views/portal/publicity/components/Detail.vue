@@ -4,6 +4,9 @@
   说明: 通过路由参数 id 查询公示数据详情
   当前版本: 1.0
   开发信息: Created by 李春雷 2026-07-22
+  修改记录：
+  修改人：       沈鑫
+  -  2026-12-15：浅蓝背景/边框/文字色统一替换为门户浅紫（如 #e8f3ff 类）
 -->
 <template>
   <div class="publicity-detail-page" v-loading="loading">
@@ -106,7 +109,7 @@ const getDetail = async () => {
 
 <style lang="scss" scoped>
 .publicity-detail-page {
-  background: #f5f8fd;
+  background: #f8f5fe;
   min-height: calc(100vh - 70px);
   padding: 24px 0;
 }

@@ -2,7 +2,7 @@
   标题：         registrationDetail.vue
   功能：         数据产权登记详情
   说明：         按原型：申请信息常驻；登记类型/状态动态区块；接口字段直绑
-  当前版本：     3.4
+  当前版本：     3.5
   修改记录：
   修改人：        杨一良
     -  2026-07-21：数据产权登记接口联调（列表/详情/首次登记/变更/续期/注销）；流程步骤按状态动态展示
@@ -25,6 +25,7 @@
   修改人：        沈鑫
     -  2026-11-09：三处「时域范围」改用公共组件 TimeRangeText 统一展示（带时分秒 hover 显示完整时间），删除本地 timeScopeText 拼接
     -  2026-11-24：主状态与两处异议状态改用字典 dict-tag 渲染（property_status / objection_status），删除 getObjectionStatusMeta 本地映射与「作废」中文关键词兜底；恢复 propertyStatusLabel 文案函数（区块标题 / 流程步骤标题仍需字典文案转换）
+    -  2026-12-17：申请信息「权利配置说明」下方新增「附件」行，回显 fileJson 文件列表（el-link 点击走 FileViewer 预览，样式对齐其他详情页附件）
 -->
 <template>
   <div v-loading="loading" class="detail-page-body">
@@ -104,6 +105,24 @@
             <div class="info-item full-item">
               <span class="info-label">权利配置说明：</span>
               <span class="info-value">{{ detail.powerText || '无' }}</span>
+            </div>
+            <!-- 附件：申请信息常驻行，回显 fileJson（el-link 点击走 FileViewer 预览，样式对齐其他详情页证明材料） -->
+            <div class="info-item full-item file-item file-item-block">
+              <span class="info-label">附件：</span>
+              <template v-if="attachmentFiles.length">
+                <el-link
+                  v-for="(file, idx) in attachmentFiles"
+                  :key="`attachment-${file.ossId || file.name}-${idx}`"
+                  type="primary"
+                  :underline="false"
+                  :style="{ marginLeft: idx === 0 ? '4px' : '0' }"
+                  @click="handlePreviewChangeProofFile(file)"
+                >
+                  <el-icon><Document /></el-icon>
+                  {{ file.name || '无' }}
+                </el-link>
+              </template>
+              <span v-else>无</span>
             </div>
           </div>
         </div>
@@ -757,6 +776,9 @@ const isPropertyStatus = (code: string) => propertyStatus.value === code;
 
 /** 变更登记证明文件 */
 const changeProofFiles = computed(() => resolveOssEchoFiles(detail));
+
+/** 申请信息附件：主表 fileJson 回显文件列表（与变更登记证明文件同源，共用预览通道） */
+const attachmentFiles = computed(() => resolveOssEchoFiles(detail));
 
 const CHANGE_PREVIEWABLE_EXTS = ['pdf', 'xls', 'xlsx', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'svg'];
 const changeProofPreviewVisible = ref(false);

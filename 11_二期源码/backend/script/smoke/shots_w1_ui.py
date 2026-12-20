@@ -8,7 +8,7 @@ ROUTES = ['/space-admin/space/overview', '/space-admin/space/apply', '/space-adm
           '/space-admin/space/operation-center', '/space-admin/shelf/manage']
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={'width': 1440, 'height': 900})
-    login(pg, BASE, 'CHANGE_ME_PASSWORD', 'ts_admin', 'admin123')
+    login(pg, BASE, 'trustspace123', 'ts_admin', 'admin123')
     for r in ROUTES:
         pg.goto(BASE + r); pg.wait_for_load_state('networkidle'); time.sleep(1.5)
         f = os.path.join(OUT, r.strip('/').replace('/', '_') + '.png'); pg.screenshot(path=f); print('shot', f)

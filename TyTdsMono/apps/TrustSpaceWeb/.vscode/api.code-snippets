@@ -1,0 +1,30 @@
+{
+  "api快速生成模板": {
+    "prefix": "api",
+    "body": [
+      "/**",
+      " * @date $CURRENT_YEAR-$CURRENT_MONTH-$CURRENT_DATE",
+      " * @author xxxx",
+      " * xxxx接口描述",
+      " */",
+      "export const getList = (query?: any): AxiosPromise<DemoVO[]> => {",
+      "\t  return request({",
+      "\t    url: '/system/config/list',",
+      "\t    method: 'get',",
+      "\t    params:query",
+      "\t  })",
+      "\t}"
+    ],
+    "description": "api"
+  },
+   "无参箭头函数模板": {
+    "prefix": "jt",
+    "body": [
+      "// 无参必须写空括号",
+      "const ${1:Fn} = () => {",
+      "\t$0",
+      "};"
+    ],
+    "description": "无参箭头函数"
+  }
+}

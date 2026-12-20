@@ -19,7 +19,7 @@
     - 2026-12-13：R7 F-5/F-6 取消 P06，审批能力并入本页（审核 / 驳回 / 批量审批 / 导出审批清单 / 需求审核 / ?applyId 直达）
 -->
 <template>
-  <div class="ts-page list-page">
+  <div class="form-label-full ts-page list-page">
     <div class="ts-page-head page-head">
       
       <space-badge />
@@ -105,16 +105,16 @@
             <template #default><span v-if="space"><span class="dotc mr-1" :style="{ background: space.themeColor }" />{{ space.spaceName }}</span><span v-else class="text-gray-400">—</span></template>
           </el-table-column>
           <el-table-column prop="subjectName" label="提供方" min-width="160" show-overflow-tooltip />
-          <el-table-column prop="shelfStatus" label="状态" width="100" sortable="custom">
+          <el-table-column prop="shelfStatus" label="状态" width="160" sortable="custom">
             <template #default="{ row }">
               <span :class="pillClass(row.shelfStatus)">{{ dictLabel(ts_shelf_status, row.shelfStatus) }}</span>
              <span v-if="isPending(row)" class="ts-cell-sub">待审批 · {{ row.lastApplyType === 'OFF' ? '下架申请' : '上架申请' }}<template v-if="row.lastApplicantName"> · {{ row.lastApplicantName }}</template></span>
             </template>
           </el-table-column>
-          <el-table-column prop="shelfTime" label="上架时间" width="150" sortable="custom">
+          <el-table-column prop="shelfTime" label="上架时间" width="160" sortable="custom">
             <template #default="{ row }">{{ fmtTime(row.shelfTime) }}<span v-if="row.shelfUserName" class="ts-cell-sub">{{ row.shelfUserName }}</span></template>
           </el-table-column>
-          <el-table-column label="操作" width="170" fixed="right">
+          <el-table-column label="操作" width="200" fixed="right">
             <template #default="{ row }">
               <div class="ts-ops">
                 <!-- 待审批行（F-5）：审核（弹窗内通过 / 驳回）· 驳回 · 详情；无审批权限者看「审批中」 -->
@@ -180,7 +180,7 @@
           </el-table-column>
           <el-table-column prop="auditStatus" label="审核状态" width="100"><template #default="{ row }"><span :class="pillClass(row.auditStatus)">{{ dictLabel(ts_audit_status, row.auditStatus) }}</span></template></el-table-column>
           <el-table-column prop="shelfStatus" label="在架状态" width="100"><template #default="{ row }"><span :class="pillClass(row.shelfStatus)">{{ dictLabel(ts_shelf_status, row.shelfStatus) }}</span></template></el-table-column>
-          <el-table-column prop="publishTime" label="上架时间" width="150"><template #default="{ row }">{{ fmtTime(row.publishTime) }}</template></el-table-column>
+          <el-table-column prop="publishTime" label="上架时间" width="160"><template #default="{ row }">{{ fmtTime(row.publishTime) }}</template></el-table-column>
           <el-table-column prop="validUntil" label="有效期至" width="110" />
           <el-table-column prop="auditRemark" label="审核意见" min-width="140" show-overflow-tooltip />
           <el-table-column label="操作" width="130" fixed="right">
@@ -201,7 +201,7 @@
 
 
     <!-- 我的申请 -->
-    <el-dialog v-model="mine.visible" class="ts-dialog ts-dialog--lg" title="我的上下架申请" align-center destroy-on-close>
+    <el-dialog v-model="mine.visible" class="form-label-full ts-dialog ts-dialog--lg" title="我的上下架申请" align-center destroy-on-close>
       <el-table v-loading="mine.loading" :data="mine.rows" class="ts-table">
         <el-table-column prop="applyNo" label="申请编号" width="170" />
         <el-table-column prop="objName" label="对象" min-width="180" show-overflow-tooltip />

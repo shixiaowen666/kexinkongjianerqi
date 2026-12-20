@@ -15,6 +15,7 @@
                CodeBuddy - 2026-09-23：协议预览改用门户 FileViewer，PDF 交由 PdfViewer（pdf.js 逐页渲染），与下单页协议预览一致
   修改人：        沈鑫
     -  2026-11-24：临时注释登录成功后「未完成认证跳转平台认证页」分流逻辑（continueAfterLogin 内），登录后直接进入门户首页
+    -  2026-12-15：硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）；浅蓝背景/边框/文字色统一替换为门户浅紫（如 #e8f3ff 类）
 -->
 <template>
   <div class="login">
@@ -531,7 +532,7 @@ onBeforeUnmount(() => {
   flex: 0 0 65%;
   min-width: 0;
   overflow: hidden;
-  background: linear-gradient(180deg, #e9f5fc 0%, #d8ecfa 48%, #ebf6fd 100%);
+  background: linear-gradient(180deg, #f7f4fe 0%, #eae2f6 48%, #f7f4fe 100%);
 }
 
 .login-logo {
@@ -618,7 +619,7 @@ onBeforeUnmount(() => {
   transition: all 0.2s ease;
 
   &.active {
-    color: #177ffe;
+    color: #7c32ae;
     font-weight: 500;
     background: transparent;
   }
@@ -666,16 +667,16 @@ onBeforeUnmount(() => {
 }
 
 .login-form :deep(.el-input__wrapper) {
-  background-color: #f0f4f8;
+  background-color: #f8f5fe;
   border-radius: 8px;
   box-shadow: none;
-  border: 1px solid #e4eaf0 !important;
+  border: 1px solid #e9dcf4 !important;
   padding: 0 14px;
 }
 
 .login-form :deep(.el-input__wrapper.is-focus) {
-  border-color: rgba(24, 144, 255, 0.4);
-  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.1);
+  border-color: rgba(124, 50, 174, 0.4);
+  box-shadow: 0 0 0 2px rgba(124, 50, 174, 0.1);
 }
 
 .login-code-input {
@@ -690,7 +691,7 @@ onBeforeUnmount(() => {
   border-radius: 8px;
   overflow: hidden;
   background: #fff;
-  border: 1px solid #e4eaf0;
+  border: 1px solid #e9dcf4;
 
   img {
     cursor: pointer;
@@ -706,16 +707,16 @@ onBeforeUnmount(() => {
   min-width: 112px;
   height: 46px;
   padding: 0 12px;
-  border: 1px solid #e4eaf0;
+  border: 1px solid #e9dcf4;
   border-radius: 8px;
-  background: #f0f4f8;
+  background: #f8f5fe;
   color: #595959;
   font-size: 14px;
 
   &:hover:not(:disabled) {
-    color: #177ffe;
-    border-color: rgba(23, 127, 254, 0.35);
-    background: #eef5ff;
+    color: #7c32ae;
+    border-color: rgba(124, 50, 174, 0.35);
+    background: #f5f0fd;
   }
 
   &:disabled {
@@ -741,12 +742,12 @@ onBeforeUnmount(() => {
   font-size: 16px;
   font-weight: 500;
   letter-spacing: 2px;
-  background: #1890ff;
-  box-shadow: 0 6px 16px rgba(24, 144, 255, 0.3);
+  background: #7c32ae;
+  box-shadow: 0 6px 16px rgba(124, 50, 174, 0.3);
 
   &:hover,
   &:focus {
-    background: #40a9ff;
+    background: #a36fc6;
   }
 }
 
@@ -757,13 +758,13 @@ onBeforeUnmount(() => {
 }
 
 .login-link {
-  color: #1890ff;
+  color: #7c32ae;
   font-size: 14px;
   text-decoration: none;
   cursor: pointer;
   margin-left: 32px;
   &:hover {
-    color: #40a9ff;
+    color: #a36fc6;
   }
   &:nth-child(1) {
     margin-left: 0;

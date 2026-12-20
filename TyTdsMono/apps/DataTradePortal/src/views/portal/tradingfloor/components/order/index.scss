@@ -1,8 +1,19 @@
+/**
+ * 标题：         index.scss
+ * 功能：         交易大厅订单样式
+ * 说明：         本次改动：硬编码蓝色统一替换为门户品牌紫，浅蓝背景/边框/文字色统一替换为门户浅紫
+ * 当前版本：     1.0
+ * 创建人：       原作者未标注
+ * 创建信息：     Created on 未知
+ * 修改记录：
+ * 修改人：       沈鑫
+ *   -  2026-12-15：创建：文件信息块；硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）；浅蓝背景/边框/文字色统一替换为门户浅紫（如 #e8f3ff 类）
+ */
 .product-order {
   flex: 1;
   box-sizing: border-box;
   padding: 28px 24px 40px;
-  background: #f3f6fb;
+  background: #f8f5fe;
 }
 
 .product-order__inner {
@@ -91,7 +102,7 @@
       width: 4px;
       height: 18px;
       border-radius: 2px;
-      background: #177fff;
+      background: #7c32ae;
     }
 
     &:first-child {
@@ -109,7 +120,7 @@
     background: none;
     font-weight: 400;
     font-size: 14px;
-    color: #177fff;
+    color: #7c32ae;
     cursor: pointer;
   }
 
@@ -221,7 +232,7 @@
     text-align: center;
 
     .agreement-link {
-      color: #177fff;
+      color: #7c32ae;
       text-decoration: none;
     }
   }
@@ -248,18 +259,18 @@
   transition: all 0.2s;
 
   &:hover {
-    border-color: #177fff;
-    color: #177fff;
+    border-color: #7c32ae;
+    color: #7c32ae;
   }
 
   &--primary {
-    border-color: #177fff;
-    background: #177fff;
+    border-color: #7c32ae;
+    background: #7c32ae;
     color: #ffffff;
 
     &:hover {
-      background: #0f6fe0;
-      border-color: #0f6fe0;
+      background: #5629cb;
+      border-color: #5629cb;
       color: #ffffff;
     }
   }
@@ -315,7 +326,7 @@
     white-space: nowrap;
     font-weight: 400;
     font-size: 14px;
-    color: #177fff;
+    color: #7c32ae;
     text-decoration: none;
   }
 }
@@ -419,7 +430,7 @@
     width: 3px;
     height: 16px;
     border-radius: 2px;
-    background: #177fff;
+    background: #7c32ae;
     transform: translateY(-50%);
     content: '';
   }

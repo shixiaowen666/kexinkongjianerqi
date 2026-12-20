@@ -13,7 +13,7 @@
   可重复运行：全部新建记录以 clueName/opportunityName 前缀 SMKW5- 标识，结束时按本次 ID 从库中物理删除（含待办 / 阶段日志 / 项目 / 敏感留痕）。
 
 依赖：python3 + cryptography + requests + psql（沙盒已装）。
-用法：python3 smoke_w5_crm.py [--base http://localhost:8080] [--redis-pwd CHANGE_ME_PASSWORD] [--keep]
+用法：python3 smoke_w5_crm.py [--base http://localhost:8080] [--redis-pwd trustspace123] [--keep]
 
 版本：v2.0.0-m0   创建：AI研发   日期：2026-12-12
 """
@@ -45,7 +45,7 @@ def ok(name, cond, detail=''):
 
 
 def sql(q):
-    env = dict(os.environ, PGPASSWORD=os.environ.get('TS_DB_PASSWORD', 'CHANGE_ME_PASSWORD'))
+    env = dict(os.environ, PGPASSWORD=os.environ.get('TS_DB_PASSWORD', 'trustspace123'))
     r = subprocess.run(['psql', '-h', 'localhost', '-U', 'trustspace', '-d', 'trustspace', '-tAc', q],
                        capture_output=True, text=True, env=env)
     return r.stdout.strip()
@@ -95,7 +95,7 @@ def cleanup():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--base', default=os.environ.get('TS_BASE', 'http://localhost:8080'))
-    ap.add_argument('--redis-pwd', default=os.environ.get('TS_REDIS_PASSWORD', 'CHANGE_ME_PASSWORD'))
+    ap.add_argument('--redis-pwd', default=os.environ.get('TS_REDIS_PASSWORD', 'trustspace123'))
     ap.add_argument('--keep', action='store_true', help='结束后保留本次数据')
     a = ap.parse_args()
 

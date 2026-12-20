@@ -14,7 +14,7 @@
       跨包：ts_admin 审核通过 E2E 入驻申请 → 匿名 merchant 页出现新伙伴 → 清理。
 每步截图到 shots/w2/，收集 console error / 页面异常 / 失败请求，任一出现即判失败。
 匿名段若出现 el-message-box（如「登录状态已过期」）直接判失败，不做兜底关闭。
-用法：python3 e2e_w2_portal.py [--base http://localhost:5177] [--api http://localhost:8080] [--redis-pwd CHANGE_ME_PASSWORD]
+用法：python3 e2e_w2_portal.py [--base http://localhost:5177] [--api http://localhost:8080] [--redis-pwd trustspace123]
 前置：前端 dev server(5177) 与后端(8080) 已启动；沙盒无 MinIO，不做真实文件上传（FileUpload 组件保留，营业执照用种子 OSS 5003）。
 
 版本：v3.0.0   创建：AI研发（W2）   日期：2026-12-11
@@ -29,7 +29,7 @@ from smoke_space_flow import Client
 
 
 def sql(q):
-    r = subprocess.run(['psql', '-h', 'localhost', '-U', 'trustspace', '-d', 'trustspace', '-tAc', q], env=dict(os.environ, PGPASSWORD='CHANGE_ME_PASSWORD'), capture_output=True, text=True)
+    r = subprocess.run(['psql', '-h', 'localhost', '-U', 'trustspace', '-d', 'trustspace', '-tAc', q], env=dict(os.environ, PGPASSWORD='trustspace123'), capture_output=True, text=True)
     return r.stdout.strip()
 
 SHOTS = os.path.join(os.path.dirname(__file__), 'shots', 'w2')
@@ -106,7 +106,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--base', default='http://localhost:5177')
     ap.add_argument('--api', default='http://localhost:8080')
-    ap.add_argument('--redis-pwd', default='CHANGE_ME_PASSWORD')
+    ap.add_argument('--redis-pwd', default='trustspace123')
     a = ap.parse_args()
     os.makedirs(SHOTS, exist_ok=True)
     stamp = time.strftime('%H%M%S')

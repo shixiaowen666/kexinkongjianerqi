@@ -12,7 +12,7 @@
     5. 手动触发超期任务 POST /job/overdue → 过期 PENDING/IN_PROGRESS 置 DELAYED；终止需原因
   可重复运行：本次新建记录按名称前缀 SMKW5P- 识别，结束时物理删除（含待办 / 消息 / 附件登记）。
 
-用法：python3 smoke_w5_project.py [--base http://localhost:8080] [--redis-pwd CHANGE_ME_PASSWORD] [--keep]
+用法：python3 smoke_w5_project.py [--base http://localhost:8080] [--redis-pwd trustspace123] [--keep]
 版本：v2.0.0-m1   创建：AI研发   日期：2026-12-12
 """
 import argparse
@@ -42,7 +42,7 @@ def ok(name, cond, detail=''):
 
 
 def sql(q):
-    env = dict(os.environ, PGPASSWORD=os.environ.get('TS_DB_PASSWORD', 'CHANGE_ME_PASSWORD'))
+    env = dict(os.environ, PGPASSWORD=os.environ.get('TS_DB_PASSWORD', 'trustspace123'))
     return subprocess.run(['psql', '-h', 'localhost', '-U', 'trustspace', '-d', 'trustspace', '-tAc', q],
                           capture_output=True, text=True, env=env).stdout.strip()
 
@@ -75,7 +75,7 @@ def cleanup():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--base', default=os.environ.get('TS_BASE', 'http://localhost:8080'))
-    ap.add_argument('--redis-pwd', default=os.environ.get('TS_REDIS_PASSWORD', 'CHANGE_ME_PASSWORD'))
+    ap.add_argument('--redis-pwd', default=os.environ.get('TS_REDIS_PASSWORD', 'trustspace123'))
     ap.add_argument('--keep', action='store_true')
     a = ap.parse_args()
 

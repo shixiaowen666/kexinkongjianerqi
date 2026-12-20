@@ -18,7 +18,7 @@ backend/**/*.log
 *.iml
 
 # 前端构建产物（vite outDir）
-apps/SXDataTradeWebsite/SXDataTradeWebsite/
+apps/SXDataTradeWebsite-erqi/SXDataTradeWebsite/
 
 # 浏览器联调截图
 backend/script/smoke/shots/

@@ -11,7 +11,7 @@
       图表配色取 CSS 变量；保留 .topic-page .topic-group .dim-group .period-group .topic-table .sort-tag .query-card .table-card .table-toolbar；维度 chip 由 el-radio-button 改为 .topic-chip（e2e_w6_analysis.py 同步）
 -->
 <template>
-  <div class="ts-page list-page topic-page">
+  <div class="form-label-full ts-page list-page topic-page">
     <!-- 页头：标题 + 说明，右上 导出（墨刀 049） -->
     <div class="ts-page-head page-head">
       

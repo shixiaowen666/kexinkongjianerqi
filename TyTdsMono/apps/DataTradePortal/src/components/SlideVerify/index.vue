@@ -7,6 +7,8 @@
   修改记录：
   修改人：        曹奇虎
     -  2026-06-30：优化滑块验证码代码调整
+  修改人：       沈鑫
+    -  2026-12-15：硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）；浅蓝背景/边框/文字色统一替换为门户浅紫（如 #e8f3ff 类）
  -->
 <template>
   <el-dialog
@@ -287,17 +289,17 @@ onUnmounted(() => {
   gap: 4px;
   height: 26px;
   padding: 0 9px;
-  border: 1px solid rgba(23, 127, 254, 0.18);
+  border: 1px solid rgba(124, 50, 174, 0.18);
   border-radius: 13px;
   background: rgba(255, 255, 255, 0.86);
-  color: #177ffe;
+  color: #7c32ae;
   font-size: 12px;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(23, 127, 254, 0.12);
+  box-shadow: 0 4px 12px rgba(124, 50, 174, 0.12);
 
   &:hover {
     background: #ffffff;
-    border-color: rgba(23, 127, 254, 0.36);
+    border-color: rgba(124, 50, 174, 0.36);
   }
 }
 
@@ -315,8 +317,8 @@ onUnmounted(() => {
   padding: 0;
 
   &:hover {
-    color: #177ffe;
-    background: #edf5ff;
+    color: #7c32ae;
+    background: #f5f0fd;
   }
 }
 
@@ -325,8 +327,8 @@ onUnmounted(() => {
   margin: 0 auto;
   border-radius: 8px;
   overflow: hidden;
-  background: #eef6ff;
-  box-shadow: inset 0 0 0 1px rgba(23, 127, 254, 0.08);
+  background: #f5f0fd;
+  box-shadow: inset 0 0 0 1px rgba(124, 50, 174, 0.08);
 }
 
 .puzzle-bg {
@@ -344,7 +346,7 @@ onUnmounted(() => {
   z-index: 2;
   user-select: none;
   pointer-events: none;
-  filter: drop-shadow(0 4px 10px rgba(23, 127, 254, 0.24));
+  filter: drop-shadow(0 4px 10px rgba(124, 50, 174, 0.24));
   will-change: transform;
 
   &.fail {
@@ -368,8 +370,8 @@ onUnmounted(() => {
   height: 44px;
   margin: 14px auto 0;
   border-radius: 22px;
-  background: #f3f7fc;
-  border: 1px solid #dfeaf7;
+  background: #f8f5fe;
+  border: 1px solid #e9dcf4;
   overflow: hidden;
   user-select: none;
 
@@ -404,7 +406,7 @@ onUnmounted(() => {
   top: 0;
   left: 0;
   height: 100%;
-  background: linear-gradient(90deg, #d9ecff 0%, #b9ddff 100%);
+  background: linear-gradient(90deg, #e9dcf4 0%, #dcc7ec 100%);
   pointer-events: none;
 }
 
@@ -419,9 +421,9 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   color: #ffffff;
-  background: linear-gradient(135deg, #177ffe 0%, #3aa4ff 100%);
+  background: linear-gradient(135deg, #7c32ae 0%, #b084ce 100%);
   border-radius: 50%;
-  box-shadow: 0 6px 14px rgba(23, 127, 254, 0.3);
+  box-shadow: 0 6px 14px rgba(124, 50, 174, 0.3);
   cursor: grab;
 
   &.dragging {

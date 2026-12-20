@@ -2,7 +2,7 @@
   标题：         PublishProductDialog.vue
   功能：         上架数据产品弹窗
   说明：         按定价方式展示周期/次数/面议对应表单项，并上传交付方式说明文件
-  当前版本：     1.3
+  当前版本：     1.7
   创建信息：     Created by 纪计伟
   修改记录：
   修改人：        黄斌斌
@@ -11,6 +11,9 @@
     -  2026-09-22：模板下载改为调业务模板接口（status=1, configFileType=1）动态获取文件
     -  2026-10-13：取消「可用次数」字段，pricingUnit 调整至周期价格之后
     -  2026-10-28：周期价格输入与单次价格一致，失焦保留两位小数
+修改人：        沈鑫
+    -  2026-12-10：上架模式新增必填「关联连接器」下拉，数据源同工作台（/data-trade/connConnector/available）；表单位置调整到「交付方式说明文件」上方；提交字段名确定为 connectorNodeId；按 registerSource 区分（1=连接器登记，回显并禁用；2=业务侧登记，正常选择）
+    -  2026-12-11：连接器登记回显调整为直接用列表行 nodeId 赋值 connectorNodeId（同步、不依赖可用连接器列表匹配）；nodeId 为空时再走兜底匹配
  -->
 <template>
   <el-dialog
@@ -94,6 +97,24 @@
         </div>
       </el-form-item>
 
+      <!-- 关联连接器：仅上架模式展示且必填，位于交付方式说明文件上方；数据源与顶部工作台「选择连接器」一致 -->
+      <!-- registerSource=1 为连接器登记，回显登记时连接器并禁用选择；=2 为业务侧登记，正常下拉选择 -->
+      <el-form-item v-if="!isUpdateMode" label="关联连接器" prop="connectorNodeId">
+        <el-select
+          v-model="form.connectorNodeId"
+          class="connector-select"
+          placeholder="请选择关联连接器"
+          :clearable="!isConnectorRegistered"
+          :filterable="!isConnectorRegistered"
+          :disabled="isConnectorRegistered"
+          :loading="connectorLoading"
+          :no-data-text="connectorLoading ? '加载中...' : '暂无可用连接器'"
+        >
+          <el-option v-for="item in connectorOptions" :key="item.value" :label="item.label" :value="item.value" />
+        </el-select>
+        <div v-if="isConnectorRegistered" class="connector-hint">该产品由连接器登记，连接器不可修改</div>
+      </el-form-item>
+
       <el-form-item label="交付方式说明文件" prop="ossIds">
         <div class="delivery-file">
           <drag-file-upload
@@ -127,16 +148,33 @@ import { computed, nextTick, reactive, ref, watch } from 'vue';
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus';
 import type { TableRow } from '@/api/dataManagement/listingManagement/types';
 import { approveProductListing, updateDataProduct } from '@/api/dataManagement/listingManagement';
+import { listAvailableConnectors, normalizeAvailableConnectorList } from '@/api/connector/available';
 import { getBusinessTemplate } from '@/api/dataProperty/websiteManage';
 import type { WebsiteAgreementVO } from '@/api/dataProperty/websiteManage/types';
 
 /** 弹窗模式：上架 / 更新 */
 export type PublishDialogMode = 'publish' | 'update';
 
+/**
+ * 上架列表行：在 TableRow 基础上补充登记来源与连接器回显字段
+ * 说明：registerSource=1 为连接器登记（回显并禁用），=2 为业务侧登记（正常选择）
+ */
+type PublishProductRow = TableRow & {
+  /** 登记来源：1-连接器登记，2-业务侧登记 */
+  registerSource?: string | number;
+  /** 产品登记时关联的连接器（字段名以后端确认为准，依次尝试） */
+  connectorNodeId?: string | number;
+  connectorId?: string | number;
+  nodeId?: string | number;
+  connectorName?: string;
+};
+
 interface PublishForm {
   prodId: number;
   productName: string;
   prodNo: string;
+  /** 关联连接器 ID（提交字段名 connectorNodeId） */
+  connectorNodeId: string;
   pricingWay: string;
   pricingAmount: string;
   pricingUnit: string;
@@ -184,6 +222,7 @@ const createForm = (): PublishForm => ({
   prodId: 0,
   productName: '',
   prodNo: '',
+  connectorNodeId: '',
   pricingWay: '',
   pricingAmount: '',
   pricingUnit: '',
@@ -192,6 +231,62 @@ const createForm = (): PublishForm => ({
 });
 
 const form = reactive<PublishForm>(createForm());
+
+/** 关联连接器下拉选项（label=连接器名称，value=连接器主键） */
+const connectorOptions = ref<{ label: string; value: string }[]>([]);
+/** 关联连接器数据加载中 */
+const connectorLoading = ref(false);
+/** 当前产品是否由连接器登记（registerSource=1）：回显登记连接器并禁用下拉 */
+const isConnectorRegistered = ref(false);
+
+/**
+ * 从可用连接器选项中兜底匹配产品登记时的连接器
+ * 说明：仅当登记产品未返回 nodeId 时启用；匹配顺序：连接器 ID 字段（connectorNodeId / connectorId / nodeId）→ 连接器名称；无匹配且仅一个可用连接器时兜底选中
+ */
+const resolveEchoConnectorId = (row: PublishProductRow): string => {
+  const idCandidates = [row.connectorNodeId, row.connectorId, row.nodeId].filter((val) => val != null && val !== '');
+  for (const candidate of idCandidates) {
+    const matched = connectorOptions.value.find((item) => item.value === String(candidate));
+    if (matched) return matched.value;
+  }
+  if (row.connectorName) {
+    const matchedByName = connectorOptions.value.find((item) => item.label === row.connectorName);
+    if (matchedByName) return matchedByName.value;
+  }
+  return connectorOptions.value.length === 1 ? connectorOptions.value[0].value : '';
+};
+
+/**
+ * 拉取「关联连接器」下拉数据
+ * 说明：数据源与顶部工作台「选择连接器」保持一致，取当前用户可用连接器列表
+ * @param row 当前上架产品；连接器登记场景直接用其 nodeId 回显连接器节点
+ */
+const fetchConnectorOptions = async (row?: PublishProductRow) => {
+  connectorLoading.value = true;
+  try {
+    const res = await listAvailableConnectors();
+    // request 拦截器通常已解包为业务体；兼容 data / rows
+    const rows = normalizeAvailableConnectorList((res as any)?.data ?? res);
+    connectorOptions.value = rows
+      .map((item) => ({
+        label: item.connectorName || String(item.connectorId ?? ''),
+        value: item.connectorId != null ? String(item.connectorId) : ''
+      }))
+      .filter((item) => item.value !== '');
+    // 已在 open 中用 nodeId 同步回显；仅当未取到 nodeId 时才从可用连接器列表兜底匹配
+    if (row && isConnectorRegistered.value && !form.connectorNodeId) {
+      form.connectorNodeId = resolveEchoConnectorId(row);
+      if (!form.connectorNodeId) {
+        ElMessage.warning('未获取到该产品登记的连接器节点，请核对后重试');
+      }
+    }
+  } catch {
+    connectorOptions.value = [];
+    ElMessage.error('获取可用连接器失败，请稍后重试');
+  } finally {
+    connectorLoading.value = false;
+  }
+};
 
 /**
  * 金额格式化为两位小数；空值或非法值返回空字符串
@@ -245,6 +340,7 @@ const formRules = computed<FormRules<PublishForm>>(() => {
       ];
 
   return {
+    connectorNodeId: isUpdateMode.value ? [] : [{ required: true, message: '请选择关联连接器', trigger: 'change' }],
     pricingWay: [{ required: true, message: '请选择定价信息', trigger: 'change' }],
     pricingAmount: amountRules,
     pricingUnit: isPeriodPricing.value || isTimesPricing.value ? [{ required: true, message: '请选择计量单位', trigger: 'change' }] : [],
@@ -266,21 +362,32 @@ watch(
 
 const resetForm = () => {
   Object.assign(form, createForm());
+  connectorOptions.value = [];
+  isConnectorRegistered.value = false;
   nextTick(() => formRef.value?.clearValidate());
 };
 
 /**
  * 打开弹窗
- * @param row 列表行数据
+ * @param row 列表行数据（registerSource=1 时回显连接器并禁用下拉）
  * @param mode publish=上架，update=更新
  */
-const open = async (row: TableRow, mode: PublishDialogMode = 'publish') => {
+const open = async (row: PublishProductRow, mode: PublishDialogMode = 'publish') => {
   resetForm();
   dialogMode.value = mode;
   form.prodId = row.prodId;
   form.productName = row.productName;
   form.prodNo = row.prodNo;
+  // 连接器登记的产品：直接用登记时的 nodeId 回显 connectorNodeId，且禁止修改；业务侧登记（含空值）正常选择
+  isConnectorRegistered.value = !isUpdateMode.value && String(row.registerSource ?? '') === '1';
+  if (isConnectorRegistered.value && row.nodeId != null && row.nodeId !== '') {
+    form.connectorNodeId = String(row.nodeId);
+  }
   visible.value = true;
+  // 关联连接器仅上架模式需要，打开时再拉取可用列表
+  if (!isUpdateMode.value) {
+    fetchConnectorOptions(row);
+  }
 };
 
 const handleClose = () => {
@@ -368,6 +475,9 @@ const buildSubmitPayload = () => {
   if (isUpdateMode.value) {
     payload.changeDescription = form.changeDescription;
     payload.prodNo = form.prodNo;
+  } else {
+    // 关联连接器：提交字段名为 connectorNodeId
+    payload.connectorNodeId = form.connectorNodeId;
   }
 
   return payload;
@@ -506,6 +616,19 @@ defineExpose({ open });
     min-height: 32px;
     box-sizing: border-box;
   }
+}
+
+/* 关联连接器下拉：与其它表单项等宽 */
+.connector-select {
+  width: 100%;
+}
+
+/* 连接器登记场景：说明下拉为何不可编辑 */
+.connector-hint {
+  margin-top: 4px;
+  color: #909399;
+  font-size: 12px;
+  line-height: 18px;
 }
 
 .usage-count-item {

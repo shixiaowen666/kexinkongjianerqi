@@ -16,7 +16,7 @@
     - 2026-12-13：阶段 2 UI 改版（W5 R6）：墨刀 P10 版式；详情抽屉 → 居中弹窗；跟进 → 独立弹窗；el-tag → ts-tag；去写死颜色
 -->
 <template>
-  <div class="ts-page list-page">
+  <div class="form-label-full ts-page list-page">
     <div class="ts-page-head page-head">
       
       <div class="ts-page-head__extra">
@@ -87,39 +87,39 @@
 
       <el-table v-loading="loading" :data="rows" class="ts-table" :row-class-name="rowClass" @sort-change="onSortChange">
         <el-table-column prop="clueNo" label="线索编号" width="160" />
-        <el-table-column label="线索名称" min-width="220">
+        <el-table-column label="线索名称" min-width="190">
           <template #default="{ row }">
-            <b class="link ts-cell-title" @click="openDetail(row)">{{ row.clueName }}</b>
+            <b class="link ts-cell-title ts-cell-title--wrap2" @click="openDetail(row)">{{ row.clueName }}</b>
             <span class="ts-cell-sub">{{ row.customerName }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="行业" width="100">
+        <el-table-column label="行业" width="90">
           <template #default="{ row }"><span class="ts-tag ts-tag--grey">{{ row.industryName || '—' }}</span></template>
         </el-table-column>
-        <el-table-column label="来源渠道" width="120">
+        <el-table-column label="来源渠道" width="105">
           <template #default="{ row }">
             {{ dictLabel(ts_clue_source, row.clueSource) }}
             <span v-if="row.referrerPartnerName" class="ts-cell-sub">{{ row.referrerPartnerName }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="联系人" width="130">
+        <el-table-column label="联系人" width="120">
           <template #default="{ row }">{{ row.contactName }}<span class="ts-cell-sub">{{ row.contactPhone }}</span></template>
         </el-table-column>
-        <el-table-column label="负责人" width="110">
+        <el-table-column label="负责人" width="100">
           <template #default="{ row }">{{ row.ownerName }}<span class="ts-cell-sub">{{ row.ownerDeptName || '' }}</span></template>
         </el-table-column>
-        <el-table-column prop="clueStatus" label="状态" width="100" sortable="custom">
+        <el-table-column prop="clueStatus" label="状态" width="90" sortable="custom">
           <template #default="{ row }"><span :class="pillClass(row.clueStatus)">{{ dictLabel(ts_clue_status, row.clueStatus) }}</span></template>
         </el-table-column>
-        <el-table-column prop="clueLevel" label="可靠度" width="80" align="center" sortable="custom">
+        <el-table-column prop="clueLevel" label="可靠度" width="96" align="center" sortable="custom">
           <template #default="{ row }"><span class="ts-tag" :class="levelClass(row.clueLevel)">{{ row.clueLevel }}</span></template>
         </el-table-column>
-        <el-table-column prop="budget" label="预算(元)" width="110" align="right" sortable="custom"><template #default="{ row }">{{ fmtAmount(row.budget) }}</template></el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="110" sortable="custom"><template #default="{ row }">{{ fmtDate(row.createTime) }}</template></el-table-column>
-        <el-table-column prop="lastFollowTime" label="最近动态" min-width="170" sortable="custom">
+        <el-table-column prop="budget" label="预算(元)" width="100" align="right" sortable="custom"><template #default="{ row }">{{ fmtAmount(row.budget) }}</template></el-table-column>
+        <el-table-column prop="createTime" label="创建时间" width="106" sortable="custom"><template #default="{ row }">{{ fmtDate(row.createTime) }}</template></el-table-column>
+        <el-table-column prop="lastFollowTime" label="最近动态" min-width="175" sortable="custom">
           <template #default="{ row }">
             <span :class="overdueClass(row.overdueLevel)">{{ row.followCount }} 次跟进 · {{ row.idleDays }} 天未跟进</span>
-            <span class="ts-cell-sub">{{ fmtTime(row.lastFollowTime) || '尚未跟进' }}</span>
+            <span class="ts-cell-sub">{{ row.lastFollowTime ? fmtTime(row.lastFollowTime) : '尚未跟进' }}</span>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="150" fixed="right">
@@ -137,7 +137,7 @@
 
 
     <!-- 登记 / 编辑（089） -->
-    <el-dialog v-model="form.visible" :title="form.data.clueId ? '编辑线索' : '登记线索'" class="ts-dialog ts-dialog--md" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="form.visible" :title="form.data.clueId ? '编辑线索' : '登记线索'" class="form-label-full ts-dialog ts-dialog--md" align-center destroy-on-close append-to-body>
       <el-form ref="formRef" :model="form.data" :rules="rules" label-position="top">
         <el-row :gutter="16">
           <el-col :span="12"><el-form-item label="线索名称" prop="clueName"><el-input v-model="form.data.clueName" maxlength="60" placeholder="如：煤炭产量运销数据平台建设需求" /></el-form-item></el-col>
@@ -176,7 +176,7 @@
     </el-dialog>
 
     <!-- 详情（090） -->
-    <el-dialog v-model="detail.visible" class="ts-dialog ts-dialog--lg clue-detail-dialog" align-center destroy-on-close>
+    <el-dialog v-model="detail.visible" class="form-label-full ts-dialog ts-dialog--lg clue-detail-dialog" align-center destroy-on-close>
       <template #header>
         <span class="el-dialog__title">线索详情<template v-if="detail.data"> · {{ detail.data.clueName }} · {{ detail.data.clueNo }}</template></span>
       </template>
@@ -249,7 +249,7 @@
     </el-dialog>
 
     <!-- 跟进（091） -->
-    <el-dialog v-model="follow.visible" class="ts-dialog ts-dialog--md follow-card" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="follow.visible" class="form-label-full ts-dialog ts-dialog--md follow-card" align-center destroy-on-close append-to-body>
       <template #header><span class="el-dialog__title">线索跟进<template v-if="detail.data"> · {{ detail.data.clueNo }}</template></span></template>
       <div v-if="detail.data" class="ts-desc mb-4">
         <div class="ts-desc__item"><div class="ts-desc__label">线索名称</div><div class="ts-desc__value">{{ detail.data.clueName }}</div></div>
@@ -276,7 +276,7 @@
     </el-dialog>
 
     <!-- 转商机（092） -->
-    <el-dialog v-model="convert.visible" title="转为商机" class="ts-dialog ts-dialog--md" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="convert.visible" title="转为商机" class="form-label-full ts-dialog ts-dialog--md" align-center destroy-on-close append-to-body>
       <div class="ts-desc mb-4">
         <div class="ts-desc__item"><div class="ts-desc__label">线索名称</div><div class="ts-desc__value">{{ convert.src?.clueName }}</div></div>
         <div class="ts-desc__item"><div class="ts-desc__label">提出方</div><div class="ts-desc__value">{{ convert.src?.customerName }}</div></div>
@@ -306,7 +306,7 @@
     </el-dialog>
 
     <!-- 失效 -->
-    <el-dialog v-model="invalid.visible" title="标记失效" class="ts-dialog ts-dialog--sm" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="invalid.visible" title="标记失效" class="form-label-full ts-dialog ts-dialog--sm" align-center destroy-on-close append-to-body>
       <el-form ref="invalidRef" :model="invalid.data" :rules="{ invalidReason: [{ required: true, message: '请填写失效原因', trigger: 'blur' }] }" label-position="top">
         <el-form-item label="失效原因" prop="invalidReason"><el-input v-model="invalid.data.invalidReason" type="textarea" :rows="3" maxlength="500" show-word-limit placeholder="如：客户预算取消 / 需求不匹配 / 联系不上" /></el-form-item>
       </el-form>
@@ -317,7 +317,7 @@
     </el-dialog>
 
     <!-- 改派 -->
-    <el-dialog v-model="reassign.visible" title="改派负责人" class="ts-dialog ts-dialog--sm" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="reassign.visible" title="改派负责人" class="form-label-full ts-dialog ts-dialog--sm" align-center destroy-on-close append-to-body>
       <el-form label-position="top">
         <el-form-item label="新负责人">
           <el-select v-model="reassign.ownerUserId" filterable remote :remote-method="searchUsers" :loading="userLoading" placeholder="输入姓名搜索" style="width: 100%">

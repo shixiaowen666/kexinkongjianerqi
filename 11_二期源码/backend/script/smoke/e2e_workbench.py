@@ -6,7 +6,7 @@
   ts_admin 登录 → /space-admin/workbench（指标卡 7 / 趋势图 / 待办 / 切周期 30D）→ /eco-admin/workbench（指标 9 / scope 标签 / 切 YEAR）
   → ts_manager3 登录 → 空间工作台（本人空间 1003）→ 生态工作台（SELF）。
   每步截图到 shots/，收集 console error / 页面异常 / 失败请求，任一出现即判失败。
-用法：python3 e2e_workbench.py [--base http://localhost:5177] [--redis-pwd CHANGE_ME_PASSWORD]
+用法：python3 e2e_workbench.py [--base http://localhost:5177] [--redis-pwd trustspace123]
 版本：v2.0.0-m1   创建：AI研发   日期：2026-12-11
 """
 import argparse, os, sys
@@ -21,7 +21,7 @@ def wait_cards(page, n, timeout=15000):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--base', default='http://localhost:5177')
-    ap.add_argument('--redis-pwd', default='CHANGE_ME_PASSWORD')
+    ap.add_argument('--redis-pwd', default='trustspace123')
     a = ap.parse_args()
     os.makedirs(g.SHOTS, exist_ok=True)
     steps = 0

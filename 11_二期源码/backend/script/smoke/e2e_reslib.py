@@ -8,7 +8,7 @@
     P10 /space-admin/reslib/product（卡片 ≥1）→ P11 抽屉（场景/案例 tab）→ 切换热度标签 HOT → 还原
     P12 /space-admin/reslib/solution（表格）→ 新建草稿 → P13 详情抽屉 → 发布 → 下架 → 关闭
   每步截图到 shots/，收集 console error / 页面异常 / 失败请求（4xx/5xx），任一出现即判失败。
-用法：python3 e2e_reslib.py [--base http://localhost:5177] [--redis-pwd CHANGE_ME_PASSWORD]
+用法：python3 e2e_reslib.py [--base http://localhost:5177] [--redis-pwd trustspace123]
 版本：v2.0.0-m1   创建：AI研发   日期：2026-12-11
 """
 import argparse, os, sys, time
@@ -29,7 +29,7 @@ def drawer(page):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--base', default='http://localhost:5177')
-    ap.add_argument('--redis-pwd', default='CHANGE_ME_PASSWORD')
+    ap.add_argument('--redis-pwd', default='trustspace123')
     a = ap.parse_args()
     os.makedirs(g.SHOTS, exist_ok=True)
     steps = 0

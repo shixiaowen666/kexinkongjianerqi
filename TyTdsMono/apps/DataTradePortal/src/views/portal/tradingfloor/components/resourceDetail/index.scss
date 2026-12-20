@@ -1,8 +1,21 @@
+/**
+ * 标题：         index.scss
+ * 功能：         资源详情样式
+ * 说明：         本次改动：硬编码蓝色统一替换为门户品牌紫，浅蓝背景/边框/文字色统一替换为门户浅紫
+ * 当前版本：     1.1
+ * 创建人：       原作者未标注
+ * 创建信息：     Created on 未知
+ * 修改记录：
+ * 修改人：       沈鑫
+ *   -  2026-12-15：创建：文件信息块；硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）；浅蓝背景/边框/文字色统一替换为门户浅紫（如 #e8f3ff 类）
+ *   -  2026-12-16：detail-header 改为 main + aside 两栏布局；新增登记证书缩略图与进入数商主页按钮样式，与产品详情对齐；描述限制最多两行超出省略，高度固定为两行（2 × 28.8px）；右侧证书区加宽至 285px，底部负边距收至 8px 避免超出左侧内容高度
+ *   -  2026-12-17：资源详情证书缩略图放大并固定高度约 350px，与产品详情当前渲染尺寸一致（产品详情样式未改动）；取消证书底色、边框与悬浮阴影，内部 PdfToImage 背景一并透明；下方详情信息区与产品详情对齐：信息标题改为浅灰底圆角 + 左侧竖条，信息网格改 3 列 / gap 16px 80px / 去底色圆角，标签改常规 #262626、值改加粗 #404040，响应式断点统一为 992px；详情信息区上边距由 24px 调为 6px（padding: 6px 24px 24px），与产品详情保持一致；「进入数商主页」按钮移至左侧主内容区，与操作按钮并排展示（宽度按内容自适应，尺寸对齐 action-btn）；右侧证书区加宽至 380px，证书按原始宽高比 892×1263 自适应高度，消除 contain 上下留白
+ */
 .resource-detail {
   flex: 1;
   box-sizing: border-box;
   padding: 28px 24px 40px;
-  background: #f3f6fb;
+  background: #f8f5fe;
 }
 
 .resource-detail__inner {
@@ -12,15 +25,21 @@
 }
 
 .detail-header {
+  display: flex;
+  gap: 24px;
   padding: 24px;
   margin-bottom: 20px;
   border-radius: 12px;
   background: #ffffff;
 
+  &__main {
+    flex: 1;
+    min-width: 0;
+  }
+
   &__top {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 16px;
     margin-bottom: 24px;
   }
@@ -52,21 +71,62 @@
     color: #8c8c8c;
   }
 
-  &__merchant-btn {
+  &__aside {
     flex-shrink: 0;
-    height: 36px;
-    padding: 0 16px;
-    border: 1px solid #177fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    /* 宽度加大，证书展示更充分 */
+    width: 320px;
+    /* 按钮移至左侧后右侧仅剩证书，按证书自身高度展示，不再拉伸撑满 */
+    align-self: flex-start;
+    background: none;
+    margin-bottom: 0;
+  }
+
+  &__cert {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    /* 证书原始尺寸 892 × 1263，按宽高比自适应高度，避免 contain 上下留白 */
+    aspect-ratio: 892 / 1263;
+    height: auto;
+    padding: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+
+    /* 证书透明展示，连带去掉 PdfToImage 自身底色 */
+    :deep(.pdf-to-image) {
+      background: transparent;
+    }
+  }
+
+  /* 操作按钮组：进入数商主页与售前咨询并排展示 */
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  &__merchant-btn {
+    /* 与左侧操作按钮并排，宽度按内容自适应，尺寸与 action-btn 对齐 */
+    height: 40px;
+    padding: 0 24px;
+    border: 1px solid #7c32ae;
     border-radius: 8px;
     background: #ffffff;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 500;
-    color: #177fff;
+    color: #7c32ae;
     cursor: pointer;
     transition: all 0.2s;
 
     &:hover {
-      background: #ebf3ff;
+      background: #f5f0fd;
     }
   }
 
@@ -84,6 +144,13 @@
     font-weight: 400;
     color: #595959;
     line-height: 1.8;
+    /* 描述最多展示两行，超出省略；高度固定为两行（2 × 28.8px） */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    height: 57.6px;
+    overflow: hidden;
   }
 }
 
@@ -100,41 +167,45 @@
   transition: all 0.2s;
 
   &--primary {
-    border-color: #177fff;
-    background: #177fff;
+    border-color: #7c32ae;
+    background: #7c32ae;
     color: #ffffff;
 
     &:hover {
-      background: #0f6fe0;
-      border-color: #0f6fe0;
+      background: #5629cb;
+      border-color: #5629cb;
     }
   }
 }
 
 .detail-section {
-  padding: 24px;
+  /* 上边距改为 6px，与产品详情信息区（padding: 6px 24px 24px）保持一致 */
+  padding: 6px 24px 24px;
   margin-bottom: 20px;
   border-radius: 12px;
   background: #ffffff;
 
   &__title {
     position: relative;
-    margin: 20px 0 20px;
-    padding-left: 12px;
+    margin: 20px 0;
     font-size: 20px;
     font-weight: 600;
     color: #262626;
     line-height: 1.4;
+    /* 与产品详情信息标题一致：浅灰底、圆角、内部左侧竖条 */
+    background: #fafafa;
+    padding: 11px 30px;
+    border-radius: 8px;
 
     &::before {
       content: '';
       position: absolute;
-      left: 0;
+      left: 16px;
       top: 50%;
       width: 4px;
       height: 18px;
       border-radius: 2px;
-      background: #177fff;
+      background: #7c32ae;
       transform: translateY(-50%);
     }
   }
@@ -148,13 +219,12 @@
   }
 }
 
+/* 与产品详情信息区保持一致：3 列、16px 行距 / 80px 列距，仅内边距，无底色与圆角 */
 .info-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 20px 32px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px 80px;
   padding: 12px;
-  border-radius: 8px;
-  background: #fafafa;
 }
 
 .info-row {
@@ -167,8 +237,8 @@
   &__label {
     flex-shrink: 0;
     font-size: 14px;
-    font-weight: 600;
-    color: #404040;
+    font-weight: 400;
+    color: #262626;
   }
 
   &__value {
@@ -178,8 +248,8 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: 14px;
-    font-weight: 400;
-    color: #262626;
+    font-weight: 600;
+    color: #404040;
   }
 }
 
@@ -219,9 +289,19 @@
   }
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 992px) {
+  .detail-header {
+    flex-direction: column;
+
+    &__aside {
+      width: 100%;
+    }
+  }
+
+  /* 与产品详情一致：窄屏下信息网格单列展示 */
   .info-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
+    gap: 16px;
   }
 }
 
@@ -231,9 +311,5 @@
       flex-direction: column;
       align-items: flex-start;
     }
-  }
-
-  .info-grid {
-    grid-template-columns: minmax(0, 1fr);
   }
 }

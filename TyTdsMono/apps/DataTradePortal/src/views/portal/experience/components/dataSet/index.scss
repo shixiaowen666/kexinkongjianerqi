@@ -1,10 +1,21 @@
+/**
+ * 标题：         index.scss
+ * 功能：         数据集体验区样式
+ * 说明：         本次改动：硬编码蓝色统一替换为门户品牌紫，浅蓝背景/边框/文字色统一替换为门户浅紫
+ * 当前版本：     1.0
+ * 创建人：       原作者未标注
+ * 创建信息：     Created on 未知
+ * 修改记录：
+ * 修改人：       沈鑫
+ *   -  2026-12-15：创建：文件信息块；硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）；浅蓝背景/边框/文字色统一替换为门户浅紫（如 #e8f3ff 类）
+ */
 .data-set {
   box-sizing: border-box;
   width: 100%;
   min-height: 100%;
   flex: 1;
   padding: 24px 24px 64px;
-  background: #f5f8fd;
+  background: #f8f5fe;
 }
 
 .data-set__inner {
@@ -39,8 +50,8 @@
     border-color 0.2s;
 
   &:hover {
-    color: #1677ff;
-    border-color: #1677ff;
+    color: #7c32ae;
+    border-color: #7c32ae;
   }
 }
 
@@ -57,7 +68,7 @@
   cursor: pointer;
 
   &:hover {
-    color: #1677ff;
+    color: #7c32ae;
   }
 }
 
@@ -279,19 +290,19 @@
   width: 100%;
   height: 40px;
   margin-top: auto;
-  border: 1px solid #91caff;
+  border: 1px solid #c9a8e2;
   border-radius: 20px;
   background: #ffffff;
   font-size: 14px;
-  color: #1677ff;
+  color: #7c32ae;
   cursor: pointer;
   transition:
     background-color 0.2s,
     border-color 0.2s;
 
   &:hover {
-    background: #e8f3ff;
-    border-color: #1677ff;
+    background: #f5f0fd;
+    border-color: #7c32ae;
   }
 }
 
@@ -302,16 +313,16 @@
 .preview-table {
   width: 100%;
   margin-bottom: 16px;
-  --el-table-border-color: #eef2f8;
-  --el-table-header-bg-color: #eef5ff;
-  --el-table-row-hover-bg-color: #f7faff;
+  --el-table-border-color: #f8f5fe;
+  --el-table-header-bg-color: #f5f0fd;
+  --el-table-row-hover-bg-color: #f8f5fe;
 
   :deep(.el-table__inner-wrapper::before) {
     display: none;
   }
 
   :deep(.el-table__header th) {
-    background: #eef5ff;
+    background: #f5f0fd;
     color: #1a2b4b;
     font-weight: 600;
     font-size: 13px;
@@ -323,7 +334,7 @@
     height: 48px;
     color: #1a2b4b;
     font-size: 13px;
-    border-bottom: 1px solid #eef2f8;
+    border-bottom: 1px solid #f8f5fe;
   }
 
   :deep(.el-table__body tr:last-child td) {
@@ -343,8 +354,8 @@
   line-height: 24px;
 
   &--sunny {
-    color: #1677ff;
-    background: #e8f3ff;
+    color: #7c32ae;
+    background: #f5f0fd;
   }
 
   &--cloudy {
@@ -440,7 +451,7 @@
 
 .feedback-card__title-icon {
   font-size: 18px;
-  color: #1677ff;
+  color: #7c32ae;
 }
 
 .feedback-card__hint {
@@ -502,8 +513,8 @@
 
 .feedback-box__textarea {
   :deep(.el-textarea__inner) {
-    background: #edf5ff;
-    border-color: #d6e8ff;
+    background: #f5f0fd;
+    border-color: #e9dcf4;
     box-shadow: none;
   }
 }
@@ -541,7 +552,7 @@
 
   &--primary {
     border: none;
-    background: #1677ff;
+    background: #7c32ae;
     color: #ffffff;
 
     &:hover {

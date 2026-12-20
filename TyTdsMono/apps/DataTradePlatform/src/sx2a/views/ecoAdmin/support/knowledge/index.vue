@@ -17,7 +17,7 @@
     - 2026-12-14：R8 收尾 UA-31（部分）：LIKE 实现说明标签标记 ts-tip-bar--dev（交付版隐藏）
 -->
 <template>
-  <div class="ts-page list-page">
+  <div class="form-label-full ts-page list-page">
     <div class="ts-page-head page-head">
       
       <div class="ts-page-head__extra">
@@ -68,7 +68,7 @@
               <template #default="{ row }">
                 <div class="flex items-center gap-2">
                   <span v-if="row.topFlag === '1'" class="ts-tag ts-tag--warning">置顶</span>
-                  <b class="link ts-cell-title" @click="openDetail(row)">{{ row.title }}</b>
+                  <b class="link ts-cell-title ts-cell-title--wrap2 kn-title" @click="openDetail(row)">{{ row.title }}</b>
                 </div>
                 <span v-if="row.summary" class="ts-cell-sub ellipsis-1">{{ row.summary }}</span>
               </template>
@@ -83,7 +83,7 @@
             <el-table-column label="状态" width="90">
               <template #default="{ row }"><span :class="pillClass(row.publishStatus)">{{ row.publishStatus === 'PUBLISHED' ? '已发布' : '草稿' }}</span></template>
             </el-table-column>
-            <el-table-column label="操作" width="170" fixed="right">
+            <el-table-column label="操作" width="214" fixed="right">
               <template #default="{ row }">
                 <div class="ts-ops">
                   <el-button link type="primary" @click="openDetail(row)">阅读</el-button>
@@ -183,6 +183,7 @@ onMounted(async () => {
 </script>
 
 <style lang="scss" scoped>
+.kn-title { flex: 1; min-width: 0; }
 // 检索行：输入 + 按钮 + 状态筛选横排；右侧灰提示
 // R10 UA-31：搜索行左对齐（原 space-between 把 LIKE 说明顶到右端、整行像居中）；控件统一 32 高
 .search-row { display: flex; align-items: center; justify-content: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }

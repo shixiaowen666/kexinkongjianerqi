@@ -8,7 +8,7 @@
   → P22 专题切换 + 导出 Excel 下载（文件非空）→ P23 修改目标后达成率变化 → P21 手动重算后指标刷新
   → ts_manager2 登录 P21 只能看本空间（无「全部空间」选项，空间下拉只含成员空间）。
   每步截图到 shots/w6/，收集 console error / 页面异常 / 失败请求（/dev-api/），任一出现即判失败。
-用法：python3 e2e_w6_analysis.py [--base http://localhost:5177] [--redis-pwd CHANGE_ME_PASSWORD]
+用法：python3 e2e_w6_analysis.py [--base http://localhost:5177] [--redis-pwd trustspace123]
 前置：前端 dev server(5177) 与后端(8080) 已启动；验证码通过 redis-cli 直读。
 注意：管理端 Layout 常驻一个隐藏 el-drawer（设置面板），业务抽屉用 filter(has_text=…) 定位；/auth/code 限流 10 次/分钟，
       两次登录之间等待 60s；脚本结束会把本次修改的目标值改回原值（自清理）。
@@ -102,7 +102,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--base', default='http://localhost:5177')
     ap.add_argument('--api', default=os.environ.get('TS_BASE', 'http://localhost:8080'))
-    ap.add_argument('--redis-pwd', default=os.environ.get('TS_REDIS_PASSWORD', 'CHANGE_ME_PASSWORD'))
+    ap.add_argument('--redis-pwd', default=os.environ.get('TS_REDIS_PASSWORD', 'trustspace123'))
     a = ap.parse_args()
     restore = {}
 

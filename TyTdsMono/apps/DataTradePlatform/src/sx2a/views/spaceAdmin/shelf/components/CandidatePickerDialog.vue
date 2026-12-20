@@ -16,7 +16,7 @@
 <template>
   <el-dialog
     :model-value="modelValue"
-    class="ts-dialog ts-dialog--xl shelf-picker-dialog"
+    class="form-label-full ts-dialog ts-dialog--xl shelf-picker-dialog"
     align-center
     destroy-on-close
     append-to-body
@@ -110,6 +110,7 @@
 </template>
 
 <script setup lang="ts" name="ShelfCandidatePickerDialog">
+import FileUpload from '@sx2a/components/FileUpload.vue';
 import { useDict as sx2aUseDict } from '@sx2a/utils/dict';
 import { listShelfCandidates, submitShelfApply } from '@sx2a/api/trustspace/shelf';
 import type { ShelfObjType, TsShelfCandidateQuery, TsShelfCandidateVo } from '@sx2a/api/trustspace/shelf/types';

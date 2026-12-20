@@ -15,7 +15,7 @@
     - 2026-12-13：阶段 2 UI 改版 R6（W1，仅版式）
 -->
 <template>
-  <div class="ts-page list-page">
+  <div class="form-label-full ts-page list-page">
     <div class="ts-page-head page-head">
       
       <div class="ts-page-head__extra">
@@ -100,7 +100,7 @@
         <el-table-column label="门户" width="90">
           <template #default="{ row }"><span class="ts-tag" :class="row.progressPortal === '1' ? '' : 'ts-tag--grey'">{{ row.progressPortal === '1' ? '已开通' : '未开通' }}</span></template>
         </el-table-column>
-        <el-table-column label="操作" width="230" fixed="right">
+        <el-table-column label="操作" width="270" fixed="right">
           <template #default="{ row }">
             <div class="ts-ops">
               <el-button type="primary" link @click="openDetail(row)">详情</el-button>
@@ -116,7 +116,7 @@
 
 
     <!-- 子空间详情（墨刀 003）：ts-dialog--lg + ts-desc -->
-    <el-dialog v-model="detail.visible" class="ts-dialog ts-dialog--lg space-detail-dialog" align-center destroy-on-close>
+    <el-dialog v-model="detail.visible" class="form-label-full ts-dialog ts-dialog--lg space-detail-dialog" align-center destroy-on-close>
       <template #header><span class="el-dialog__title">子空间详情 · {{ detail.data?.spaceName || '' }}</span></template>
       <template v-if="detail.data">
         <div class="ts-desc">

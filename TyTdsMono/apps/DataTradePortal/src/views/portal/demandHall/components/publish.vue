@@ -9,6 +9,8 @@
     -  2026-06-27：[修改内容]
     -  2026-08-04：补充材料改用 DragFileUpload 公共组件
               CodeBuddy - 2026-09-23：需求方邮箱增加格式校验（非必填，填写时校验）
+  修改人：       沈鑫
+              CodeBuddy -  2026-12-15：硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）；浅蓝背景/边框/文字色统一替换为门户浅紫（如 #e8f3ff 类）
  -->
 <template>
   <div class="demand-publish">
@@ -68,7 +70,7 @@
             <el-form-item label="需求描述" prop="demandDescribe">
               <el-input v-model="form.demandDescribe" type="textarea" :rows="4" placeholder="请输入需求描述" maxlength="128" show-word-limit />
             </el-form-item>
-            <el-form-item label="需求截至时间" prop="deadlineType" required class="budget-form-item">
+            <el-form-item label="需求截止时间" prop="deadlineType" required class="budget-form-item">
               <div class="budget-options">
                 <el-checkbox :model-value="form.deadlineType === 'longTerm'" @click.prevent="handleDeadlineTypeChange('longTerm')">
                   长期有效
@@ -332,7 +334,7 @@ const validateDeadlineType = (_rule: unknown, _value: unknown, callback: (error?
     return;
   }
   if (form.deadlineType === 'custom' && !form.demandDeadline) {
-    callback(new Error('请选择需求截至时间'));
+    callback(new Error('请选择需求截止时间'));
     return;
   }
   callback();
@@ -369,7 +371,7 @@ const rules: FormRules = {
   ]
 };
 
-// 截至时间不能选择当前时间之前的时间
+// 截止时间不能选择当前时间之前的时间
 const disabledDate = (date: Date) => date.getTime() < Date.now() - 86400000;
 
 // 发布需求
@@ -404,7 +406,7 @@ const handleCancel = () => {
   width: 100%;
   box-sizing: border-box;
   padding: 53px 24px 24px;
-  background: #f3f6fb;
+  background: #f8f5fe;
 }
 
 .demand-publish__inner {
@@ -440,7 +442,7 @@ const handleCancel = () => {
       width: 4px;
       height: 18px;
       border-radius: 2px;
-      background: #177fff;
+      background: #7c32ae;
     }
   }
 }
@@ -558,27 +560,27 @@ const handleCancel = () => {
   min-width: 120px;
   height: 44px;
   padding: 0 32px;
-  border: 1px solid #177fff;
+  border: 1px solid #7c32ae;
   border-radius: 8px;
   background: #ffffff;
   font-weight: 500;
   font-size: 16px;
-  color: #177fff;
+  color: #7c32ae;
   cursor: pointer;
   transition: all 0.2s;
 
   &:hover {
-    background: #f0f7ff;
+    background: #f5f0fd;
   }
 
   &--primary {
-    border-color: #177fff;
-    background: #177fff;
+    border-color: #7c32ae;
+    background: #7c32ae;
     color: #ffffff;
 
     &:hover {
-      background: #0f6fe0;
-      border-color: #0f6fe0;
+      background: #5629cb;
+      border-color: #5629cb;
       color: #ffffff;
     }
   }

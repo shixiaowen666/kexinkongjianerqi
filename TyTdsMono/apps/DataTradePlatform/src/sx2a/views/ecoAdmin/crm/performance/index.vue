@@ -16,7 +16,7 @@
 -->
 <template>
   <!-- R8-C3 UA-34：去 list-page（不再被 AppMain 内滚规则拉伸 table-card，2 行表后不留 300px 空白） -->
-  <div class="ts-page perf-page">
+  <div class="form-label-full ts-page perf-page">
     <div class="ts-page-head page-head">
       
       <div class="ts-page-head__extra query-card head-filter">
@@ -102,20 +102,20 @@
             </span>
           </template>
         </el-table-column>
-        <el-table-column v-if="tab === 'team'" prop="memberCount" label="团队人数" width="90" align="right" sortable />
-        <el-table-column prop="clueCount" label="线索数" width="80" align="right" sortable />
-        <el-table-column prop="oppCount" label="商机数" width="80" align="right" sortable />
-        <el-table-column prop="wonCount" label="赢单数" width="80" align="right" sortable />
+        <el-table-column v-if="tab === 'team'" prop="memberCount" label="团队人数" width="110" align="right" sortable />
+        <el-table-column prop="clueCount" label="线索数" width="96" align="right" sortable />
+        <el-table-column prop="oppCount" label="商机数" width="96" align="right" sortable />
+        <el-table-column prop="wonCount" label="赢单数" width="96" align="right" sortable />
         <el-table-column label="线索→商机转化率" width="150">
           <template #default="{ row }"><div class="rate-cell"><el-progress :percentage="Math.min(100, Number(row.convertRate || 0))" :stroke-width="8" :show-text="false" /><span>{{ pct(row.convertRate) }}</span></div></template>
         </el-table-column>
         <el-table-column v-if="tab === 'channel'" label="商机→赢单" width="140">
           <template #default="{ row }"><div class="rate-cell"><el-progress :percentage="Math.min(100, Number(row.winRate || 0))" :stroke-width="8" :show-text="false" :color="successColor" /><span>{{ pct(row.winRate) }}</span></div></template>
         </el-table-column>
-        <el-table-column prop="signAmount" label="成交金额（元）" width="140" align="right" sortable><template #default="{ row }"><b>{{ fmtAmount(row.signAmount) }}</b></template></el-table-column>
-        <el-table-column label="环比上期" width="100" align="right"><template #default="{ row }"><span class="ts-tag" :class="ratioTag(row.ratio)">{{ ratioText(row.ratio) }}</span></template></el-table-column>
-        <el-table-column v-if="tab === 'team'" prop="perCapita" label="人均产出（元）" width="130" align="right" sortable><template #default="{ row }">{{ fmtAmount(row.perCapita) }}</template></el-table-column>
-        <el-table-column prop="avgCycleDays" label="平均周期（天）" width="120" align="right" sortable><template #default="{ row }">{{ row.avgCycleDays ?? '—' }}</template></el-table-column>
+        <el-table-column prop="signAmount" label="成交金额（元）" width="150" align="right" sortable><template #default="{ row }"><b>{{ fmtAmount(row.signAmount) }}</b></template></el-table-column>
+        <el-table-column label="环比上期" width="110" align="right"><template #default="{ row }"><span class="ts-tag" :class="ratioTag(row.ratio)">{{ ratioText(row.ratio) }}</span></template></el-table-column>
+        <el-table-column v-if="tab === 'team'" prop="perCapita" label="人均产出（元）" width="150" align="right" sortable><template #default="{ row }">{{ fmtAmount(row.perCapita) }}</template></el-table-column>
+        <el-table-column prop="avgCycleDays" label="平均周期（天）" width="150" align="right" sortable><template #default="{ row }">{{ row.avgCycleDays ?? '—' }}</template></el-table-column>
         <template v-if="tab === 'team' && target">
           <el-table-column label="目标（元）" width="120" align="right"><template #default="{ row }">{{ fmtAmount(row.targetAmount) }}</template></el-table-column>
           <el-table-column label="差额（元）" width="120" align="right">

@@ -9,7 +9,7 @@
   → P04 需求洞察（摘要 / 排行 / 图表 / 供需缺口）→ P05 画像（列表 / 详情 / 查看完整留痕 / 刷新）→ P12 团队/渠道 Tab
   → P13 行业下钻 URL 带 industryCodes → P16 导出 Excel 非空 → P24 删除任务（二次确认）。PDF 下载后用 pypdf 抽中文断言。
   每步截图到 shots/w7/，收集 console error / 页面异常 / 失败请求，任一出现即判失败；结束清理本次创建的任务。
-用法：python3 e2e_w7_report.py [--base http://localhost:5177] [--redis-pwd CHANGE_ME_PASSWORD]
+用法：python3 e2e_w7_report.py [--base http://localhost:5177] [--redis-pwd trustspace123]
 前置：前端 dev server(5177) 与后端(8080) 已启动；验证码通过 redis-cli 直读。连跑多套 E2E 注意 /auth/code 限流（每分钟 10 次）。
 
 版本：v2.0.0-m4   创建：AI研发(W7)   日期：2026-12-12
@@ -38,7 +38,7 @@ def shot(page, name):
 
 
 def sql(q):
-    env = dict(os.environ, PGPASSWORD=os.environ.get('TS_DB_PASSWORD', 'CHANGE_ME_PASSWORD'))
+    env = dict(os.environ, PGPASSWORD=os.environ.get('TS_DB_PASSWORD', 'trustspace123'))
     return subprocess.run(['psql', '-h', 'localhost', '-U', 'trustspace', '-d', 'trustspace', '-tAc', q],
                           capture_output=True, text=True, env=env).stdout.strip()
 
@@ -127,7 +127,7 @@ def free_month():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--base', default='http://localhost:5177')
-    ap.add_argument('--redis-pwd', default='CHANGE_ME_PASSWORD')
+    ap.add_argument('--redis-pwd', default='trustspace123')
     a = ap.parse_args()
     cleanup('E2EW7-')  # 自愈：清理上次中断遗留
     period = free_month()

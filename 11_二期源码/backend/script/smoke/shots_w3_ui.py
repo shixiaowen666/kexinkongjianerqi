@@ -21,7 +21,7 @@ def main():
     ap.add_argument('--click', action='append', default=[], help='依次点击的选择器（可多次）')
     ap.add_argument('--wait', default='')
     ap.add_argument('--tab', default='')
-    ap.add_argument('--redis-pwd', default='CHANGE_ME_PASSWORD')
+    ap.add_argument('--redis-pwd', default='trustspace123')
     a = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
     with sync_playwright() as p:

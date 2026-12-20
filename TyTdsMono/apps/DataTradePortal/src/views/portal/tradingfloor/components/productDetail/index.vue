@@ -2,7 +2,7 @@
   标题：         index.vue
   功能：         数据产品详情页面
   说明：         [补充说明（如使用场景、注意事项等）]
-  当前版本：     1.1
+  当前版本：     1.3
   创建信息：     Created by  黄斌斌 on 2026-06-27
   修改记录：
   修改人：        黄斌斌
@@ -10,6 +10,11 @@
     -  2026-08-04：证书改用 PdfToImage 渲染（鉴权下载后转图片）
     -  2026-08-04：点击证书弹框 FileViewer 预览
     -  2026-08-27：证书点击预览改用 CertificatePreview 组件 yaolei
+  修改人：        沈鑫
+    -  2026-12-08：「立即订购」增加登录校验，未登录提示「请先登录」并跳 4A 统一认证登录页（复用 request.ts 的 redirectToUamLogin），已登录仍走买方身份校验
+    -  2026-12-11：立即订购 / 申请体验的前置校验统一改为复用 checkOrderEligibility，补充认证状态校验与去认证 / 去开通引导
+    -  2026-12-16：持有方名称前新增来源图标（复用列表 titleIcon），与交易大厅列表展示保持一致
+    -  2026-12-17：证书预览弹窗传入 show-footer=false，隐藏底部下载/关闭操作栏；「进入数商主页」按钮移至左侧主内容区，与操作按钮并排展示
  -->
 <template>
   <div class="product-detail">
@@ -41,11 +46,12 @@
                     </button>
                   </div>
                   <div class="detail-header__company">
+                    <!-- 来源图标与交易大厅列表保持一致，使用同一 titleIcon 资源 -->
+                    <img class="detail-header__company-icon" :src="titleIcon" alt="" />
                     <span class="detail-header__company-name">{{ product.dataProvider }}</span>
                   </div>
                 </div>
               </div>
-              <p class="detail-header__desc">{{ product.desc }}</p>
               <div v-if="getProductTypeLabel(product) || product.industryName || product.industry" class="detail-header__tags">
                 <span v-if="getProductTypeLabel(product)" class="detail-header__tag detail-header__tag--primary">
                   {{ getProductTypeLabel(product) }}
@@ -54,6 +60,7 @@
                   {{ product.industryName || product.industry }}
                 </span>
               </div>
+              <p class="detail-header__desc">{{ product.desc }}</p>
             </div>
 
             <div class="detail-header__metrics">
@@ -96,6 +103,8 @@
                 </button>
                 <button type="button" class="action-btn" @click="handleAddCart(product.id)">加入购物车</button>
                 <button type="button" class="action-btn" @click="handleConsult">售前咨询</button>
+                <!-- 进入数商主页按钮与左侧操作按钮并排展示 -->
+                <button type="button" class="detail-header__merchant-btn" @click="handleGoMerchant">进入数商主页</button>
               </div>
             </div>
           </div>
@@ -110,7 +119,6 @@
             >
               <PdfToImage :pdf-url="product.certificateOssIdFileUrl" :oss-id="product.certificateOssId" :max-pages="1" />
             </button>
-            <button type="button" class="detail-header__merchant-btn" @click="handleGoMerchant">进入数商主页</button>
           </aside>
         </article>
 
@@ -136,6 +144,7 @@
       :file-url="product?.certificateOssIdFileUrl || ''"
       :file-name="product?.certificateOssIdFileName || '证书.pdf'"
       :oss-id="product?.certificateOssId || ''"
+      :show-footer="false"
     />
   </div>
 </template>
@@ -145,11 +154,12 @@ import PdfToImage from '@/components/PdfToImage/index.vue';
 import CertificatePreview from '@/components/CertificatePreview/index.vue';
 import { onMounted, ref, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { ElMessage, ElMessageBox } from 'element-plus';
+import { ElMessage } from 'element-plus';
 import { Star, StarFilled } from '@element-plus/icons-vue';
 import dataProductIconRaw from '@/assets/icons/svg/chanpinmingcheng.svg?raw';
 import serverIconRaw from '@/assets/icons/svg/shujusize.svg?raw';
 import productCoverPlaceholder from '@/assets/images/data_quotientLogo.png';
+import titleIcon from '@/assets/images/titleIcon.png';
 import { addToCart, getDataProductDetail, getlistComment, moveToFavorite, removeFromFavorite } from '@/api/portal/tradingfloor';
 import { ProductDetailData } from '@/api/portal/tradingfloor/detail/types';
 import { CommentItem } from '@/api/portal/tradingfloor/types';
@@ -157,13 +167,12 @@ import { getDictLabel } from '@/utils/dict';
 import { useCartStore } from '@/store/modules/cart';
 import ProductDetailInfo from '../productDetailInfo/index.vue';
 import ConsultDialog from '../consult/index.vue';
-import { useUserStore } from '@/store/modules/user';
+import { checkOrderEligibility } from '@/utils/checkOrderEligibility';
 
 const REVIEW_PAGE_SIZE = 10;
 
 const route = useRoute();
 const router = useRouter();
-const userStore = useUserStore();
 const cartStore = useCartStore();
 const consultDialogRef = ref<InstanceType<typeof ConsultDialog>>();
 const product = ref<ProductDetailData | null>(null);
@@ -217,32 +226,18 @@ const handleCertPreview = () => {
 };
 
 // 立即订购
-const handleSubscribe = () => {
+const handleSubscribe = async () => {
   if (!product.value) return;
 
-  // 检查是否有买方身份
-  if (!userStore.roles.includes('BuyerUser')) {
-    ElMessageBox.alert('您当前账号没有买方身份，无法下单。请联系管理员开通买方权限。', '提示', {
-      confirmButtonText: '确定',
-      type: 'warning'
-    });
-    return;
-  }
-
+  if (!(await checkOrderEligibility())) return;
   router.push({ name: 'PortalTradeOrder', params: { id: product.value.id } });
 };
 
 /** 申请体验：跳转订单页（体验模式） */
-const handleApplyExperience = () => {
+const handleApplyExperience = async () => {
   if (!product.value) return;
 
-  if (!userStore.roles.includes('BuyerUser')) {
-    ElMessageBox.alert('您当前账号没有买方身份，无法申请体验。请联系管理员开通买方权限。', '提示', {
-      confirmButtonText: '确定',
-      type: 'warning'
-    });
-    return;
-  }
+  if (!(await checkOrderEligibility('申请体验'))) return;
 
   router.push({
     name: 'PortalTradeOrder',

@@ -8,6 +8,8 @@
   修改人: 郭旭东
     - 2026-09-16：左侧证书改 FileViewer 嵌入预览（certificateOssIdList）；下载证书走公共 oss 下载
     - 2026-09-16：左侧预览区加高，尽量完整展示证书首页
+  修改人：       沈鑫
+    -  2026-12-15：硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）；浅蓝背景/边框/文字色统一替换为门户浅紫（如 #e8f3ff 类）
 -->
 
 <template>
@@ -229,7 +231,7 @@ const handleVerify = async () => {
 .certificate-verify-page {
   width: 100%;
   min-height: calc(100vh - 70px);
-  background: #f5f8fd;
+  background: #f8f5fe;
   padding: 40px 24px 60px;
   background-image: url('@/assets/images/publicityListBg.png');
 
@@ -296,7 +298,7 @@ const handleVerify = async () => {
 
   &:hover,
   &:focus-within {
-    border-color: #177fff;
+    border-color: #7c32ae;
   }
 }
 
@@ -367,15 +369,15 @@ const handleVerify = async () => {
     width: 84px;
     height: 38px;
     padding: 0;
-    background: #177fff;
-    border-color: #177fff;
+    background: #7c32ae;
+    border-color: #7c32ae;
     border-radius: 8px;
     color: #fff;
     font-size: 16px;
 
     &:hover {
-      background: #409eff;
-      border-color: #409eff;
+      background: #7c32ae;
+      border-color: #7c32ae;
     }
   }
 }
@@ -507,14 +509,14 @@ const handleVerify = async () => {
   height: 36px;
   margin-top: 20px;
   padding: 0;
-  background: #177fff;
-  border-color: #177fff;
+  background: #7c32ae;
+  border-color: #7c32ae;
   border-radius: 36px;
   font-size: 16px;
 
   &:hover {
-    background: #409eff;
-    border-color: #409eff;
+    background: #7c32ae;
+    border-color: #7c32ae;
   }
 }
 

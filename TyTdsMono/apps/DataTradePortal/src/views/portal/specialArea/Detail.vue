@@ -4,6 +4,9 @@
   说明: 展示特色专区的详情信息
   当前版本: 1.0
   开发信息: Created by 李春雷 2026-07-22
+  修改记录：
+  修改人：       沈鑫
+    -  2026-12-15：硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）；浅蓝背景/边框/文字色统一替换为门户浅紫（如 #e8f3ff 类）
 -->
 
 <template>
@@ -197,7 +200,7 @@ const handleViewDetail = (prodId: number) => {
 
 <style scoped lang="scss">
 .special-area-detail {
-  background-color: #f5f8fd;
+  background-color: #f8f5fe;
   min-height: 100vh;
 }
 
@@ -271,7 +274,7 @@ const handleViewDetail = (prodId: number) => {
       sans-serif;
     font-weight: 500;
     font-size: 54px;
-    color: #177fff;
+    color: #7c32ae;
     line-height: 60px;
   }
 
@@ -282,7 +285,7 @@ const handleViewDetail = (prodId: number) => {
       Alibaba PuHuiTi 30,
       sans-serif;
     font-weight: normal;
-    color: #177fff;
+    color: #7c32ae;
   }
 
   .stat-unit {
@@ -299,7 +302,7 @@ const handleViewDetail = (prodId: number) => {
   .stat-divider {
     width: 1px;
     height: 64px;
-    background: rgba(23, 127, 255, 0.25);
+    background: rgba(124, 50, 174, 0.25);
   }
 }
 
@@ -373,9 +376,9 @@ const handleViewDetail = (prodId: number) => {
   min-width: 24px;
   height: 25px;
   padding: 8px;
-  border: 1px solid #d5e8ff;
+  border: 1px solid #e9dcf4;
   border-radius: 2px;
-  background: #e2efff;
+  background: #f5f0fd;
   color: #606266;
   font-size: 12px;
   line-height: 12px;
@@ -408,7 +411,7 @@ const handleViewDetail = (prodId: number) => {
     display: flex;
     flex-wrap: wrap;
     .prod-tag {
-      background: rgba(23, 127, 255, 0.1);
+      background: rgba(124, 50, 174, 0.1);
     }
   }
 }
@@ -480,7 +483,7 @@ const handleViewDetail = (prodId: number) => {
 .detail-btn {
   width: 100%;
   height: 44px;
-  background: #177fff;
+  background: #7c32ae;
 }
 
 .product-grid {

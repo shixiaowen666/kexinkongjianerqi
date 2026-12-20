@@ -8,114 +8,75 @@
   修改人：       沈鑫
     -  2026-11-17：创建文件头信息块；弹窗 footer 按钮取消在前、确定在后，去除文字中间空格
   -  2026-11-20：弹窗取消按钮统一补充 type="primary" plain
+  修改人：        yaolei
+    - 2026-12-14：查询区改用 PageQueryForm，列表改用 PageDataTable，隐藏操作按钮
+    - 2026-12-14：文件展示缩为小图，列宽按内容重新分配
+    - 2026-12-17：写操作仅超管可见，其余角色仅查询
 -->
 <template>
-  <div class="p-2">
-    <transition>
-      <div v-show="showSearch" class="mb-[10px]">
-        <el-card shadow="hover">
-          <el-form ref="queryFormRef" :model="queryParams" :inline="true">
-            <el-form-item label="文件名" prop="fileName">
-              <el-input v-model="queryParams.fileName" placeholder="请输入文件名" clearable @keyup.enter="handleQuery" />
-            </el-form-item>
-            <el-form-item label="原名" prop="originalName">
-              <el-input v-model="queryParams.originalName" placeholder="请输入原名" clearable @keyup.enter="handleQuery" />
-            </el-form-item>
-            <el-form-item label="文件后缀" prop="fileSuffix">
-              <el-input v-model="queryParams.fileSuffix" placeholder="请输入文件后缀" clearable @keyup.enter="handleQuery" />
-            </el-form-item>
-            <el-form-item label="创建时间" style="width: 308px">
-              <el-date-picker
-                v-model="dateRangeCreateTime"
-                value-format="YYYY-MM-DD HH:mm:ss"
-                type="daterange"
-                range-separator="-"
-                start-placeholder="开始日期"
-                end-placeholder="结束日期"
-                :default-time="[new Date(2000, 1, 1, 0, 0, 0), new Date(2000, 1, 1, 23, 59, 59)]"
-              ></el-date-picker>
-            </el-form-item>
-            <el-form-item label="服务商" prop="service">
-              <el-input v-model="queryParams.service" placeholder="请输入服务商" clearable @keyup.enter="handleQuery" />
-            </el-form-item>
-            <el-form-item>
-              <el-button type="primary" icon="search" @click="handleQuery">搜索</el-button>
-              <el-button icon="Refresh" @click="resetQuery">重置</el-button>
-            </el-form-item>
-          </el-form>
-        </el-card>
-      </div>
-    </transition>
+  <div class="list-page">
+    <PageQueryForm
+      v-show="showSearch"
+      :model="queryParams"
+      :fields="queryFields"
+      :loading="loading"
+      label-width="70px"
+      actions-inline
+      reset-button-type="primary"
+      input-background="#f7f8fa"
+      :reset-fields-on-reset="false"
+      @search="handleQuery"
+      @reset="resetQuery"
+    />
 
-    <el-card shadow="hover">
-      <template #header>
-        <el-row :gutter="10" class="mb8">
+    <PageDataTable
+      :data="ossList"
+      :columns="tableColumns"
+      :total="total"
+      :loading="loading"
+      row-key="ossId"
+      v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize"
+      @pagination="getList"
+      @selection-change="handleSelectionChange"
+    >
+      <template v-if="isSuperAdmin" #toolbar>
+        <el-row :gutter="10">
           <el-col :span="1.5">
-            <el-button v-hasPermi="['system:oss:upload']" type="primary" plain icon="Upload" @click="handleFile">上传文件</el-button>
+            <el-button v-hasPermi="['system:oss:upload']" type="primary" icon="Upload" @click="handleFile">上传文件</el-button>
           </el-col>
           <el-col :span="1.5">
-            <el-button v-hasPermi="['system:oss:upload']" type="primary" plain icon="Upload" @click="handleImage">上传图片</el-button>
+            <el-button v-hasPermi="['system:oss:upload']" type="primary" icon="Upload" @click="handleImage">上传图片</el-button>
           </el-col>
           <el-col :span="1.5">
-            <el-button
-              v-hasPermi="['system:oss:edit']"
-              :type="previewListResource ? 'danger' : 'warning'"
-              plain
-              @click="handlePreviewListResource(!previewListResource)"
-              >预览开关 : {{ previewListResource ? '禁用' : '启用' }}</el-button
-            >
+            <el-button v-hasPermi="['system:oss:edit']" type="primary" @click="handlePreviewListResource(!previewListResource)">
+              预览开关 : {{ previewListResource ? '禁用' : '启用' }}
+            </el-button>
           </el-col>
           <el-col :span="1.5">
-            <el-button v-hasPermi="['system:ossConfig:list']" type="info" plain icon="Operation" @click="handleOssConfig">配置管理</el-button>
+            <el-button v-hasPermi="['system:ossConfig:list']" type="primary" icon="Operation" @click="handleOssConfig">配置管理</el-button>
           </el-col>
-          <right-toolbar v-model:show-search="showSearch" @query-table="getList"></right-toolbar>
         </el-row>
       </template>
 
-      <el-table
-        v-if="showTable"
-        v-loading="loading"
-        :data="ossList"
-        border
-        :header-cell-class-name="handleHeaderClass"
-        @selection-change="handleSelectionChange"
-        @header-click="handleHeaderCLick"
-      >
-        <el-table-column type="selection" width="55" align="center" />
-        <el-table-column v-if="false" label="对象存储主键" align="center" prop="ossId" />
-        <el-table-column label="文件名" align="center" prop="fileName" />
-        <el-table-column label="原名" align="center" prop="originalName" />
-        <el-table-column label="文件后缀" align="center" prop="fileSuffix" />
-        <el-table-column label="文件展示" align="center" prop="url">
-          <template #default="scope">
-            <ImagePreview
-              v-if="previewListResource && checkFileSuffix(scope.row.fileSuffix)"
-              :width="100"
-              :height="100"
-              :src="scope.row.url"
-              :preview-src-list="[scope.row.url]"
-            />
-            <span v-if="!checkFileSuffix(scope.row.fileSuffix) || !previewListResource" v-text="scope.row.url" />
-          </template>
-        </el-table-column>
-        <el-table-column label="创建时间" align="center" prop="createTime" width="180" sortable="custom">
-          <template #default="scope">
-            <span>{{ proxy.parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="上传人" align="center" prop="createByName" />
-        <el-table-column label="服务商" align="center" prop="service" sortable="custom" />
-        <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-          <template #default="scope">
-            <el-tooltip content="下载" placement="top">
-              <el-button v-hasPermi="['system:oss:download']" link type="primary" icon="Download" @click="handleDownload(scope.row)"></el-button>
-            </el-tooltip>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <pagination v-show="total > 0" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" :total="total" @pagination="getList" />
-    </el-card>
+      <template #url="{ row }">
+        <ImagePreview
+          v-if="previewListResource && checkFileSuffix(String(row.fileSuffix || ''))"
+          class="oss-file-thumb"
+          :width="36"
+          :height="36"
+          :src="row.url"
+          :preview-src-list="[row.url]"
+        />
+        <span v-else class="oss-url-text" :title="row.url || '无'">{{ row.url || '无' }}</span>
+      </template>
+      <template #createTime="{ row }">
+        <span>{{ proxy.parseTime(row.createTime, '{y}-{m}-{d}') || '无' }}</span>
+      </template>
+      <template v-if="isSuperAdmin" #actions="{ row }">
+        <el-button v-hasPermi="['system:oss:download']" link type="primary" @click="handleDownload(row)">下载</el-button>
+      </template>
+    </PageDataTable>
     <!-- 添加或修改OSS对象存储对话框 -->
     <el-dialog v-model="dialog.visible" :title="dialog.title" width="500px" append-to-body>
       <el-form ref="ossFormRef" :model="form" :rules="rules" label-width="80px">
@@ -139,12 +100,22 @@
 import { listOss, delOss } from '@/api/system/oss';
 import ImagePreview from '@/components/ImagePreview/index.vue';
 import { OssForm, OssQuery, OssVO } from '@/api/system/oss/types';
+import PageDataTable from '@/components/PageDataTable/index.vue';
+import type { PageTableColumn } from '@/components/PageDataTable/types';
+import { PageQueryForm } from '@trustspace/components';
+import { type PageQueryFieldConfig } from '@trustspace/components';
+import { checkRole } from '@/utils/permission';
+import { useUserStore } from '@/store/modules/user';
 
+const userStore = useUserStore();
+const isSuperAdmin = computed(() => {
+  void userStore.roles;
+  return checkRole(['superadmin']);
+});
 const router = useRouter();
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 
-const ossList = ref<OssVO[]>([]);
-const showTable = ref(true);
+const ossList = ref<Record<string, unknown>[]>([]);
 const buttonLoading = ref(false);
 const loading = ref(true);
 const showSearch = ref(true);
@@ -154,7 +125,6 @@ const multiple = ref(true);
 const total = ref(0);
 const type = ref(0);
 const previewListResource = ref(true);
-const dateRangeCreateTime = ref<[string, string]>(['', '']);
 
 const dialog = reactive<DialogOption>({
   visible: false,
@@ -165,12 +135,13 @@ const dialog = reactive<DialogOption>({
 const defaultSort = ref({ prop: 'createTime', order: 'ascending' });
 
 const ossFormRef = ref<ElFormInstance>();
-const queryFormRef = ref<ElFormInstance>();
 
 const initFormData = {
   file: undefined
 };
-const data = reactive<PageData<OssForm, OssQuery>>({
+type OssQueryEx = OssQuery & { dateRangeCreateTime?: [string, string] };
+
+const data = reactive<PageData<OssForm, OssQueryEx>>({
   form: { ...initFormData },
   // 查询参数
   queryParams: {
@@ -181,6 +152,7 @@ const data = reactive<PageData<OssForm, OssQuery>>({
     fileSuffix: '',
     createTime: '',
     service: '',
+    dateRangeCreateTime: undefined,
     orderByColumn: defaultSort.value.prop,
     isAsc: defaultSort.value.order
   },
@@ -191,16 +163,59 @@ const data = reactive<PageData<OssForm, OssQuery>>({
 
 const { queryParams, form, rules } = toRefs(data);
 
+const queryFields = computed<PageQueryFieldConfig[]>(() => [
+  { prop: 'fileName', label: '文件名', type: 'input', placeholder: '请输入文件名' },
+  { prop: 'originalName', label: '原名', type: 'input', placeholder: '请输入原名' },
+  { prop: 'fileSuffix', label: '文件后缀', type: 'input', placeholder: '请输入文件后缀' },
+  {
+    prop: 'dateRangeCreateTime',
+    label: '创建时间',
+    type: 'daterange',
+    valueFormat: 'YYYY-MM-DD HH:mm:ss',
+    format: 'YYYY-MM-DD',
+    rangeSeparator: '-',
+    startPlaceholder: '开始日期',
+    endPlaceholder: '结束日期',
+    componentProps: {
+      defaultTime: [new Date(2000, 1, 1, 0, 0, 0), new Date(2000, 1, 1, 23, 59, 59)]
+    }
+  },
+  { prop: 'service', label: '服务商', type: 'input', placeholder: '请输入服务商' }
+]);
+
+/** 单元格空值占位：无值时统一显示「无」 */
+const emptyPlaceholder = (value: unknown) => (value === undefined || value === null || value === '' ? '无' : String(value));
+
+const tableColumns = computed<PageTableColumn[]>(() => {
+  const cols: PageTableColumn[] = [
+    { prop: 'fileName', label: '文件名', minWidth: 200, align: 'left', showOverflowTooltip: true, formatter: emptyPlaceholder },
+    { prop: 'originalName', label: '原名', minWidth: 180, align: 'left', showOverflowTooltip: true, formatter: emptyPlaceholder },
+    { prop: 'fileSuffix', label: '文件后缀', width: 96, align: 'center', formatter: emptyPlaceholder },
+    { prop: 'url', label: '文件展示', width: 200, align: 'left', showOverflowTooltip: true, slot: 'url' },
+    { prop: 'createTime', label: '创建时间', width: 120, align: 'left', slot: 'createTime' },
+    { prop: 'createByName', label: '上传人', width: 120, align: 'left', showOverflowTooltip: true, formatter: emptyPlaceholder },
+    { prop: 'service', label: '服务商', minWidth: 120, align: 'left', showOverflowTooltip: true, formatter: emptyPlaceholder }
+  ];
+  if (isSuperAdmin.value) {
+    cols.unshift({ type: 'selection', label: '', width: 48, align: 'center', fixed: 'left' });
+    cols.push({ label: '操作', width: 100, fixed: 'right', align: 'left', slot: 'actions' });
+  }
+  return cols;
+});
+
 /** 查询OSS对象存储列表 */
 const getList = async () => {
   loading.value = true;
-  const res = await proxy?.getConfigKey('sys.oss.previewListResource');
-  previewListResource.value = res?.data === undefined ? true : res.data === 'true';
-  const response = await listOss(proxy?.addDateRange(queryParams.value, dateRangeCreateTime.value, 'CreateTime'));
-  ossList.value = response.rows;
-  total.value = response.total;
-  loading.value = false;
-  showTable.value = true;
+  try {
+    const res = await proxy?.getConfigKey('sys.oss.previewListResource');
+    previewListResource.value = res?.data === undefined ? true : res.data === 'true';
+    const { dateRangeCreateTime, ...temp } = queryParams.value;
+    const response = await listOss(proxy?.addDateRange(temp, dateRangeCreateTime, 'CreateTime'));
+    ossList.value = (response?.rows || []) as unknown as Record<string, unknown>[];
+    total.value = response?.total || 0;
+  } finally {
+    loading.value = false;
+  }
 };
 function checkFileSuffix(fileSuffix: string | string[]) {
   const arr = ['.png', '.jpg', '.jpeg'];
@@ -224,9 +239,11 @@ function handleQuery() {
 }
 /** 重置按钮操作 */
 function resetQuery() {
-  showTable.value = false;
-  dateRangeCreateTime.value = ['', ''];
-  queryFormRef.value?.resetFields();
+  queryParams.value.fileName = '';
+  queryParams.value.originalName = '';
+  queryParams.value.fileSuffix = '';
+  queryParams.value.service = '';
+  queryParams.value.dateRangeCreateTime = undefined;
   queryParams.value.orderByColumn = defaultSort.value.prop;
   queryParams.value.isAsc = defaultSort.value.order;
   handleQuery();
@@ -335,3 +352,22 @@ onMounted(() => {
   getList();
 });
 </script>
+
+<style lang="scss" scoped>
+.oss-url-text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:deep(.oss-file-thumb.el-image) {
+  display: block;
+  border-radius: 4px;
+  box-shadow: none;
+
+  .el-image__inner:hover {
+    transform: none;
+  }
+}
+</style>

@@ -9,7 +9,7 @@
   修改记录：   2026-12-13 v3.0 架构师 阶段 C：按墨刀 space/022 改版（表格 → 卡片网格；详情抽屉 → 同页二级页）
 -->
 <template>
-  <div class="ts-page list-page reslib-page">
+  <div class="form-label-full ts-page list-page reslib-page">
     <!-- ================= P13 二级页 ================= -->
     <solution-detail v-if="view === 'detail'" :solution-id="detail.id" @back="backToList" @changed="load" @edit="(id: number | string) => openForm({ solutionId: id } as any)" />
 

@@ -1,3 +1,14 @@
+/**
+ * 标题：         vite.config.ts
+ * 功能：         数据交易门户 Vite 构建 / 开发服务器配置，集成 px→vw 等比适配
+ * 说明：         px→vw 基于 1920 设计稿；Element Plus 全量样式由 index.scss @use 内联，需参与转换以避免组件尺寸不随视口缩放；证书预览组件保留不转换
+ * 当前版本：     1.0
+ * 创建人：       原作者未标注
+ * 创建信息：     Created on 未知
+ * 修改记录：
+ * 修改人：       沈鑫
+ *   -  2026-12-17：移除 Element Plus 选择器黑名单 .el-，使组件随 vw 等比缩放、修复大屏下渲染异常；保留 .certificate-preview 排除
+ */
 import { defineConfig, loadEnv } from 'vite';
 import createPlugins from './vite/plugins';
 import autoprefixer from 'autoprefixer';
@@ -60,7 +71,8 @@ export default defineConfig(({ mode, command }) => {
             viewportWidth: 1920,
             unitPrecision: 5,
             viewportUnit: 'vw',
-            selectorBlackList: ['.el-', '.certificate-preview'],
+            // 仅排除无需适配的证书预览组件；.el- 不再拉黑，Element Plus 组件随 vw 等比缩放
+            selectorBlackList: ['.certificate-preview'],
             minPixelValue: 1,
             mediaQuery: false,
             // B 类门户沿用二期原始 px/vw 适配规则，不参与一期门户的 px→vw 转换

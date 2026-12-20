@@ -5,13 +5,15 @@
                 在弹窗顶部展示已选产品列表；提交时调
                 data-trade/data-product/seller/batch_listing_submit，
                 入参结构与单条上架一致，prodId 改为 prodIds。
-  当前版本：     1.2
+  当前版本：     1.5
   创建信息：     Created by 沈鑫
   修改记录：
   修改人：        沈鑫
     -  2026-10-13：接入批量上架接口（batchListProductListing），
                    移除 console.log 占位，补充错误处理
     -  2026-10-13：同步取消「可用次数」字段，pricingUnit 调整至周期价格之后
+    -  2026-12-10：新增必填「关联连接器」下拉（数据源同工作台 /data-trade/connConnector/available），
+                   位于「交付方式说明文件」上方；提交字段名确定为 connectorNodeId；连接器登记产品上架时隐藏连接器表单且不传该字段
 -->
 <template>
   <el-dialog
@@ -83,6 +85,21 @@
         </div>
       </el-form-item>
 
+      <!-- 关联连接器：业务侧登记产品需选择（必填）；连接器登记产品已自带连接器，隐藏该表单项 -->
+      <el-form-item v-if="!isConnectorRegisteredBatch" label="关联连接器" prop="connectorNodeId">
+        <el-select
+          v-model="form.connectorNodeId"
+          class="connector-select"
+          placeholder="请选择关联连接器"
+          clearable
+          filterable
+          :loading="connectorLoading"
+          :no-data-text="connectorLoading ? '加载中...' : '暂无可用连接器'"
+        >
+          <el-option v-for="item in connectorOptions" :key="item.value" :label="item.label" :value="item.value" />
+        </el-select>
+      </el-form-item>
+
       <el-form-item label="交付方式说明文件" prop="ossIds">
         <div class="delivery-file">
           <drag-file-upload
@@ -113,10 +130,16 @@ import { ElMessage, type FormInstance, type FormRules } from 'element-plus';
 import type { ComponentInternalInstance } from 'vue';
 import type { TableRow } from '@/api/dataManagement/listingManagement/types';
 import { batchListProductListing } from '@/api/dataManagement/listingManagement';
+import { listAvailableConnectors, normalizeAvailableConnectorList } from '@/api/connector/available';
 import { getBusinessTemplate } from '@/api/dataProperty/websiteManage';
 import type { WebsiteAgreementVO } from '@/api/dataProperty/websiteManage/types';
 
+/** 批量上架列表行：补充登记来源字段（1-连接器登记，2-业务侧登记） */
+type BatchPublishRow = TableRow & { registerSource?: string | number };
+
 interface BatchPublishForm {
+  /** 关联连接器 ID（提交字段名 connectorNodeId） */
+  connectorNodeId: string;
   pricingWay: string;
   pricingAmount: string;
   pricingUnit: string;
@@ -131,10 +154,14 @@ const emit = defineEmits<{ submit }>();
 const visible = ref(false);
 const submitLoading = ref(false);
 const formRef = ref<FormInstance>();
-/** 已选产品列表（来自表格多选） */
-const selectedRows = ref<TableRow[]>([]);
+/** 已选产品列表（来自表格多选；列表页已限制为同一登记来源） */
+const selectedRows = ref<BatchPublishRow[]>([]);
+
+/** 已选产品是否为连接器登记：是则隐藏关联连接器表单且不提交该字段 */
+const isConnectorRegisteredBatch = computed(() => selectedRows.value.some((row) => String(row.registerSource ?? '') === '1'));
 
 const createForm = (): BatchPublishForm => ({
+  connectorNodeId: '',
   pricingWay: '',
   pricingAmount: '',
   pricingUnit: '',
@@ -142,6 +169,35 @@ const createForm = (): BatchPublishForm => ({
 });
 
 const form = reactive<BatchPublishForm>(createForm());
+
+/** 关联连接器下拉选项（label=连接器名称，value=连接器主键） */
+const connectorOptions = ref<{ label: string; value: string }[]>([]);
+/** 关联连接器数据加载中 */
+const connectorLoading = ref(false);
+
+/**
+ * 拉取「关联连接器」下拉数据
+ * 说明：数据源与顶部工作台「选择连接器」保持一致，取当前用户可用连接器列表
+ */
+const fetchConnectorOptions = async () => {
+  connectorLoading.value = true;
+  try {
+    const res = await listAvailableConnectors();
+    // request 拦截器通常已解包为业务体；兼容 data / rows
+    const rows = normalizeAvailableConnectorList((res as any)?.data ?? res);
+    connectorOptions.value = rows
+      .map((item) => ({
+        label: item.connectorName || String(item.connectorId ?? ''),
+        value: item.connectorId != null ? String(item.connectorId) : ''
+      }))
+      .filter((item) => item.value !== '');
+  } catch {
+    connectorOptions.value = [];
+    ElMessage.error('获取可用连接器失败，请稍后重试');
+  } finally {
+    connectorLoading.value = false;
+  }
+};
 
 /** 空值统一展示「无」 */
 const displayText = (value?: string | number | null) => (value === undefined || value === null || value === '' ? '无' : String(value));
@@ -185,6 +241,8 @@ const formRules = computed<FormRules<BatchPublishForm>>(() => {
       ];
 
   return {
+    // 连接器登记产品隐藏该表单，无需校验
+    connectorNodeId: isConnectorRegisteredBatch.value ? [] : [{ required: true, message: '请选择关联连接器', trigger: 'change' }],
     pricingWay: [{ required: true, message: '请选择定价信息', trigger: 'change' }],
     pricingAmount: amountRules,
     pricingUnit: isPeriodPricing.value || isTimesPricing.value ? [{ required: true, message: '请选择计量单位', trigger: 'change' }] : [],
@@ -206,17 +264,22 @@ watch(
 const resetForm = () => {
   Object.assign(form, createForm());
   selectedRows.value = [];
+  connectorOptions.value = [];
   nextTick(() => formRef.value?.clearValidate());
 };
 
 /**
  * 打开批量上架弹窗
- * @param rows 表格中已勾选的行
+ * @param rows 表格中已勾选的行（列表页已限制为同一登记来源）
  */
-const open = (rows: TableRow[]) => {
+const open = (rows: BatchPublishRow[]) => {
   resetForm();
   selectedRows.value = Array.isArray(rows) ? [...rows] : [];
   visible.value = true;
+  // 连接器登记产品自带连接器，无需拉取可用连接器列表
+  if (!isConnectorRegisteredBatch.value) {
+    fetchConnectorOptions();
+  }
 };
 
 const handleClose = () => {
@@ -282,6 +345,11 @@ const buildSubmitPayload = () => {
     pricingWay: form.pricingWay,
     ossIds: form.ossIds
   };
+
+  // 关联连接器：连接器登记产品不传（自身已关联连接器），业务侧登记产品按选择值提交
+  if (!isConnectorRegisteredBatch.value) {
+    payload.connectorNodeId = form.connectorNodeId;
+  }
 
   if (isPeriodPricing.value) {
     payload.pricingAmount = form.pricingAmount;
@@ -448,6 +516,11 @@ defineExpose({ open });
     min-height: 32px;
     box-sizing: border-box;
   }
+}
+
+/* 关联连接器下拉：与其它表单项等宽 */
+.connector-select {
+  width: 100%;
 }
 
 .usage-count-item {

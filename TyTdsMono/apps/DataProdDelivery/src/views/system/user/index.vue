@@ -12,6 +12,9 @@
     - 2026-09-15：重置时清空用户昵称等查询区字段（此前 resetQuery 未置空 nickName）
     - 2026-10-16：去掉「更多」下拉，下载模板、导入数据、导出数据改为平铺按钮
     - 2026-10-16：部门侧栏行高、字号、卡片样式对齐行业分类侧栏
+  修改人：        yaolei
+    - 2026-12-17：仅保留查询，隐藏工具栏与行内写操作
+    - 2026-12-17：删除已无用的状态/操作列样式，布局走全局 list-page
 -->
 <template>
   <div class="list-page user-list-page">
@@ -59,7 +62,7 @@
           @pagination="getList"
           @selection-change="handleSelectionChange"
         >
-          <template #toolbar>
+          <template v-if="false" #toolbar>
             <el-row :gutter="10">
               <el-col :span="1.5">
                 <el-button v-has-permi="['system:user:add']" type="primary" icon="Plus" @click="handleAdd()">新增</el-button>
@@ -103,11 +106,15 @@
             </el-row>
           </template>
 
-          <template #createTime="{ row }">
-            <span>{{ row.createTime }}</span>
+          <template #status="{ row }">
+            <dict-tag :options="sys_normal_disable" :value="row.status" />
           </template>
 
-          <template #actions="{ row }">
+          <template #createTime="{ row }">
+            <span>{{ row.createTime || '无' }}</span>
+          </template>
+
+          <template v-if="false" #actions="{ row }">
             <div>
               <el-button v-if="row.userId !== 1" v-hasPermi="['system:user:edit']" type="primary" link @click="handleUpdate(row)">修改</el-button>
               <el-button v-if="row.userId !== 1" v-hasPermi="['system:user:remove']" type="primary" link @click="handleDelete(row)">删除</el-button>
@@ -413,23 +420,15 @@ const data = reactive<PageData<UserForm, UserQuery>>(initData);
 const { queryParams, form, rules } = toRefs<PageData<UserForm, UserQuery>>(data);
 
 /** 表格列配置 */
+const emptyPlaceholder = (value: unknown) => (value === undefined || value === null || value === '' ? '无' : String(value));
+
 const tableColumns = computed<PageTableColumn[]>(() => [
-  { type: 'selection', label: '', width: 50, align: 'left', fixed: 'left' },
-  { prop: 'userName', label: '用户名称', minWidth: 100, align: 'left', showOverflowTooltip: true },
-  { prop: 'nickName', label: '用户昵称', minWidth: 100, align: 'left', showOverflowTooltip: true },
-  { prop: 'deptName', label: '部门', minWidth: 100, align: 'left', showOverflowTooltip: true },
-  { prop: 'phonenumber', label: '手机号码', minWidth: 120, align: 'left', showOverflowTooltip: true },
-  {
-    prop: 'status',
-    label: '状态',
-    minWidth: 90,
-    align: 'left',
-    type: 'status',
-    statusClassPrefix: 'user-status',
-    statusTypeMap: { 正常: 'normal', 禁用: 'disabled' } as any
-  },
-  { prop: 'createTime', label: '创建时间', minWidth: 150, align: 'left', slot: 'createTime' },
-  { label: '操作', width: 300, fixed: 'right', className: 'action-column', slot: 'actions' }
+  { prop: 'userName', label: '用户名称', minWidth: 100, align: 'left', showOverflowTooltip: true, formatter: emptyPlaceholder },
+  { prop: 'nickName', label: '用户昵称', minWidth: 100, align: 'left', showOverflowTooltip: true, formatter: emptyPlaceholder },
+  { prop: 'deptName', label: '部门', minWidth: 100, align: 'left', showOverflowTooltip: true, formatter: emptyPlaceholder },
+  { prop: 'phonenumber', label: '手机号码', minWidth: 120, align: 'left', showOverflowTooltip: true, formatter: emptyPlaceholder },
+  { prop: 'status', label: '状态', minWidth: 90, align: 'left', slot: 'status' },
+  { prop: 'createTime', label: '创建时间', minWidth: 150, align: 'left', slot: 'createTime' }
 ]);
 
 /** 通过条件过滤节点  */
@@ -765,31 +764,4 @@ async function handleDeptChange(value: number | string) {
   }
 }
 
-:deep(.action-column .cell) {
-  white-space: normal;
-}
-
-:deep(.user-status) {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  line-height: 1;
-}
-
-:deep(.user-status-normal) {
-  color: #177fff;
-
-  .status-dot {
-    background: #177fff;
-  }
-}
-
-:deep(.user-status-disabled) {
-  color: #cc0e0e;
-
-  .status-dot {
-    background: #cc0e0e;
-  }
-}
 </style>

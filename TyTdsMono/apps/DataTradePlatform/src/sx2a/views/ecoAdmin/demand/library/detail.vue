@@ -19,7 +19,7 @@
 <template>
   <el-dialog
     :model-value="modelValue"
-    class="ts-dialog demand-detail-dialog"
+    class="form-label-full ts-dialog demand-detail-dialog"
     :class="tab === 'match' ? 'ts-dialog--xl' : 'ts-dialog--lg'"
     align-center
     destroy-on-close
@@ -228,7 +228,7 @@
     </template>
 
     <!-- 需求跟进（墨刀 060） -->
-    <el-dialog v-model="followDlg.visible" class="ts-dialog ts-dialog--md demand-follow-dialog" align-center append-to-body destroy-on-close>
+    <el-dialog v-model="followDlg.visible" class="form-label-full ts-dialog ts-dialog--md demand-follow-dialog" align-center append-to-body destroy-on-close>
       <template #header><span class="el-dialog__title">需求跟进<span class="text-gray-400 font-normal"> · {{ d?.demandNo }}</span></span></template>
       <template v-if="d">
         <div class="ts-desc">
@@ -262,7 +262,7 @@
     </el-dialog>
 
     <!-- 一键发起咨询（墨刀 058） -->
-    <el-dialog v-model="consult.visible" class="ts-dialog ts-dialog--md demand-consult-dialog" align-center append-to-body destroy-on-close>
+    <el-dialog v-model="consult.visible" class="form-label-full ts-dialog ts-dialog--md demand-consult-dialog" align-center append-to-body destroy-on-close>
       <template #header><span class="el-dialog__title">一键发起咨询</span></template>
       <el-form label-position="top">
         <el-row :gutter="16">
@@ -278,7 +278,7 @@
     </el-dialog>
 
     <!-- 发布到需求超市（墨刀 062） -->
-    <el-dialog v-model="publish.visible" class="ts-dialog ts-dialog--sm demand-publish-dialog" align-center append-to-body destroy-on-close>
+    <el-dialog v-model="publish.visible" class="form-label-full ts-dialog ts-dialog--sm demand-publish-dialog" align-center append-to-body destroy-on-close>
       <template #header><span class="el-dialog__title">发布到需求超市<span class="text-gray-400 font-normal"> · {{ d?.demandNo }}</span></span></template>
       <template v-if="d">
         <div class="ts-desc">
@@ -302,7 +302,7 @@
     </el-dialog>
 
     <!-- 转为线索（墨刀 059） -->
-    <el-dialog v-model="clue.visible" class="ts-dialog ts-dialog--md to-clue-dialog" align-center append-to-body destroy-on-close>
+    <el-dialog v-model="clue.visible" class="form-label-full ts-dialog ts-dialog--md to-clue-dialog" align-center append-to-body destroy-on-close>
       <template #header><span class="el-dialog__title">转为线索</span></template>
       <template v-if="d">
         <div class="ts-desc">

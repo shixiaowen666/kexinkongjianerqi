@@ -70,7 +70,8 @@ import type {
 export const getUserVerificationStatus = (): AxiosPromise<UserVerificationStatusVO> => {
   return request({
     url: baseUrl + '/user/status',
-    method: 'get'
+    method: 'get',
+    headers: { silent: 'true' }
   });
 };
 

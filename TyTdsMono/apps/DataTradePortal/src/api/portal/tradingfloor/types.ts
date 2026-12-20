@@ -1,3 +1,13 @@
+/**
+ * 标题：         types.ts
+ * 功能：         交易大厅 API 类型定义
+ * 说明：         产品/资源详情、列表、评价等接口的参数与返回类型
+ * 当前版本：     1.0
+ * 创建信息：     Created on 未知
+ * 修改记录：
+ * 修改人：       沈鑫
+ *   -  2026-12-16：创建：文件信息块；ResourceDetailData 补充登记证书字段 certificateOssId / certificateOssIdFileName / certificateOssIdFileUrl
+ */
 // 查询产品评价列表入参
 export interface CommentQuery {
   pageNum?: number;
@@ -92,6 +102,7 @@ export interface ResourceDetailData {
   contact: string;
   contactInfo: string;
   dataProviderLogo: string;
+  dataProviderLogoFileUrl: string;
   dataProviderHomepage: string;
   identifier: string;
   digest: string;
@@ -104,6 +115,12 @@ export interface ResourceDetailData {
   dataFormat: string;
   items: ResourceInfoField[];
   dataProviderId: string;
+  /** 登记证书 OSS 文件 ID（优先鉴权下载） */
+  certificateOssId?: string | number;
+  /** 登记证书文件名 */
+  certificateOssIdFileName?: string;
+  /** 登记证书在线预览地址 */
+  certificateOssIdFileUrl?: string;
 }
 
 export interface FilterOptionItem {

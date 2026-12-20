@@ -10,7 +10,7 @@
        无权限空间 checkAccess 被拒（ts_manager1 不是 1002 空间成员时）
     2. 门户发布需求（/trustspace/portal/{slug}/demand）：匿名 401 → ts_portal 登录发布 → ts_demand source=PORTAL +
        publish_user_id → ts_demand_shelf AUDITING → ts_admin 收到 DEMAND_SHELF 待办（P07 队列）→ GET /mine 可见且带 shelfStatus
-用法：python3 smoke_c5_news_demand.py [--base http://localhost:8080] [--redis-pwd CHANGE_ME_PASSWORD]
+用法：python3 smoke_c5_news_demand.py [--base http://localhost:8080] [--redis-pwd trustspace123]
 说明：计数断言为相对断言；脚本末尾用 psql 清理本次新建的新闻 / 需求 / 上架 / 待办 / 访问日志，可重复运行。
 
 版本：v1.0.0   创建：架构师（阶段 C.5）   日期：2026-12-13
@@ -30,7 +30,7 @@ import requests  # noqa: E402
 
 
 def psql(sql):
-    env = dict(os.environ, PGPASSWORD=os.environ.get('TS_DB_PASSWORD', 'CHANGE_ME_PASSWORD'))
+    env = dict(os.environ, PGPASSWORD=os.environ.get('TS_DB_PASSWORD', 'trustspace123'))
     r = subprocess.run(['psql', '-h', os.environ.get('TS_DB_HOST', 'localhost'), '-U', os.environ.get('TS_DB_USER', 'trustspace'),
                         '-d', os.environ.get('TS_DB_NAME', 'trustspace'), '-tAc', sql], capture_output=True, text=True, env=env)
     return r.stdout.strip()
@@ -49,7 +49,7 @@ def cleanup():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--base', default=os.environ.get('TS_BASE', 'http://localhost:8080'))
-    ap.add_argument('--redis-pwd', default=os.environ.get('TS_REDIS_PASSWORD', 'CHANGE_ME_PASSWORD'))
+    ap.add_argument('--redis-pwd', default=os.environ.get('TS_REDIS_PASSWORD', 'trustspace123'))
     a = ap.parse_args()
     sfx = ''.join(random.choices(string.ascii_uppercase, k=4))
     cleanup()

@@ -1,0 +1,20 @@
+{
+  "api快速生成模板": {
+    "prefix": "api",
+    "body": [
+      "/**",
+      " * @date $CURRENT_YEAR-$CURRENT_MONTH-$CURRENT_DATE",
+      " * @author xxxx",
+      " * xxxx接口描述",
+      " */",
+      "export const getList = (query?: any): AxiosPromise<DemoVO[]> => {",
+      "\t  return request({",
+      "\t    url: '/system/config/list',",
+      "\t    method: 'get',",
+      "\t    params:query",
+      "\t  })",
+      "\t}"
+    ],
+    "description": "api"
+  }
+}

@@ -1,3 +1,9 @@
+<!--
+  标题：         index.vue
+  功能：         个人中心（基本资料、修改密码等）
+  修改记录：
+  -  2026-12-10：对齐基础支撑：基本资料仅查看；修改密码等 Tab 注释隐藏
+-->
 <template>
   <div class="p-2">
     <el-row :gutter="20">
@@ -48,6 +54,8 @@
               <span>基本资料</span>
             </div>
           </template>
+          <userInfo :user="userForm" readonly />
+          <!-- 2026-12-10 对齐基础支撑，按要求暂隐藏
           <el-tabs v-model="activeTab">
             <el-tab-pane label="基本资料" name="userinfo">
               <userInfo :user="userForm" />
@@ -59,6 +67,7 @@
               <thirdParty :auths="state.auths" />
             </el-tab-pane>
           </el-tabs>
+          -->
         </el-card>
       </el-col>
     </el-row>
@@ -68,13 +77,13 @@
 <script setup name="Profile" lang="ts">
 import UserAvatar from './userAvatar.vue';
 import UserInfo from './userInfo.vue';
-import ResetPwd from './resetPwd.vue';
-import ThirdParty from './thirdParty.vue';
+// import ResetPwd from './resetPwd.vue';
+// import ThirdParty from './thirdParty.vue';
 import { getAuthList } from '@/api/system/social/auth';
 import { getUserProfile } from '@/api/system/user';
 import { UserVO } from '@/api/system/user/types';
 
-const activeTab = ref('userinfo');
+// const activeTab = ref('userinfo');
 interface State {
   user: Partial<UserVO>;
   roleGroup: string;

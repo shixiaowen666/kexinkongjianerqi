@@ -8,6 +8,7 @@
   -  2026-11-09：新增 .fixed-pagination-page / .fixed-pagination-card 公共修饰类，统一列表页分页器固定底部展示形式
   -  2026-11-12：引入 status-pill.scss，新增五种语义状态标签公共类
   -  2026-11-26：status-pill 样式抽离至公共包 @trustspace/styles，改为统一引用
+  -  2026-12-08：补充 .status-filter-tabs / .query-card-desc 样式，统一日志审计、清理策略页签与搜索区同卡片布局
 */
 @use './themes/light.scss';
 @use './themes/dark.scss';
@@ -294,6 +295,45 @@ aside {
   .table-card > .table-header:first-child {
     margin-left: 0;
   }
+}
+
+// 页签型查询卡片：页签与搜索表单同盒，去掉 el-tabs 默认空内容区与外边距
+.status-filter-tabs {
+  flex-shrink: 0;
+  margin-bottom: 16px;
+
+  .el-tabs__content {
+    display: none;
+  }
+
+  .el-tabs__header {
+    margin-bottom: 0;
+  }
+
+  .el-tabs__item {
+    padding: 8px 4px;
+    font-size: 16px;
+    color: #404040;
+
+    &.is-active,
+    &:hover {
+      color: var(--el-color-primary);
+    }
+  }
+
+  // 嵌入查询卡片内时取消外边距，与搜索区保持同一张卡片
+  &--in-card {
+    margin-bottom: 0;
+  }
+}
+
+// 查询卡片内的页面说明小字
+.query-card-desc {
+  margin: 8px 0 0;
+  padding: 0;
+  font-size: 12px;
+  line-height: 20px;
+  color: #999;
 }
 
 // 左侧行业树 + 右侧列表

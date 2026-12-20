@@ -71,10 +71,10 @@ spring:
   # 文件上传
   servlet:
     multipart:
-      # 单个文件大小
-      max-file-size: 10MB
-      # 设置总上传的文件大小
-      max-request-size: 20MB
+      # 单个文件大小（与前端上传提示 20MB 口径一致）
+      max-file-size: 20MB
+      # 设置总上传的文件大小（预留 multipart 表单开销）
+      max-request-size: 25MB
   mvc:
     # 设置静态资源路径 防止所有请求都去查静态资源
     static-path-pattern: /static/**
@@ -121,9 +121,6 @@ security:
     # K8S 探针：health 免登录（仅状态，不含敏感信息）；对外由 Nginx/Ingress 屏蔽 /actuator（见 docs/07）
     - /actuator/health
     - /actuator/health/**
-    # 统一身份认证代理：委托一期后端完成 4A 换票/退出，本身不要求二期登录态
-    - /auth/uam/**
-
 # 一期统一认证配置（后端 token 校验）
 phase1:
   auth:
@@ -132,16 +129,14 @@ phase1:
     base-url: ${TS_PHASE1_BASE_URL:http://172.16.21.2:13003}
     user-info-path: /system/user/getInfo
     client-id: ${TS_PHASE1_CLIENT_ID:e5cd7e4891bf95d1d19206ce24a7b32e}
+    # 独立 4A 后调用一期 OSS 等接口所需的一期 Token（可选；不配置则仍透传当前请求 Authorization）
+    service-token: ${TS_PHASE1_SERVICE_TOKEN:}
     connect-timeout-ms: ${TS_PHASE1_CONNECT_TIMEOUT_MS:3000}
     read-timeout-ms: ${TS_PHASE1_READ_TIMEOUT_MS:5000}
-    # 一期角色 key -> 二期本地角色 key（首次登录自动落地到 sys_user/sys_user_role）
-    role-mapping:
-      PlatformAdmin: ts_admin
-      admin: ts_admin
-      superadmin: ts_admin
-    # 未命中映射时使用的默认本地角色
-    default-role-key: ts_portal_user
-
+    # 上传总超时（含连接+发送请求体+读取响应）：一期 OSS 卡死时 15s 内快速失败，避免请求长时间挂起
+    upload-timeout-ms: ${TS_PHASE1_UPLOAD_TIMEOUT_MS:15000}
+    # 一期上传超时/连接失败后的快速失败熔断窗口（毫秒），0=关闭
+    upload-fail-fast-ms: ${TS_PHASE1_UPLOAD_FAIL_FAST_MS:15000}
 # 多租户配置
 tenant:
   # 是否开启（二期关闭多租户，减少金仓适配面）

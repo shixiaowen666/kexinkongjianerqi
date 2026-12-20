@@ -1,14 +1,16 @@
 /*
  * 标题：         element-ui.scss
  * 功能：         Element Plus 组件全局样式定制（弹窗/按钮/输入框/消息提示等）
- * 说明：         el-message-box 弹窗样式六端统一：标题带警示图标、隐藏关闭与状态图标、按钮蓝色主题；底部按钮统一 76*36、确认框按钮靠右
- * 当前版本：     1.2
+ * 说明：         el-message-box 弹窗样式六端统一：标题带警示图标、隐藏状态图标（showClose 时显示右上角关闭按钮）、按钮紫色主题；底部按钮统一 76*36、确认框按钮靠右
+ * 当前版本：     1.3
  * 创建人：       原作者未标注
  * 创建信息：     Created on 未知
  * 修改记录：
  * 修改人：       沈鑫
  *   -  2026-11-10：补充文件头信息块；el-message-box 弹窗样式与 DataProdDelivery 统一：标题带警示图标、隐藏关闭与状态图标、按钮蓝色主题；新增删除二次确认弹窗高度自适应样式
  *   -  2026-11-23：对齐 DataProdDelivery / TrustSpaceWeb / DataRightsRegister 统一基准：弹窗底部（el-dialog__footer / el-message-box__btns）确认、取消按钮尺寸统一为 76*36、按钮间距 16px；普通弹窗底部按钮居中，删除等二次确认框（el-message-box）底部按钮靠右
+ *   -  2026-12-15：el-message-box 底部按钮由蓝色 #177fff 改为门户品牌紫 #7c32ae；硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）；浅蓝背景/边框/文字色统一替换为门户浅紫（如 #e8f3ff 类）
+ *   -  2026-12-16：取消全局隐藏 message-box 内所有 .el-icon 的规则，改为仅隐藏默认状态图标，恢复 showClose 弹窗右上角关闭按钮的显示
  */
 .el-collapse {
   .collapse__title {
@@ -169,7 +171,7 @@
   word-break: break-word;
 }
 
-/* el-message-box 弹窗统一样式（六端一致）：标题带警示图标、隐藏关闭与状态图标、按钮蓝色主题 */
+/* el-message-box 弹窗统一样式（六端一致）：标题带警示图标、隐藏状态图标（showClose 时显示关闭按钮）、按钮紫色主题 */
 .el-message-box {
   width: 422px;
   height: 196px;
@@ -202,8 +204,8 @@
     text-transform: none;
   }
 
-  /* 隐藏默认状态图标与右上角关闭按钮，统一由标题警示图标表达提示类型 */
-  .el-icon {
+  /* 仅隐藏默认状态图标（统一由标题警示图标表达提示类型）；右上角关闭图标按 showClose 配置显示 */
+  .el-message-box__status {
     display: none;
   }
 
@@ -249,16 +251,16 @@
     }
 
     .el-button--default {
-      border: 1px solid #177fff;
+      border: 1px solid #7c32ae;
 
       span {
-        color: #177fff !important;
+        color: #7c32ae !important;
       }
     }
 
     .el-button--primary {
-      background: #177fff;
-      border-color: #177fff;
+      background: #7c32ae;
+      border-color: #7c32ae;
 
       span {
         color: #ffffff !important;
@@ -481,5 +483,5 @@
 }
 
 .el-table tbody tr:hover > td.el-table__cell {
-  background-color: #f2f8ff !important;
+  background-color: #f5f0fd !important;
 }

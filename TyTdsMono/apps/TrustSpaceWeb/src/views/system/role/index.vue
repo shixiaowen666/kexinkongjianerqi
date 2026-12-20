@@ -20,6 +20,8 @@
   修改人：        沈鑫
   修改时间：      2026-11-24
   修改内容：      移除 getList 中 status 码值转中文的映射（正常/禁用），恢复原始码值供字典匹配
+  修改人：        yaolei
+    - 2026-12-14：隐藏新增、导出及行内修改、数据权限、分配用户
 -->
 
 <template>
@@ -49,6 +51,7 @@
       @pagination="getList"
       @selection-change="handleSelectionChange"
     >
+      <!-- 2026-12-14 暂隐藏操作按钮：新增 / 导出
       <template #toolbar>
         <el-row :gutter="10">
           <el-col :span="1.5">
@@ -59,29 +62,6 @@
               新增
             </el-button>
           </el-col>
-          <!-- <el-col :span="1.5">
-            <el-button
-              v-hasPermi="['system:role:edit']"
-              class="export-btn"
-              type="primary"
-              plain
-              :disabled="single"
-              icon="Edit"
-              @click="handleUpdate()"
-              >修改</el-button
-            >
-          </el-col>
-          <el-col :span="1.5">
-            <el-button
-              v-hasPermi="['system:role:remove']"
-              class="export-btn"
-              type="primary"
-              plain
-              :disabled="ids.length === 0"
-              @click="handleDelete()"
-              >删除</el-button
-            >
-          </el-col> -->
           <el-col :span="1.5">
             <el-button type="primary" v-hasPermi="['system:role:export']" class="export-btn" @click="handleExport">
               <svg class="svg-icon" aria-hidden="true">
@@ -90,9 +70,9 @@
               导出
             </el-button>
           </el-col>
-          <!-- <right-toolbar v-model:show-search="showSearch" @query-table="getList"></right-toolbar> -->
         </el-row>
       </template>
+      -->
 
       <template #createTime="{ row }">
         <span>{{ proxy.parseTime(row.createTime) || '无' }}</span>
@@ -102,6 +82,7 @@
         <dict-tag :options="sys_normal_disable" :value="row.status" />
       </template>
 
+      <!-- 2026-12-14 暂隐藏行内操作：修改 / 数据权限 / 分配用户
       <template #actions="{ row }">
         <div class="action-btns">
           <el-button v-if="row.roleId !== 1" v-hasPermi="['system:role:edit']" type="primary" link @click="handleUpdate(row)">修改</el-button>
@@ -116,6 +97,7 @@
           >
         </div>
       </template>
+      -->
     </PageDataTable>
 
     <el-dialog v-model="dialog.visible" :title="dialog.title" width="500px" append-to-body>
@@ -343,7 +325,7 @@ const tableColumns = computed<PageTableColumn[]>(() => [
     className: 'create-time-column',
     slot: 'createTime'
   },
-  { label: '操作', width: 260, fixed: 'right', className: 'action-column', slot: 'actions' }
+  // { label: '操作', width: 260, fixed: 'right', className: 'action-column', slot: 'actions' }
 ]);
 
 /**

@@ -14,6 +14,8 @@
   修改人：        沈鑫
   修改时间：      2026-11-24
   修改内容：      状态列改用字典渲染（dict-tag），移除本地状态圆点与色阶样式
+  修改人：        yaolei
+    - 2026-12-14：隐藏新增及行内修改、新增
 -->
 <template>
   <div class="list-page">
@@ -33,9 +35,11 @@
 
     <!-- 菜单树表格 -->
     <PageDataTable :data="menuList" :columns="menuColumns" :loading="loading" row-key="menuId" toolbar-inside :show-pagination="false">
+      <!-- 2026-12-14 暂隐藏操作按钮：新增
       <template #toolbar>
         <el-button v-hasPermi="['system:menu:add']" type="primary" icon="Plus" @click="handleAdd()">新增</el-button>
       </template>
+      -->
       <template #icon="{ row }">
         <svg-icon :icon-class="row.icon" />
       </template>
@@ -45,10 +49,12 @@
       <template #createTime="{ row }">
         <span>{{ row.createTime || '无' }}</span>
       </template>
+      <!-- 2026-12-14 暂隐藏行内操作：修改 / 新增
       <template #actions="{ row }">
         <el-button v-hasPermi="['system:menu:edit']" type="primary" link @click="handleUpdate(row)">修改</el-button>
         <el-button v-hasPermi="['system:menu:add']" type="primary" link @click="handleAdd(row)">新增</el-button>
       </template>
+      -->
     </PageDataTable>
 
     <!-- 添加或修改菜单对话框 -->
@@ -346,7 +352,7 @@ const menuColumns: PageTableColumn[] = [
   { prop: 'remark', label: '描述', minWidth: 160, showOverflowTooltip: true, formatter: emptyCellFormatter },
   { prop: 'status', label: '状态', width: 100, align: 'center', slot: 'status' },
   { prop: 'createTime', label: '创建时间', width: 180, align: 'center', formatter: emptyCellFormatter },
-  { label: '操作', width: 200, fixed: 'right', align: 'center', slot: 'actions' }
+  // { label: '操作', width: 200, fixed: 'right', align: 'center', slot: 'actions' }
 ];
 
 /** 查询菜单列表（接口返回全量扁平数据，页面内组装为完整菜单树，一次性渲染树形表格） */
@@ -477,5 +483,4 @@ onMounted(() => {
   height: 300px;
   overflow: auto;
 }
-
 </style>

@@ -16,7 +16,7 @@
     - 2026-12-13：UI 改版 R6（双卡 → 单卡骨架；默认表格；详情抽屉 → 居中弹窗；el-tag → ts-tag；页签去「全部能力」改两页签对齐稿，另保留「全部」在筛选内）
 -->
 <template>
-  <div class="ts-page list-page">
+  <div class="form-label-full ts-page list-page">
     <div class="ts-page-head page-head">
       
       <div class="ts-page-head__extra">
@@ -148,7 +148,7 @@
 
 
     <!-- 能力详情（墨刀 076） -->
-    <el-dialog v-model="detail.visible" class="ts-dialog ts-dialog--md capability-detail-dialog" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="detail.visible" class="form-label-full ts-dialog ts-dialog--md capability-detail-dialog" align-center destroy-on-close append-to-body>
       <template #header><span class="el-dialog__title">能力详情<span v-if="detail.data" class="text-gray-400 font-normal"> · {{ detail.data.capabilityName }}</span></span></template>
       <div v-loading="detail.loading">
         <template v-if="detail.data">

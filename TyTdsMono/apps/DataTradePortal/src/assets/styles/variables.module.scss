@@ -1,3 +1,14 @@
+/**
+ * 标题：         variables.module.scss
+ * 功能：         全站 SCSS 变量与 Element 主题变量定义
+ * 说明：         本次改动：硬编码蓝色统一替换为门户品牌紫，浅蓝背景/边框/文字色统一替换为门户浅紫
+ * 当前版本：     1.0
+ * 创建人：       原作者未标注
+ * 创建信息：     Created on 未知
+ * 修改记录：
+ * 修改人：       沈鑫
+ *   -  2026-12-15：创建：文件信息块；硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）；浅蓝背景/边框/文字色统一替换为门户浅紫（如 #e8f3ff 类）
+ */
 // 全局SCSS变量
 :root {
   --menuBg: #1f2d3d;
@@ -68,19 +79,19 @@ html.dark {
   }
 
   .el-button--primary {
-    --el-button-bg-color: #2b6bd3;
-    --el-button-border-color: #3a7be8;
-    --el-button-text-color: #eef4ff;
-    --el-button-hover-bg-color: #3a7be8;
-    --el-button-hover-border-color: #3a7be8;
-    --el-button-active-bg-color: #255fb8;
-    --el-button-active-border-color: #255fb8;
+    --el-button-bg-color: #5629cb;
+    --el-button-border-color: #7c32ae;
+    --el-button-text-color: #e9dcf4;
+    --el-button-hover-bg-color: #7c32ae;
+    --el-button-hover-border-color: #7c32ae;
+    --el-button-active-bg-color: #4a1e68;
+    --el-button-active-border-color: #4a1e68;
   }
 
   .el-button--primary.is-plain {
     --el-button-bg-color: rgba(43, 107, 211, 0.12);
     --el-button-border-color: rgba(58, 123, 232, 0.5);
-    --el-button-text-color: #dbe8ff;
+    --el-button-text-color: #e9dcf4;
     --el-button-hover-bg-color: rgba(58, 123, 232, 0.2);
     --el-button-hover-border-color: rgba(58, 123, 232, 0.7);
     --el-button-active-bg-color: rgba(43, 107, 211, 0.28);
@@ -214,7 +225,7 @@ html.dark {
   --el-bg-color-page: #0f1115;
   // vxe-table 主题
   --vxe-font-color: #98989e;
-  --vxe-primary-color: #2c7ecf;
+  --vxe-primary-color: #7c32ae;
   --vxe-icon-background-color: #98989e;
   --vxe-table-font-color: #98989e;
   --vxe-table-resizable-color: #95969a;
@@ -258,7 +269,7 @@ $fixed-header-bg: var(--fixedHeaderBg);
 $table-header-bg: var(--tableHeaderBg);
 $table-header-text-color: var(--tableHeaderTextColor);
 
-$--color-primary: #409eff;
+$--color-primary: #7c32ae;
 $--color-success: #67c23a;
 $--color-warning: #e6a23c;
 $--color-danger: #f56c6c;

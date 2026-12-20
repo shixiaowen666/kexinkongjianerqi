@@ -12,7 +12,7 @@
   供阶段 0 自检与 Worker 联调前环境确认使用。
 
 依赖：python3 + cryptography + requests（沙盒已装）；Redis 可用 redis-cli 读取验证码（dev 环境）。
-用法：python3 smoke_space_flow.py [--base http://localhost:8080] [--redis-pwd CHANGE_ME_PASSWORD]
+用法：python3 smoke_space_flow.py [--base http://localhost:8080] [--redis-pwd trustspace123]
 注意：脚本会新增 3 条申请 + 1 个空间（编码 SMK*/SMR*/SMW*），如需还原执行 06_seed.sql 即可。
 
 版本：v2.0.0-m0   创建：AI研发   日期：2026-12-11
@@ -31,7 +31,7 @@ from cryptography.hazmat.primitives import padding, serialization
 from cryptography.hazmat.primitives.asymmetric import padding as apad
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
-# 与 apps/SXDataTradeWebsite/.env.development 中 VITE_APP_RSA_PUBLIC_KEY / VITE_APP_CLIENT_ID 一致
+# 与 apps/SXDataTradeWebsite-erqi/.env.development 中 VITE_APP_RSA_PUBLIC_KEY / VITE_APP_CLIENT_ID 一致
 RSA_PUBLIC_KEY = ('MFwwDQYJKoZIhvcNAQEBBQADSwAwSAJBAKoR8mX0rGKLqzcWmOzbfj64K8ZIgOdHnzkXSOVOZbFu/TJhZ7rFAN+eaGkl3C4buccQd/EjEsj9ir7ijT7h96MCAwEAAQ==')
 CLIENT_ID = 'e5cd7e4891bf95d1d19206ce24a7b32e'
 
@@ -126,7 +126,7 @@ class Client:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--base', default=os.environ.get('TS_BASE', 'http://localhost:8080'))
-    ap.add_argument('--redis-pwd', default=os.environ.get('TS_REDIS_PASSWORD', 'CHANGE_ME_PASSWORD'))
+    ap.add_argument('--redis-pwd', default=os.environ.get('TS_REDIS_PASSWORD', 'trustspace123'))
     a = ap.parse_args()
     suffix = ''.join(random.choices(string.ascii_uppercase, k=4))
 
@@ -222,7 +222,7 @@ def main():
     import subprocess as _sp
     _sp.run(['psql', '-h', 'localhost', '-U', 'trustspace', '-d', 'trustspace', '-tAc',
              "delete from sys_user_role where user_id=1003 and role_id=11"],
-            env=dict(os.environ, PGPASSWORD=os.environ.get('TS_DB_PASSWORD', 'CHANGE_ME_PASSWORD')), capture_output=True, text=True)
+            env=dict(os.environ, PGPASSWORD=os.environ.get('TS_DB_PASSWORD', 'trustspace123')), capture_output=True, text=True)
     # Sa-Token 缓存了角色/权限，清掉登录态缓存让后续脚本重新加载
     _auth = ['-a', a.redis_pwd, '--no-auth-warning'] if a.redis_pwd else []
     _keys = _sp.run(['redis-cli', *_auth, '--scan', '--pattern', 'Authorization:login:*'], capture_output=True, text=True).stdout.split()

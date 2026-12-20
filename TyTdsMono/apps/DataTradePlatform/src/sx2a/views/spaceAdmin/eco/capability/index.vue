@@ -11,7 +11,7 @@
     - 2026-12-14：R8-C3 UA-18：类型快捷标签并入工具栏左侧（ts-tag-cloud），删除独立标签行
 -->
 <template>
-  <div class="ts-page list-page">
+  <div class="form-label-full ts-page list-page">
     <div class="ts-page-head page-head">
       
       <space-badge />
@@ -113,7 +113,7 @@
 
 
     <!-- 登记 / 编辑（墨刀 037） -->
-    <el-dialog v-model="form.visible" :title="form.data.capabilityId ? '编辑能力' : '登记能力'" class="ts-dialog ts-dialog--md cap-form-dialog" align-center destroy-on-close append-to-body :close-on-click-modal="false">
+    <el-dialog v-model="form.visible" :title="form.data.capabilityId ? '编辑能力' : '登记能力'" class="form-label-full ts-dialog ts-dialog--md cap-form-dialog" align-center destroy-on-close append-to-body :close-on-click-modal="false">
       <el-form ref="formRef" :model="form.data" :rules="rules" label-position="top">
         <el-row :gutter="16">
           <el-col :span="12">
@@ -164,7 +164,7 @@
     </el-dialog>
 
     <!-- 能力档案（墨刀 036） -->
-    <el-dialog v-model="detail.visible" class="ts-dialog ts-dialog--lg cap-detail-dialog" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="detail.visible" class="form-label-full ts-dialog ts-dialog--lg cap-detail-dialog" align-center destroy-on-close append-to-body>
       <template #header>
         <span class="el-dialog__title">能力档案 · {{ detail.data?.capabilityName || '' }}</span>
       </template>

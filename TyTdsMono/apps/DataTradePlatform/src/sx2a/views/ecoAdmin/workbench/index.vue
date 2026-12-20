@@ -11,7 +11,7 @@
                - 2026-12-14：R9 UA-05：核心指标 label 单位去重（unitLabel）；左栏补 ts-block-title 与右图标题对齐
 -->
 <template>
-  <div class="ts-page list-page">
+  <div class="form-label-full ts-page list-page">
     <div class="ts-page-head page-head">
       
       <div class="ts-page-head__extra flex items-center gap-2">
@@ -109,7 +109,7 @@
       </el-row>
     </div>
 
-    <el-drawer v-model="moreTodo" title="全部待办" size="520px" class="ts-drawer ts-drawer--fit">
+    <el-drawer v-model="moreTodo" title="全部待办" size="520px" class="form-label-full ts-drawer ts-drawer--fit">
       <todo-list end-type="ECO" />
     </el-drawer>
   </div>

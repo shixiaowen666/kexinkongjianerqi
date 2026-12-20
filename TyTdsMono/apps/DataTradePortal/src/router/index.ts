@@ -1,3 +1,15 @@
+/**
+ * 标题：         index.ts（router）
+ * 功能：         门户路由表与全局滚动行为配置
+ * 说明：         同页面仅 hash 变化时不由路由回顶，避免首页锚点切换“先回顶再下滑”
+ * 当前版本：     1.2
+ * 创建人：       原作者
+ * 创建信息：     Created by 原作者
+ * 修改记录：
+ * 修改人：       沈鑫
+ *   -  2026-12-09：首页内锚点切换时 scrollBehavior 返回 false，不再回顶，交给页面内从当前位置平滑滚动
+ *   -  2026-12-11：数据市场拆分为数据产品 / 数据资源两个独立路由（/data-product、/data-resource），旧 /trade-hall 重定向到 /data-product；收藏页 activeMenu 同步指向 /data-product
+ */
 import { createWebHistory, createRouter, RouteRecordRaw } from 'vue-router';
 import { sx2bRoutes } from '@/sx2b/router';
 
@@ -60,10 +72,22 @@ export const constantRoutes: RouteRecordRaw[] = [
         meta: { title: '首页' }
       },
       {
-        path: 'trade-hall',
-        name: 'PortalTradeHall',
+        path: 'data-product',
+        name: 'PortalDataProduct',
         component: () => import('@/views/portal/tradingfloor/index.vue'),
-        meta: { title: '交易大厅' }
+        meta: { title: '数据产品' }
+      },
+      {
+        path: 'data-resource',
+        name: 'PortalDataResource',
+        component: () => import('@/views/portal/tradingfloor/resource.vue'),
+        meta: { title: '数据资源' }
+      },
+      {
+        // 兼容旧入口：历史链接 /trade-hall 统一重定向到数据产品页
+        path: 'trade-hall',
+        redirect: '/data-product',
+        meta: { title: '数据产品' }
       },
       {
         path: 'trade-hall/detail/:id',
@@ -93,7 +117,7 @@ export const constantRoutes: RouteRecordRaw[] = [
         path: 'trade-hall/favorite',
         name: 'PortalTradeFavorite',
         component: () => import('@/views/portal/tradingfloor/components/favorite/index.vue'),
-        meta: { title: '我的收藏', hideFooter: true, activeMenu: '/trade-hall' }
+        meta: { title: '我的收藏', hideFooter: true, activeMenu: '/data-product' }
       },
       {
         path: 'demand-hall',
@@ -291,6 +315,11 @@ const router = createRouter({
   scrollBehavior(to, from, savedPosition) {
     if (savedPosition) {
       return savedPosition;
+    }
+    // 同页面仅 hash 变化（如首页 /home#tools → /home#eco）：不让路由回顶，
+    // 由页面内 scrollIntoView 从当前位置平滑滚动，避免“先回顶再下滑”
+    if (to.path === from.path && to.hash) {
+      return false;
     }
     return { top: 0 };
   }

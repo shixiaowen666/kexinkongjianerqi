@@ -8,6 +8,8 @@
     -  2026-09-08：列表摘要优先 newsSummary，为空时从 newsContent 抽纯文本并两行截断
               CodeBuddy - 2026-09-21：顶部 Banner 改为 el-carousel 轮播，接入 websiteStore（bannerType=3）
     -  2026-09-22：列表项右侧展示封面 coverImgFileUrl，无图或加载失败用默认图
+  修改人：       沈鑫
+    -  2026-12-15：硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）；浅蓝背景/边框/文字色统一替换为门户浅紫（如 #e8f3ff 类）；tabs 选中态背景改为左到右渐变（#7225A6 → #2E2EFF）；新闻列表 item hover 主题色改为 #5629CB
 -->
 <template>
   <div class="news-page">
@@ -227,7 +229,7 @@ const handleNewsClick = (item: NewsInfoVo) => {
 
 <style lang="scss" scoped>
 .news-page {
-  background: #f5f8fd;
+  background: #f8f5fe;
 }
 
 .news-hero {
@@ -341,11 +343,12 @@ const handleNewsClick = (item: NewsInfoVo) => {
     color 0.2s;
 
   &:hover:not(&--active) {
-    color: #177fff;
+    color: #7c32ae;
   }
 
   &--active {
-    background: #177fff;
+    // 选中态背景：左到右渐变 #7225A6 → #2E2EFF
+    background: linear-gradient(to right, #7225A6, #2E2EFF);
     color: #ffffff;
     font-weight: 500;
   }
@@ -380,7 +383,7 @@ const handleNewsClick = (item: NewsInfoVo) => {
   padding: 10px 0 0 !important;
 
   .el-pagination {
-    --el-pagination-hover-color: #177fff;
+    --el-pagination-hover-color: #7c32ae;
     --el-pagination-button-bg-color: #f3f4f5;
     --el-disabled-bg-color: #f3f4f5;
 
@@ -408,7 +411,7 @@ const handleNewsClick = (item: NewsInfoVo) => {
       }
 
       .el-pager li.is-active {
-        background-color: #177fff;
+        background-color: #7c32ae;
         color: #ffffff;
         font-weight: 600;
         border-radius: 6px;
@@ -435,12 +438,13 @@ const handleNewsClick = (item: NewsInfoVo) => {
     background 0.2s,
     border-color 0.2s;
 
+  // item hover 主题色：日期块 / 连接三角 / 连接线 / 标题统一改为 #5629CB
   &:hover {
     background: #ffffff;
     border-bottom-color: #ffffff;
 
     .news-item__date {
-      background: #177fff;
+      background: #5629cb;
 
       .news-item__day,
       .news-item__month {
@@ -461,19 +465,19 @@ const handleNewsClick = (item: NewsInfoVo) => {
         height: 0;
         border-top: 14px solid transparent;
         border-bottom: 14px solid transparent;
-        border-left: 14px solid #177fff;
+        border-left: 14px solid #5629cb;
         opacity: 1;
         transition: opacity 0.2s;
       }
 
       &::after {
         width: 31px;
-        background: #177fff;
+        background: #5629cb;
       }
     }
 
     .news-item__title {
-      color: #177fff;
+      color: #5629cb;
     }
   }
 }

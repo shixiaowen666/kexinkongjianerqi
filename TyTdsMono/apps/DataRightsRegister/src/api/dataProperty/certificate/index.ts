@@ -326,7 +326,7 @@ export const queryPropertyCertificateByNo = (certificateNo: string): AxiosPromis
  * 说明：返回可直接交给预览组件/iframe 的相对地址（带 VITE_APP_BASE_API 前缀，走网关代理），
  *       不再走需要鉴权的 POST /data-trade/certificate/download（propertyTransId 入参）
  */
-export const buildPropertyCertificateDownloadUrl = (certificateNo: string): string => {
+export const buildPropertyCertificateDownloadUrl = (certificateNo: string | number): string => {
   if (!certificateNo) return '';
   return `${import.meta.env.VITE_APP_BASE_API}${SCAN_BASE_URL}/propertyCertificate/download/${encodeURIComponent(certificateNo)}`;
 };

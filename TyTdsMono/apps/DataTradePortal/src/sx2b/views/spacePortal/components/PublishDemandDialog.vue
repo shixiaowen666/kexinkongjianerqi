@@ -55,6 +55,7 @@
 </template>
 
 <script setup lang="ts">
+import FileUpload from '@sx2b/components/FileUpload.vue';
 import { publishPortalDemand } from '@sx2b/api/trustspace/portal';
 import type { PortalDemandPublishBo } from '@sx2b/api/trustspace/portal/types';
 import { INDUSTRIES } from '@sx2b/enums/trustspace';

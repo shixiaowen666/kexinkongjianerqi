@@ -1,8 +1,8 @@
 <!--
   标题：         index.vue
   功能：         需求大厅主页面
-  说明：         [补充说明（如使用场景、注意事项等）]
-  当前版本：     1.1
+  说明：         左侧筛选栏 + 右侧搜索 / 结果 / 需求卡片两栏布局；标题右侧提供发布需求入口
+  当前版本：     2.1
   创建信息：     Created by  黄斌斌 on 2026-06-27
   修改记录：
   修改人：        XXX
@@ -11,114 +11,155 @@
     -  2026-08-06：参照交易大厅补充顶部 Banner
     -  2026-08-11：参照交易大厅去除 Banner，改为页内标题
     -  2026-10-12：发布需求前校验买方身份，无买方身份不可进入发布页
- -->
+  修改人：        沈鑫
+    -  2026-12-08：发布需求增加登录校验，未登录提示「请先登录」并跳 4A 统一认证登录页（复用 request.ts 的 redirectToUamLogin），已登录仍校验买方身份
+    -  2026-12-11：发布需求的前置校验统一改为复用 checkOrderEligibility，补充认证状态校验与去认证 / 去开通引导；按新设计稿改为左侧筛选栏 + 右侧搜索 / 结果 / 列表两栏布局，发布需求入口移到标题右侧，卡片结构调整为需求方 / 描述 / 类型 / 价格，主色调整为门户深紫
+    -  2026-12-14：筛选条件 4 个分组 icon 由蓝色 SVG 替换为紫色渐变 PNG（行业分类 / 需求预算 / 需求类型 / 需求状态）
+-->
 <template>
-  <div class="demand-hall">
-    <div class="demand-hall__body">
-      <div class="demand-hall__inner">
-        <div class="demand-hall__title">需求大厅</div>
-        <div class="demand-hall__search">
-          <div class="search-box">
-            <div class="search-box__field">
-              <div class="search-box__input-area">
-                <el-input
-                  v-model="keyword"
-                  placeholder="搜索想要的数据: 需求名称、描述或发布企业"
-                  class="search-box__input"
-                  maxlength="128"
-                  @keyup.enter="handleSearch"
-                />
-              </div>
-            </div>
-            <button class="search-btn" type="button" @click="handleSearch">
-              <svg-icon icon-class="send" />
-              搜索
-            </button>
-          </div>
-          <button type="button" class="publish-btn" @click="handlePublish">发布需求</button>
+  <div class="hall-page">
+    <div class="hall-page__body">
+      <div class="hall-page__inner">
+        <div class="hall-page__head">
+          <h1 class="hall-page__title">需求大厅</h1>
+          <button type="button" class="hall-page__primary-btn" @click="handlePublish">发布需求</button>
         </div>
 
-        <div v-loading="filterLoading" class="filter-panel" element-loading-text="加载中...">
-          <div v-for="group in filterGroups" :key="group.key" class="filter-row">
-            <div class="filter-row__label">
-              <span class="filter-row__icon">
-                <img :src="group.icon" :alt="group.label" />
+        <div class="hall-layout">
+          <!-- 左侧筛选侧栏 -->
+          <aside v-loading="filterLoading" class="hall-sidebar filter-sidebar" element-loading-text="加载中...">
+            <div class="filter-sidebar__head">
+              <span class="filter-sidebar__title">
+                <svg class="filter-sidebar__title-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M4 7h16M7 12h10M10 17h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+                筛选条件
               </span>
-              <span class="filter-row__text">{{ group.label }}</span>
-            </div>
-            <el-checkbox-group v-model="filters[group.key]" class="filter-row__options" @change="handleFilterChange">
-              <el-checkbox v-for="option in group.options" :key="option.value" :value="option.value">
-                {{ option.label }}
-              </el-checkbox>
-            </el-checkbox-group>
-          </div>
-        </div>
-
-        <FilterResultBar
-          :total="totalCount"
-          :filters="filters"
-          :filter-groups="filterGroups"
-          @remove="removeSelectedFilter"
-          @clear="clearSelectedFilters"
-        >
-          <template #actions>
-            <el-select v-model="sortType" class="sort-select" placeholder="默认排序" @change="handleSortChange">
-              <el-option v-for="item in sortTypeOptions" :key="item.value || 'default'" :label="item.label" :value="item.value" />
-            </el-select>
-            <el-date-picker
-              v-model="dateRange"
-              class="date-picker"
-              type="daterange"
-              range-separator="-"
-              start-placeholder="开始日期"
-              end-placeholder="结束日期"
-              value-format="YYYY-MM-DD"
-              @change="handleDateRangeChange"
-            />
-          </template>
-        </FilterResultBar>
-
-        <div v-loading="loading" class="demand-grid" element-loading-text="加载中...">
-          <article
-            v-for="demand in demandList"
-            :key="demand.demandId"
-            class="demand-card"
-            @click="handleViewDetail(demand.demandId, demand.hasResponse, demand.showResponseBtn)"
-          >
-            <div class="demand-card__header">
-              <div class="demand-card__title" :title="demand.demandTitle">{{ demand.demandTitle }}</div>
-              <span v-if="demand.validTag" class="demand-card__status" :class="`demand-card__status--${resolveValidTagType(demand.validTag)}`">
-                {{ demand.validTag }}
-              </span>
-            </div>
-
-            <p class="demand-card__desc">{{ demand.demandDescribe }}</p>
-            <span class="demand-card__type">{{ translateDemandType(demand.demandType) }}</span>
-            <p class="demand-card__requester">需求方：{{ demand.demandRequesterName }}</p>
-
-            <div class="demand-card__footer">
-              <div class="demand-card__price">
-                <template v-if="demand.demandBudgetMin">
-                  <span class="demand-card__price-symbol">¥</span>
-                  <span class="demand-card__price-amount">{{ demand.demandBudgetMin }}-{{ demand.demandBudgetMax }}</span>
-                </template>
-                <span v-else class="demand-card__price-text">面议</span>
-              </div>
-              <button v-if="shouldShowResponseBtn(demand)" type="button" class="demand-card__claim-btn" @click.stop="handleClaim(demand.demandId)">
-                响应需求
+              <button type="button" class="filter-sidebar__reset" @click="handleResetFilters">
+                <el-icon><Refresh /></el-icon>
+                重置
               </button>
             </div>
-          </article>
-        </div>
 
-        <pagination
-          v-show="totalCount > 0"
-          :page-sizes="[12, 24, 48, 96]"
-          v-model:page="pageNum"
-          v-model:limit="pageSize"
-          :total="totalCount"
-          @pagination="getList"
-        />
+            <div v-for="group in filterGroups" :key="group.key" class="filter-group">
+              <div class="filter-group__head">
+                <span class="filter-group__title">
+                  <span class="filter-group__icon"><img :src="group.icon" :alt="group.label" /></span>
+                  {{ group.label }}
+                </span>
+                <span class="filter-group__unlimited" @click="handleClearGroup(group.key)">不限</span>
+              </div>
+
+              <el-checkbox-group v-model="filters[group.key]" class="filter-group__options" @change="handleFilterChange">
+                <el-checkbox v-for="option in getVisibleOptions(group)" :key="option.value" :value="option.value">
+                  {{ option.label }}
+                </el-checkbox>
+              </el-checkbox-group>
+
+              <button v-if="hasMoreOptions(group)" type="button" class="filter-group__more" @click="toggleGroupExpand(group.key)">
+                {{ isGroupExpanded(group.key) ? '收起' : '展开全部' }}
+                <el-icon :class="{ 'is-expanded': isGroupExpanded(group.key) }"><CaretBottom /></el-icon>
+              </button>
+            </div>
+          </aside>
+
+          <!-- 右侧内容区 -->
+          <section class="hall-main">
+            <div class="hall-search">
+              <svg class="hall-search__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8" />
+                <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+              <el-input
+                v-model="keyword"
+                placeholder="搜索想要的数据: 需求名称、描述或发布企业"
+                class="hall-search__input"
+                maxlength="128"
+                @keyup.enter="handleSearch"
+              />
+              <button class="hall-search__btn" type="button" @click="handleSearch">
+                <svg-icon icon-class="send" />
+                搜索
+              </button>
+            </div>
+
+            <FilterResultBar
+              :total="totalCount"
+              :filters="filters"
+              :filter-groups="filterGroups"
+              @remove="removeSelectedFilter"
+              @clear="clearSelectedFilters"
+            >
+              <template #actions>
+                <el-select v-model="sortType" class="sort-select" placeholder="默认排序" @change="handleSortChange">
+                  <el-option v-for="item in sortTypeOptions" :key="item.value || 'default'" :label="item.label" :value="item.value" />
+                </el-select>
+                <el-date-picker
+                  v-model="dateRange"
+                  class="date-picker"
+                  type="daterange"
+                  range-separator="-"
+                  start-placeholder="开始日期"
+                  end-placeholder="结束日期"
+                  value-format="YYYY-MM-DD"
+                  @change="handleDateRangeChange"
+                />
+              </template>
+            </FilterResultBar>
+
+            <!-- 需求卡片列表：整卡可点击进入详情 -->
+            <div v-loading="loading" class="hall-grid demand-grid" element-loading-text="加载中...">
+              <article
+                v-for="demand in demandList"
+                :key="demand.demandId"
+                class="demand-card"
+                @click="handleViewDetail(demand.demandId, demand.hasResponse, demand.showResponseBtn)"
+              >
+                <div class="demand-card__header">
+                  <div class="demand-card__title" :title="demand.demandTitle">{{ demand.demandTitle }}</div>
+                  <span v-if="demand.validTag" class="demand-card__status" :class="`demand-card__status--${resolveValidTagType(demand.validTag)}`">
+                    {{ demand.validTag }}
+                  </span>
+                </div>
+
+                <div class="demand-card__requester">
+                  <svg-icon icon-class="company" class="demand-card__requester-icon" />
+                  <span class="demand-card__requester-text">需求方：{{ demand.demandRequesterName }}</span>
+                </div>
+
+                <span class="demand-card__type">{{ translateDemandType(demand.demandType) }}</span>
+                <p class="demand-card__desc">{{ demand.demandDescribe }}</p>
+
+                <div class="demand-card__footer">
+                  <div class="demand-card__price">
+                    <template v-if="demand.demandBudgetMin">
+                      <span class="demand-card__price-symbol">¥</span>
+                      <span class="demand-card__price-amount">{{ demand.demandBudgetMin }}-{{ demand.demandBudgetMax }}</span>
+                    </template>
+                    <span v-else class="demand-card__price-text">面议</span>
+                  </div>
+                  <button
+                    v-if="shouldShowResponseBtn(demand)"
+                    type="button"
+                    class="demand-card__claim-btn"
+                    @click.stop="handleClaim(demand.demandId)"
+                  >
+                    响应需求
+                  </button>
+                </div>
+              </article>
+            </div>
+
+            <pagination
+              v-show="totalCount > 0"
+              :page-sizes="[12, 24, 48, 96]"
+              v-model:page="pageNum"
+              v-model:limit="pageSize"
+              :total="totalCount"
+              @pagination="getList"
+            />
+          </section>
+        </div>
       </div>
     </div>
 
@@ -129,12 +170,12 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
-import { ElMessageBox } from 'element-plus';
-import { useUserStore } from '@/store/modules/user';
-import industryCategoryIcon from '@/assets/icons/svg/industryCategory.svg';
-import moneyIcon from '@/assets/icons/svg/xuqiuyusuan.svg';
-import chanpinleixingIcon from '@/assets/icons/svg/xuqiuleixing.svg';
-import timeIcon from '@/assets/icons/svg/xuqiuzhuangtai.svg';
+import { CaretBottom, Refresh } from '@element-plus/icons-vue';
+import { checkOrderEligibility } from '@/utils/checkOrderEligibility';
+import industryCategoryIcon from '@/assets/icons/png/industryCategory.png';
+import moneyIcon from '@/assets/icons/png/budget.png';
+import chanpinleixingIcon from '@/assets/icons/png/demandType.png';
+import timeIcon from '@/assets/icons/png/demandStatus.png';
 import { getDemandList } from '@/api/portal/demandHall';
 import type { DemandListItem, DemandListQuery } from '@/api/portal/demandHall/types';
 import { getIndustryClassificationOptions, IndustryOption } from '@/utils/industryClassification';
@@ -153,11 +194,13 @@ interface FilterGroup {
   options: FilterOption[];
 }
 
+/** 筛选分组折叠阈值：默认展示前 4 项 */
+const FILTER_COLLAPSE_LIMIT = 4;
+
 // 响应需求弹框
 const demandResponseDialogRef = ref<InstanceType<typeof demandResponseDialog>>();
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 const router = useRouter();
-const userStore = useUserStore();
 const keyword = ref('');
 const sortType = ref('');
 const dateRange = ref<[string, string] | null>(null);
@@ -176,6 +219,9 @@ const { trade_demand_budget } = toRefs<any>(proxy?.useDict('trade_demand_budget'
 const { trade_demand_status } = toRefs<any>(proxy?.useDict('trade_demand_status'));
 // 排序类型
 const { sort_type } = toRefs<any>(proxy?.useDict('sort_type'));
+
+// 已展开的筛选分组
+const expandedGroups = ref<string[]>([]);
 
 const sortTypeOptions = computed<DictDataOption[]>(() => [{ label: '默认排序', value: '' }, ...(sort_type.value ?? [])]);
 const filters = reactive<Record<string, string[]>>({
@@ -221,6 +267,25 @@ const filterGroups = computed<FilterGroup[]>(() => [
   }
 ]);
 
+/** 折叠态仅展示前 N 项 */
+const getVisibleOptions = (group: FilterGroup) => {
+  if (isGroupExpanded(group.key)) return group.options;
+  return group.options.slice(0, FILTER_COLLAPSE_LIMIT);
+};
+
+const hasMoreOptions = (group: FilterGroup) => group.options.length > FILTER_COLLAPSE_LIMIT;
+
+const isGroupExpanded = (key: string) => expandedGroups.value.includes(key);
+
+const toggleGroupExpand = (key: string) => {
+  const index = expandedGroups.value.indexOf(key);
+  if (index >= 0) {
+    expandedGroups.value.splice(index, 1);
+  } else {
+    expandedGroups.value.push(key);
+  }
+};
+
 // 加载行业分类选项
 const loadIndustryOptions = async () => {
   filterLoading.value = true;
@@ -250,6 +315,21 @@ const clearSelectedFilters = () => {
   filterGroups.value.forEach((group) => {
     filters[group.key] = [];
   });
+  handleFilterChange();
+};
+
+/** 点击「不限」清空当前分组 */
+const handleClearGroup = (key: string) => {
+  filters[key] = [];
+  handleFilterChange();
+};
+
+/** 重置全部筛选与折叠状态 */
+const handleResetFilters = () => {
+  Object.keys(filters).forEach((key) => {
+    filters[key] = [];
+  });
+  expandedGroups.value = [];
   handleFilterChange();
 };
 
@@ -319,16 +399,9 @@ const buildListQuery = (): DemandListQuery => {
   return params;
 };
 
-/** 发布需求：无买方身份时不可进入发布页 */
-const handlePublish = () => {
-  if (!userStore.roles.includes('BuyerUser')) {
-    ElMessageBox.alert('您当前账号没有买方身份，无法发布需求。请联系管理员开通买方权限。', '提示', {
-      confirmButtonText: '确定',
-      type: 'warning'
-    });
-    return;
-  }
-
+/** 发布需求：统一前置校验（登录 / 认证状态 / 买方身份）通过后再跳发布页 */
+const handlePublish = async () => {
+  if (!(await checkOrderEligibility('发布需求'))) return;
   router.push({ name: 'PortalDemandClaim' });
 };
 
@@ -350,11 +423,11 @@ const translateDemandType = (demandType: string) => {
 };
 
 /** 有效期标签样式类型 */
-type ValidTagType = 'active' | 'warning' | 'ended' | 'default';
+type ValidTagType = 'active' | 'warning' | 'matching' | 'ended' | 'default';
 
 /**
  * 根据 validTag 文案区分状态样式
- * active：征集中/进行中；warning：即将截止；ended：已截止/已结束
+ * active：长期有效 / 进行中；warning：即将截止；matching：匹配中；ended：已截止
  */
 const resolveValidTagType = (tag?: string): ValidTagType => {
   const text = String(tag || '').trim();
@@ -365,7 +438,10 @@ const resolveValidTagType = (tag?: string): ValidTagType => {
   if (/后截止|内截止/.test(text)) {
     return 'warning';
   }
-  if (/匹配|有效/.test(text)) {
+  if (/匹配/.test(text)) {
+    return 'matching';
+  }
+  if (/有效/.test(text)) {
     return 'active';
   }
   return 'default';
@@ -415,4 +491,5 @@ onMounted(async () => {
 });
 </script>
 
+<style src="../../../assets/styles/portal-hall.scss" scoped></style>
 <style src="./index.scss" scoped></style>

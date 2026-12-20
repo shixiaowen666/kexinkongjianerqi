@@ -1,0 +1,21 @@
+<!--
+  标题：      downloadBtn.svg
+  功能：      导出按钮下载图标
+  说明：      供日志管理导出按钮 #icon-downloadBtn 引用，与数据交易平台保持一致
+  当前版本：  1.0
+  创建信息：  Created by 沈鑫 on 2026-12-08
+  修改记录：
+  修改人：    沈鑫
+    -  2026-12-08：创建：同步导出按钮 SVG 图标，修复日志管理导出按钮图标缺失
+-->
+<svg width="16" height="16" viewBox="0 0 16 16" fill="#177fff" xmlns="http://www.w3.org/2000/svg">
+  <g id="&#229;&#155;&#190;&#230;&#160;&#135;" clip-path="url(#clip0_542_122)">
+    <path id="Vector 4" d="M8 3H3V13H13.5V8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="Vector 5" d="M7.5 8.5L13 3M10 3H13V6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <defs>
+    <clipPath id="clip0_542_122">
+      <rect width="16" height="16" fill="#404040"/>
+    </clipPath>
+  </defs>
+</svg>

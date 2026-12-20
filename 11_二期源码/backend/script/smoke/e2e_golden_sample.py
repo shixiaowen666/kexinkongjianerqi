@@ -6,7 +6,7 @@
 用途：
   在真实浏览器中跑通：登录(ts_manager1) → P03 发起申请 → 退出 → 登录(ts_admin) → P03 审核通过 → P02 查看生效空间。
   每步截图到 shots/，收集 console error / 页面异常 / 失败请求，任一出现即判失败。
-用法：python3 e2e_golden_sample.py [--base http://localhost:5177] [--redis-pwd CHANGE_ME_PASSWORD]
+用法：python3 e2e_golden_sample.py [--base http://localhost:5177] [--redis-pwd trustspace123]
 前置：前端 dev server(5177) 与后端(8080) 已启动；验证码通过 redis-cli 直读。
 
 版本：v2.0.0-m0   创建：AI研发   日期：2026-12-11
@@ -71,7 +71,7 @@ def logout(page, base):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--base', default='http://localhost:5177')
-    ap.add_argument('--redis-pwd', default='CHANGE_ME_PASSWORD')
+    ap.add_argument('--redis-pwd', default='trustspace123')
     a = ap.parse_args()
     suffix = time.strftime('%H%M%S')
     code = 'E2E' + suffix[-4:]

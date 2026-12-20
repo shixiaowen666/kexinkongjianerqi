@@ -31,7 +31,7 @@ ROUTES = {
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--base', default='http://localhost:5177')
-    ap.add_argument('--redis-pwd', default='CHANGE_ME_PASSWORD')
+    ap.add_argument('--redis-pwd', default='trustspace123')
     ap.add_argument('--routes', default=','.join(ROUTES))
     ap.add_argument('--user', default='ts_admin')
     ap.add_argument('--dialog', action='store_true', help='同时打开首行详情截图')

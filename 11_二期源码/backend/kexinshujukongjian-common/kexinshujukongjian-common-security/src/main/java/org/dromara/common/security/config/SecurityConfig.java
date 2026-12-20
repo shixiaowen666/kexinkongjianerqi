@@ -21,10 +21,8 @@ import org.dromara.common.satoken.utils.LoginHelper;
 import org.dromara.common.security.config.properties.Phase1AuthProperties;
 import org.dromara.common.security.config.properties.SecurityProperties;
 import org.dromara.common.security.filter.Phase1TokenAuthFilter;
-import org.dromara.common.security.service.Phase1UserResolver;
 import org.dromara.common.security.handler.AllUrlHandler;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -118,10 +116,9 @@ public class SecurityConfig implements WebMvcConfigurer {
      */
     @Bean
     @ConditionalOnProperty(prefix = "phase1.auth", name = "enabled", havingValue = "true", matchIfMissing = true)
-    public FilterRegistrationBean<Phase1TokenAuthFilter> phase1TokenAuthFilter(Phase1AuthProperties phase1AuthProperties,
-                                                                              ObjectProvider<Phase1UserResolver> resolverProvider) {
+    public FilterRegistrationBean<Phase1TokenAuthFilter> phase1TokenAuthFilter(Phase1AuthProperties phase1AuthProperties) {
         FilterRegistrationBean<Phase1TokenAuthFilter> registration = new FilterRegistrationBean<>();
-        registration.setFilter(new Phase1TokenAuthFilter(phase1AuthProperties, securityProperties, resolverProvider.getIfAvailable()));
+        registration.setFilter(new Phase1TokenAuthFilter(phase1AuthProperties, securityProperties));
         registration.addUrlPatterns("/*");
         registration.setName("phase1TokenAuthFilter");
         registration.setOrder(Ordered.LOWEST_PRECEDENCE - 10);

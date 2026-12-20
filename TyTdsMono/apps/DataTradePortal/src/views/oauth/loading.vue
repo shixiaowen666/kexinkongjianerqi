@@ -5,6 +5,8 @@
   创建时间：     2026-08-18
   修改记录：
     - 2026-08-26：对齐数据交易平台逻辑；route 目前仅支持 home；有 code 时已登录先退出再 SSO
+  修改人：       沈鑫
+    -  2026-12-15：硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）；浅蓝背景/边框/文字色统一替换为门户浅紫（如 #e8f3ff 类）
 -->
 <template>
   <div class="auth-loading-page">
@@ -163,7 +165,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f3f6fb;
+  background: #f8f5fe;
 }
 
 .auth-loading-content {
@@ -180,7 +182,7 @@ onMounted(() => {
 }
 
 .path {
-  stroke: #177fff;
+  stroke: #7c32ae;
   stroke-width: 2;
   stroke-linecap: round;
   animation: loading-dash 1.5s ease-in-out infinite;

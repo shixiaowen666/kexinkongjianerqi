@@ -13,7 +13,7 @@
                - 2026-12-14：R10 UA-60：footer 危险 / 警告按钮改 plain（与主按钮分权重）
 -->
 <template>
-  <div class="ts-page list-page acceptance-page">
+  <div class="form-label-full ts-page list-page acceptance-page">
 
     <div class="ts-stat-grid" style="--ts-stat-cols: 4">
       <div v-for="t in TABS" :key="t.key" class="stat-card stat-card--clickable" :class="{ 'stat-card--active': tab === t.key }" @click="switchTab(t.key)">
@@ -60,7 +60,7 @@
           <template #default="{ row }"><div class="flex items-center gap-2"><el-progress :percentage="row.progress" :stroke-width="6" :show-text="false" style="width: 100px" /><span class="text-xs text-gray-400">{{ row.progress }}% · {{ row.milestoneDone }}/{{ row.milestoneTotal }}</span></div></template>
         </el-table-column>
         <el-table-column prop="signAmount" label="签约金额(元)" width="130" align="right"><template #default="{ row }">{{ fmtAmount(row.signAmount) }}</template></el-table-column>
-        <el-table-column label="计划结束" width="120"><template #default="{ row }"><span :class="{ 'text-danger': row.overdue }">{{ row.planEndDate }}</span></template></el-table-column>
+        <el-table-column label="计划结束" width="120"><template #default="{ row }"><span :class="{ 'text-danger': row.overdue }">{{ fmtDate(row.planEndDate) }}</span></template></el-table-column>
         <el-table-column label="负责人" width="130"><template #default="{ row }">{{ row.ownerName }}<span class="ts-cell-sub">{{ row.ownerDeptName || '' }}</span></template></el-table-column>
         <el-table-column label="操作" width="150" fixed="right">
           <template #default="{ row }">
@@ -77,7 +77,7 @@
 
 
     <!-- 确认弹窗（墨刀 108 / 110 同族） -->
-    <el-dialog v-model="confirm.visible" class="ts-dialog ts-dialog--lg crm-acceptance-dialog" align-center destroy-on-close append-to-body :close-on-click-modal="false">
+    <el-dialog v-model="confirm.visible" class="form-label-full ts-dialog ts-dialog--lg crm-acceptance-dialog" align-center destroy-on-close append-to-body :close-on-click-modal="false">
       <template #header><span class="el-dialog__title">确认{{ confirm.isClose ? '结项' : '验收' }} · {{ confirm.data?.projectNo || '' }}</span></template>
       <div v-loading="confirm.loading">
         <template v-if="confirm.data">
@@ -120,7 +120,7 @@
     </el-dialog>
 
     <!-- 只读详情 -->
-    <el-dialog v-model="detail.visible" class="ts-dialog ts-dialog--lg crm-acceptance-detail" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="detail.visible" class="form-label-full ts-dialog ts-dialog--lg crm-acceptance-detail" align-center destroy-on-close append-to-body>
       <template #header><span class="el-dialog__title">{{ detail.data?.projectName || '项目详情' }}<span v-if="detail.data" :class="pillClass(detail.data.projectStatus)" class="ml-2">{{ dictLabel(ts_project_status, detail.data.projectStatus) }}</span></span></template>
       <div v-loading="detail.loading">
         <template v-if="detail.data">
@@ -163,7 +163,7 @@ import { confirmAcceptance, confirmClose, getProject, listProject } from '@sx2a/
 import type { TsProjectQuery, TsProjectVo } from '@sx2a/api/trustspace/project/types';
 import { pillClass } from '@sx2a/enums/trustspace';
 import { usePageList } from '@sx2a/hooks/trustspace';
-import { fmtAmount, fmtTime, fmtUser } from '@sx2a/utils/trustspace/format';
+import { fmtAmount, fmtDate, fmtTime, fmtUser } from '@sx2a/utils/trustspace/format';
 
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 const route = useRoute();
@@ -174,9 +174,9 @@ const dictLabel = (dict: any[] | undefined, v?: string | null) => dict?.find((d)
 type Tab = 'accept' | 'close' | 'delivered' | 'done';
 const TAB_TITLE: Record<Tab, string> = { accept: '待验收确认', close: '待结项确认', delivered: '已交付（待发起结项）', done: '已结项 / 已终止' };
 const TABS: { key: Tab; label: string; hint: string }[] = [
-  { key: 'accept', label: '待验收确认', hint: 'acceptance_status = PENDING' },
-  { key: 'close', label: '待结项确认', hint: 'acceptance_status = CLOSING' },
-  { key: 'delivered', label: '已交付待结项', hint: 'DELIVERED' },
+  { key: 'accept', label: '待验收确认', hint: '待确认验收' },
+  { key: 'close', label: '待结项确认', hint: '待确认结项' },
+  { key: 'delivered', label: '已交付待结项', hint: '已交付未结项' },
   { key: 'done', label: '已结项 / 已终止', hint: '只读归档' }
 ];
 const tab = ref<Tab>('accept');

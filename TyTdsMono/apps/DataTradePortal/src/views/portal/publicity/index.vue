@@ -10,6 +10,8 @@
     - 2026-08-13：标题与剩余天数改为同一行左右布局
   修改人: CodeBuddy
     - 2026-09-21：顶部 Banner 改为 el-carousel 轮播，接入 websiteStore（bannerType=4）
+  修改人：       沈鑫
+    -  2026-12-15：硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）；浅蓝背景/边框/文字色统一替换为门户浅紫（如 #e8f3ff 类）
 -->
 <template>
   <div class="publicity-page">
@@ -327,7 +329,7 @@ const goObject = (item: any) => {
 <style lang="scss" scoped>
 .publicity-page {
   width: 100%;
-  background: #f5f8fd;
+  background: #f8f5fe;
   min-height: calc(100vh - 70px);
 }
 
@@ -536,14 +538,14 @@ const goObject = (item: any) => {
   transition: all 0.3s;
 
   &:hover {
-    color: #177ffe;
-    border-color: #177ffe;
+    color: #7c32ae;
+    border-color: #7c32ae;
   }
 
   &.active {
     color: #ffffff;
-    background: #177fff;
-    border-color: #177fff;
+    background: #7c32ae;
+    border-color: #7c32ae;
     font-weight: 600;
   }
 }
@@ -605,8 +607,8 @@ const goObject = (item: any) => {
 
   &:hover {
     background: #ffffff;
-    border-color: #177fff;
-    box-shadow: 0 2px 12px rgba(23, 127, 255, 0.08);
+    border-color: #7c32ae;
+    box-shadow: 0 2px 12px rgba(124, 50, 174, 0.08);
   }
 }
 
@@ -650,8 +652,8 @@ const goObject = (item: any) => {
   }
 
   &.is-urgent {
-    background: #ebf3ff;
-    color: #177fff;
+    background: #f5f0fd;
+    color: #7c32ae;
   }
 }
 
@@ -678,8 +680,8 @@ const goObject = (item: any) => {
 }
 
 .tag-status {
-  color: #177fff;
-  background: #ebf3ff;
+  color: #7c32ae;
+  background: #f5f0fd;
 }
 
 .card-body {
@@ -738,14 +740,14 @@ const goObject = (item: any) => {
   :deep(.el-button) {
     width: 124px;
     height: 44px;
-    background: #177fff;
+    background: #7c32ae;
     border-radius: 8px;
     border: none;
     color: #fff;
     font-size: 14px;
 
     &:hover {
-      background: #3399ff;
+      background: #7c32ae;
     }
   }
 }
@@ -763,7 +765,7 @@ const goObject = (item: any) => {
   padding: 10px 0 0 !important;
 
   .el-pagination {
-    --el-pagination-hover-color: #177fff;
+    --el-pagination-hover-color: #7c32ae;
     --el-pagination-button-bg-color: #f3f4f5;
     --el-disabled-bg-color: #f3f4f5;
 
@@ -791,7 +793,7 @@ const goObject = (item: any) => {
       }
 
       .el-pager li.is-active {
-        background-color: #177fff;
+        background-color: #7c32ae;
         color: #ffffff;
         font-weight: 600;
         border-radius: 6px;

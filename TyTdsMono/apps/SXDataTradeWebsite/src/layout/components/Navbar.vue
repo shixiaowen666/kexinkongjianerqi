@@ -70,7 +70,8 @@
       <div class="avatar-container">
         <el-dropdown class="right-menu-item hover-effect" trigger="click" @command="handleCommand">
           <div class="avatar-wrapper">
-            <img :src="userStore.avatar" class="user-avatar" />
+            <img v-if="hasUserAvatar" :src="userStore.avatar" class="user-avatar user-avatar--img" alt="" />
+            <div v-else class="user-avatar user-avatar--placeholder">{{ avatarText }}</div>
             <el-icon><caret-bottom /></el-icon>
           </div>
           <template #dropdown>
@@ -106,7 +107,8 @@ import router from '@/router';
 import { ElMessageBoxOptions } from 'element-plus/es/components/message-box/src/message-box.type';
 import { NavTypeEnum } from '@/enums/NavTypeEnum';
 import Logo from "@/layout/components/Sidebar/Logo.vue";
-import TopBar from './TopBar'
+import TopBar from './TopBar';
+import defAva from '@/assets/images/profile.jpg';
 
 const appStore = useAppStore();
 const userStore = useUserStore();
@@ -117,6 +119,14 @@ const newNotice = ref(<number>0);
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 
 const userId = ref(userStore.userId);
+const hasUserAvatar = computed(() => {
+  const url = userStore.avatar;
+  return !!url && url !== defAva;
+});
+const avatarText = computed(() => {
+  const name = userStore.nickname;
+  return name ? String(name).charAt(0) : '';
+});
 const navType = computed(() => settingsStore.navType);
 const showLogo = computed(() => settingsStore.sidebarLogo);
 
@@ -330,7 +340,22 @@ watch(
           height: 40px;
           border-radius: var(--app-radius-md);
           margin-top: 0;
-          display: block;
+
+          &--img {
+            display: block;
+            object-fit: cover;
+          }
+
+          &--placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #7c32ae, #5629cb);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1;
+          }
         }
 
         i {

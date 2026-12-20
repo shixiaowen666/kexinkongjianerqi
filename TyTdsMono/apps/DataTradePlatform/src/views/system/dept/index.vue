@@ -18,6 +18,8 @@
   - 2026-10-23：隐藏删除按钮
   修改人：       沈鑫
     -  2026-12-03：状态列统一改为 dict-tag 渲染 sys_normal_disable 字典；移除不再使用的自定义状态样式
+  修改人：        yaolei
+    - 2026-12-17：仅保留查询，隐藏工具栏及行内写操作
 -->
 <template>
   <div class="list-page">
@@ -37,6 +39,7 @@
 
     <!-- 部门树表格 -->
     <div class="table-card">
+      <!-- 2026-12-17 仅查询：暂隐藏工具栏
       <div class="table-toolbar">
         <el-row :gutter="10">
           <el-col :span="1.5">
@@ -45,9 +48,9 @@
           <el-col :span="1.5">
             <el-button type="primary" icon="Sort" @click="handleToggleExpandAll">展开/折叠</el-button>
           </el-col>
-          <!-- <right-toolbar v-model:show-search="showSearch" @query-table="getList"></right-toolbar> -->
         </el-row>
       </div>
+      -->
       <el-table
         ref="deptTableRef"
         v-loading="loading"
@@ -71,12 +74,14 @@
             <span>{{ proxy.parseTime(scope.row.createTime) || '无' }}</span>
           </template>
         </el-table-column>
+        <!-- 2026-12-17 仅查询：暂隐藏操作列
         <el-table-column fixed="right" align="left" label="操作" width="200">
           <template #default="scope">
             <el-button v-hasPermi="['system:dept:edit']" type="primary" link @click="handleUpdate(scope.row)">修改</el-button>
             <el-button v-hasPermi="['system:dept:add']" type="primary" link @click="handleAdd(scope.row)">新增</el-button>
           </template>
         </el-table-column>
+        -->
       </el-table>
     </div>
 

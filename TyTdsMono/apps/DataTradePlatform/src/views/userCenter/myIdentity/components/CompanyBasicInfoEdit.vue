@@ -14,6 +14,9 @@
   修改内容：     提交前增加企业四要素核验，核验不通过不调用更新接口
   修改时间：     2026-10-21
   修改内容：     经营范围下移独占一行改为 textarea；营业期限占 1/3、住所占 2/3
+修改人：       沈鑫
+修改时间：     2026-12-16
+修改内容：     可编辑表单控件背景恢复为白色（禁用项统一社会信用代码保持原底色）；可编辑控件增加灰色边框；修正禁用项统一社会信用代码被误覆盖为白底的问题
 -->
 
 <template>
@@ -39,7 +42,7 @@
               <el-input v-model="formData.orgName" placeholder="请输入法人或其他组织名称" maxlength="20" />
             </el-form-item>
             <el-form-item label="统一社会信用代码" prop="creditCode" required>
-              <el-input v-model="formData.creditCode" placeholder="请输入统一社会信用代码" maxlength="18" disabled />
+              <el-input v-model="formData.creditCode" placeholder="请输入统一社会信用代码" maxlength="18" disabled class="credit-code-input" />
             </el-form-item>
             <el-form-item label="法人或其他组织类型" prop="orgType" required>
               <el-select v-model="formData.orgType" placeholder="请选择法人或其他组织类型" clearable class="w-full">
@@ -577,5 +580,17 @@ onMounted(async () => {
   display: flex;
   flex-wrap: wrap;
   gap: 12px 24px;
+}
+/* 全局 element-ui.scss 将所有输入框置为 #f7f8fa 且去掉边框；本页仅可编辑控件覆盖为白底灰边，禁用项（统一社会信用代码）保留原样 */
+.edit-form :deep(.el-input__wrapper:not(.is-disabled)),
+.edit-form :deep(.el-select__wrapper:not(.is-disabled)),
+.edit-form :deep(.el-textarea:not(.is-disabled) .el-textarea__inner) {
+  background: #fff !important;
+  border: 1px solid #dcdfe6 !important;
+}
+/* 统一社会信用代码为禁用项：Element Plus 的 is-disabled 挂在 el-input 根节点而非 wrapper，需显式恢复全局灰底无边框 */
+.edit-form :deep(.credit-code-input.el-input .el-input__wrapper) {
+  background: #f7f8fa !important;
+  border: none !important;
 }
 </style>

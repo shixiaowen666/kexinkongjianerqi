@@ -7,6 +7,8 @@
   开发信息：Created by 李春雷 2026-07-22
   修改记录：
             CodeBuddy - 2026-09-21：顶部静态 Banner 改为 el-carousel 轮播，接入 websiteStore
+  修改人：       沈鑫
+            CodeBuddy -  2026-12-15：硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）；浅蓝背景/边框/文字色统一替换为门户浅紫（如 #e8f3ff 类）
 -->
 <template>
   <div class="sector-page">
@@ -130,7 +132,7 @@ const goSector = (zoneId: number) => {
 
 <style scoped lang="scss">
 .sector-page {
-  background-color: #f5f8fd;
+  background-color: #f8f5fe;
   min-height: 100vh;
 }
 
@@ -218,7 +220,7 @@ const goSector = (zoneId: number) => {
 
   &:hover {
     transform: scale(1.02);
-    box-shadow: 0 12px 32px rgba(23, 127, 255, 0.12);
+    box-shadow: 0 12px 32px rgba(124, 50, 174, 0.12);
   }
 
   // 默认：图片在左
@@ -230,7 +232,7 @@ const goSector = (zoneId: number) => {
   // 交替：图片在右
   &--img-right {
     flex-direction: row-reverse;
-    background-color: #f5f8fd;
+    background-color: #f8f5fe;
   }
 
   .card-header-image {
@@ -285,7 +287,7 @@ const goSector = (zoneId: number) => {
     font-family: Inter, Inter;
     font-weight: 400;
     font-size: 20px;
-    color: #177fff;
+    color: #7c32ae;
     cursor: pointer;
 
     .btn-primary {
@@ -391,7 +393,7 @@ const goSector = (zoneId: number) => {
 }
 
 .btn-primary {
-  background-color: #177fff;
+  background-color: #7c32ae;
   color: #fff;
 }
 </style>

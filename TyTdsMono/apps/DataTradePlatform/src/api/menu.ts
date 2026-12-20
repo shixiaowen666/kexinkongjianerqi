@@ -1,4 +1,4 @@
-import request from '@/sx2a/utils/request';
+import request from '@/utils/request';
 import { AxiosPromise } from 'axios';
 import { RouteRecordRaw } from 'vue-router';
 

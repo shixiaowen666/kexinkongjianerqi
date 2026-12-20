@@ -18,7 +18,7 @@
     - 2026-12-14：R9 UA-59：协同人数量限制从 label 移至 ts-form-tip
 -->
 <template>
-  <div class="ts-page list-page">
+  <div class="form-label-full ts-page list-page">
     <div class="ts-page-head page-head">
       
       <div class="ts-page-head__extra">
@@ -89,7 +89,7 @@
         <el-table v-loading="loading" :data="rows" class="ts-table" @sort-change="onSortChange">
           <el-table-column prop="opportunityNo" label="商机编号" width="160" />
           <el-table-column label="商机名称" min-width="220">
-            <template #default="{ row }"><b class="link ts-cell-title" @click="openDetail(row.opportunityId)">{{ row.opportunityName }}</b><span class="ts-cell-sub">{{ row.customerName }}</span></template>
+            <template #default="{ row }"><b class="link ts-cell-title ts-cell-title--wrap2" @click="openDetail(row.opportunityId)">{{ row.opportunityName }}</b><span class="ts-cell-sub">{{ row.customerName }}</span></template>
           </el-table-column>
           <el-table-column label="行业" width="100"><template #default="{ row }"><span class="ts-tag ts-tag--grey">{{ row.industryName || '—' }}</span></template></el-table-column>
           <el-table-column label="负责人" width="100"><template #default="{ row }">{{ row.ownerName }}</template></el-table-column>
@@ -100,10 +100,10 @@
           <el-table-column label="赢单概率" width="150">
             <template #default="{ row }"><div class="rate"><el-progress :percentage="row.winRate" :stroke-width="6" :show-text="false" :color="stageColor(row.stage)" class="rate__bar" /><span class="rate__text">{{ row.winRate }}%</span></div></template>
           </el-table-column>
-          <el-table-column prop="expectedSignDate" label="预计签约" width="110" sortable="custom" />
+          <el-table-column prop="expectedSignDate" label="预计签约" width="110" sortable="custom"><template #default="{ row }">{{ fmtDate(row.expectedSignDate) }}</template></el-table-column>
           <el-table-column prop="lastPushTime" label="下一步 / 最近推进" min-width="170" sortable="custom">
             <template #default="{ row }">
-              <template v-if="row.orderNo">订单 {{ row.orderNo }}<span v-if="row.signAmount" class="ts-cell-sub">签约 {{ fmtAmount(row.signAmount) }} 元 · {{ row.signDate }}</span></template>
+              <template v-if="row.orderNo">订单 {{ row.orderNo }}<span v-if="row.signAmount" class="ts-cell-sub">签约 {{ fmtAmount(row.signAmount) }} 元 · {{ fmtDate(row.signDate) }}</span></template>
               <template v-else>{{ fmtTime(row.lastPushTime) || '—' }}<span class="ts-cell-sub" :class="{ 'is-stale': row.stageDays > 30 }">阶段停留 {{ row.stageDays }} 天</span></template>
             </template>
           </el-table-column>
@@ -145,7 +145,7 @@
 
 
     <!-- 新建 / 编辑（094） -->
-    <el-dialog v-model="form.visible" :title="form.data.opportunityId ? '编辑商机' : '新建商机'" class="ts-dialog ts-dialog--lg" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="form.visible" :title="form.data.opportunityId ? '编辑商机' : '新建商机'" class="form-label-full ts-dialog ts-dialog--lg" align-center destroy-on-close append-to-body>
       <el-form ref="formRef" :model="form.data" :rules="rules" label-position="top">
         <el-row :gutter="16">
           <el-col :span="12"><el-form-item label="商机名称" prop="opportunityName"><el-input v-model="form.data.opportunityName" maxlength="60" show-word-limit placeholder="如：供应链金融数据服务项目" /></el-form-item></el-col>
@@ -178,7 +178,7 @@
     </el-dialog>
 
     <!-- 阶段推进 / 跟进（096；含拖拽确认） -->
-    <el-dialog v-model="stage.visible" class="ts-dialog ts-dialog--md" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="stage.visible" class="form-label-full ts-dialog ts-dialog--md" align-center destroy-on-close append-to-body>
       <template #header><span class="el-dialog__title">商机跟进 · 变更阶段<template v-if="stage.no"> · {{ stage.no }}</template></span></template>
       <div class="ts-desc mb-4">
         <div class="ts-desc__item"><div class="ts-desc__label">商机名称</div><div class="ts-desc__value">{{ stage.name }}</div></div>
@@ -207,7 +207,7 @@
     </el-dialog>
 
     <!-- 跟进记录（不改阶段） -->
-    <el-dialog v-model="follow.visible" class="ts-dialog ts-dialog--md" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="follow.visible" class="form-label-full ts-dialog ts-dialog--md" align-center destroy-on-close append-to-body>
       <template #header><span class="el-dialog__title">新增跟进记录<template v-if="detail.data"> · {{ detail.data.opportunityNo }}</template></span></template>
       <div v-if="detail.data" class="ts-desc mb-4">
         <div class="ts-desc__item"><div class="ts-desc__label">商机名称</div><div class="ts-desc__value">{{ detail.data.opportunityName }}</div></div>
@@ -226,7 +226,7 @@
     </el-dialog>
 
     <!-- 详情（095） -->
-    <el-dialog v-model="detail.visible" class="ts-dialog ts-dialog--lg opp-detail-dialog" align-center destroy-on-close>
+    <el-dialog v-model="detail.visible" class="form-label-full ts-dialog ts-dialog--lg opp-detail-dialog" align-center destroy-on-close>
       <template #header><span class="el-dialog__title">商机详情<template v-if="detail.data"> · {{ detail.data.opportunityName }}</template></span></template>
       <div v-loading="detail.loading" class="opp-detail">
         <template v-if="detail.data">
@@ -312,7 +312,7 @@
     </el-dialog>
 
     <!-- 关联订单（097） -->
-    <el-dialog v-model="link.visible" class="ts-dialog ts-dialog--lg" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="link.visible" class="form-label-full ts-dialog ts-dialog--lg" align-center destroy-on-close append-to-body>
       <template #header><span class="el-dialog__title">关联订单<template v-if="detail.data"> · {{ detail.data.opportunityName }}</template></span></template>
       <order-picker v-model="link.orderNo" />
       <div class="ts-desc mt-4">
@@ -325,7 +325,7 @@
     </el-dialog>
 
     <!-- 协同人 -->
-    <el-dialog v-model="members.visible" title="管理协同人" class="ts-dialog ts-dialog--sm" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="members.visible" title="管理协同人" class="form-label-full ts-dialog ts-dialog--sm" align-center destroy-on-close append-to-body>
       <el-form label-position="top">
         <el-form-item label="协同人">
           <el-select v-model="members.ids" multiple filterable remote :remote-method="searchUsers" :loading="userLoading" :multiple-limit="5" placeholder="输入姓名搜索" style="width: 100%">
@@ -341,7 +341,7 @@
     </el-dialog>
 
     <!-- 赢单（097 关联订单 + 项目信息） -->
-    <el-dialog v-model="win.visible" class="ts-dialog ts-dialog--lg" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="win.visible" class="form-label-full ts-dialog ts-dialog--lg" align-center destroy-on-close append-to-body>
       <template #header><span class="el-dialog__title">标记赢单 · 关联订单并生成项目</span></template>
       <el-form ref="winRef" :model="win.data" :rules="winRules" label-position="top">
         <el-form-item prop="orderNo" class="win-order"><order-picker v-model="win.data.orderNo" @picked="(o) => { if (!win.data.signAmount) win.data.signAmount = o.amount; }" /></el-form-item>
@@ -362,7 +362,7 @@
     </el-dialog>
 
     <!-- 输单 -->
-    <el-dialog v-model="lose.visible" title="标记输单" class="ts-dialog ts-dialog--md" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="lose.visible" title="标记输单" class="form-label-full ts-dialog ts-dialog--md" align-center destroy-on-close append-to-body>
       <el-form ref="loseRef" :model="lose.data" :rules="loseRules" label-position="top">
         <el-form-item label="输单原因" prop="loseReason">
           <el-radio-group v-model="lose.data.loseReason"><el-radio v-for="d in ts_lose_reason" :key="d.value" :value="d.value">{{ d.label }}</el-radio></el-radio-group>
@@ -377,7 +377,7 @@
     </el-dialog>
 
     <!-- F-16 来源线索（只读） -->
-    <el-dialog v-model="srcClue.visible" class="ts-dialog ts-dialog--md opp-src-clue-dialog" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="srcClue.visible" class="form-label-full ts-dialog ts-dialog--md opp-src-clue-dialog" align-center destroy-on-close append-to-body>
       <template #header>
         <div class="ts-dialog__head">
           <b class="ts-dialog__head-title">来源线索<template v-if="srcClue.data"> · {{ srcClue.data.clueName }}<span class="ts-dialog__head-sub">{{ srcClue.data.clueNo }}</span></template></b>
@@ -431,7 +431,7 @@ import type { TsClueVo } from '@sx2a/api/trustspace/clue/types';
 import type { TsUserOptionVo } from '@sx2a/api/trustspace/types';
 import { INDUSTRIES, pillClass } from '@sx2a/enums/trustspace';
 import { usePageList } from '@sx2a/hooks/trustspace';
-import { fmtAmount, fmtTime, fmtUser } from '@sx2a/utils/trustspace/format';
+import { fmtAmount, fmtDate, fmtTime, fmtUser } from '@sx2a/utils/trustspace/format';
 import { useUserStore } from '@/store/modules/user';
 import type { FormInstance, FormRules } from 'element-plus';
 import OrderPicker from './orderPicker.vue';

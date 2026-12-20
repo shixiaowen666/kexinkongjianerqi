@@ -11,6 +11,8 @@
     - 2026-09-14：PageDataTable 补充 row-key=roleId，修复勾选一行变全选
   修改人：        杨一良
     - 2026-10-11：买方、卖方、服务商隐藏「分配用户」
+  修改人：        yaolei
+    - 2026-12-17：仅保留查询，隐藏工具栏与行内写操作
 -->
 
 <template>
@@ -39,34 +41,11 @@
       @pagination="getList"
       @selection-change="handleSelectionChange"
     >
-      <template #toolbar>
+      <template v-if="false" #toolbar>
         <el-row :gutter="10">
           <el-col :span="1.5">
             <el-button v-hasPermi="['system:role:add']" type="primary" icon="Plus" @click="handleAdd()">新增</el-button>
           </el-col>
-          <!-- <el-col :span="1.5">
-            <el-button
-              v-hasPermi="['system:role:edit']"
-              class="export-btn"
-              type="primary"
-              plain
-              :disabled="single"
-              icon="Edit"
-              @click="handleUpdate()"
-              >修改</el-button
-            >
-          </el-col>
-          <el-col :span="1.5">
-            <el-button
-              v-hasPermi="['system:role:remove']"
-              class="export-btn"
-              type="primary"
-              plain
-              :disabled="ids.length === 0"
-              @click="handleDelete()"
-              >删除</el-button
-            >
-          </el-col> -->
           <el-col :span="1.5">
             <el-button type="primary" v-hasPermi="['system:role:export']" class="export-btn" @click="handleExport">
               <svg class="svg-icon" aria-hidden="true">
@@ -75,15 +54,18 @@
               导出
             </el-button>
           </el-col>
-          <!-- <right-toolbar v-model:show-search="showSearch" @query-table="getList"></right-toolbar> -->
         </el-row>
       </template>
 
-      <template #createTime="{ row }">
-        <span>{{ proxy.parseTime(row.createTime) }}</span>
+      <template #status="{ row }">
+        <dict-tag :options="sys_normal_disable" :value="row.status" />
       </template>
 
-      <template #actions="{ row }">
+      <template #createTime="{ row }">
+        <span>{{ proxy.parseTime(row.createTime) || '无' }}</span>
+      </template>
+
+      <template v-if="false" #actions="{ row }">
         <div>
           <el-button v-if="row.roleId !== 1" v-hasPermi="['system:role:edit']" type="primary" link @click="handleUpdate(row)">修改</el-button>
           <el-button v-if="row.roleId !== 1" v-hasPermi="['system:role:remove']" type="primary" link @click="handleDelete(row)">删除</el-button>
@@ -312,14 +294,14 @@ const roleStatusType: Record<string, string> = {
   禁用: 'disabled'
 };
 /** 表格列配置 */
+const emptyPlaceholder = (value: unknown) => (value === undefined || value === null || value === '' ? '无' : String(value));
+
 const tableColumns = computed<PageTableColumn[]>(() => [
-  { type: 'selection', label: '', width: 55, align: 'left', fixed: 'left' },
-  { prop: 'roleName', label: '角色名称', width: 150, showOverflowTooltip: true },
-  { prop: 'roleKey', label: '权限字符', width: 200, showOverflowTooltip: true },
-  { prop: 'roleSort', label: '显示顺序', width: 100 },
-  { prop: 'status', label: '状态', width: 100, align: 'center', type: 'status', statusClassPrefix: 'role-status', statusTypeMap: roleStatusType },
-  { prop: 'createTime', label: '创建时间', minWidth: 150, align: 'left', slot: 'createTime' },
-  { label: '操作', width: 260, fixed: 'right', slot: 'actions' }
+  { prop: 'roleName', label: '角色名称', width: 150, showOverflowTooltip: true, formatter: emptyPlaceholder },
+  { prop: 'roleKey', label: '权限字符', width: 200, showOverflowTooltip: true, formatter: emptyPlaceholder },
+  { prop: 'roleSort', label: '显示顺序', width: 100, formatter: emptyPlaceholder },
+  { prop: 'status', label: '状态', width: 100, align: 'left', slot: 'status' },
+  { prop: 'createTime', label: '创建时间', minWidth: 150, align: 'left', slot: 'createTime' }
 ]);
 
 /**

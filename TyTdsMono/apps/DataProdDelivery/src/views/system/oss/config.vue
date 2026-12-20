@@ -1,18 +1,23 @@
 <!--
   标题：         config.vue
-  功能：         对象存储配置管理页（查询、新增、修改、删除）
-  当前版本：     1.2
-  创建人：       原作者未标注
-  创建信息：     Created on 未知
+  功能：         对象存储配置管理列表页
+  说明：         包含配置查询、新增/修改、默认配置切换与分页列表
+  当前版本：     1.3
+  创建信息：     历史文件，创建信息不详
   修改记录：
   修改人：       沈鑫
-    -  2026-11-17：创建文件头信息块；弹窗 footer 按钮取消在前、确定在后，去除文字中间空格
+    -  2026-11-09：分页器统一固定底部：根容器套用 fixed-pagination-page、表格卡片套用 fixed-pagination-card 公共规范，表格启用 height=100% 内部滚动
   -  2026-11-20：弹窗取消按钮统一补充 type="primary" plain
+  -  2026-11-21：弹窗按钮顺序调整为取消在前、确定在后，去除按钮文字中间空格
+  修改人：        yaolei
+    - 2026-12-17：写操作仅 superadmin 可见（归属文件管理）
 -->
 <template>
-  <div class="p-2">
+  <!-- fixed-pagination-page：全局公共规范，页面纵向 flex，分页器固定底部 -->
+  <div class="p-2 fixed-pagination-page">
     <transition>
-      <div v-show="showSearch" class="mb-[10px]">
+      <!-- search-card：查询区不参与高度分配（fixed-pagination-page 公共规范） -->
+      <div v-show="showSearch" class="mb-[10px] search-card">
         <el-card shadow="hover">
           <el-form ref="queryFormRef" :model="queryParams" :inline="true">
             <el-form-item label="配置key" prop="configKey">
@@ -27,37 +32,36 @@
                 <el-option key="1" label="否" value="1" />
               </el-select>
             </el-form-item>
-            <el-form-item>
+            <el-form-item class="query-actions page-actions-right">
               <el-button type="primary" icon="search" @click="handleQuery">搜索</el-button>
-              <el-button icon="Refresh" @click="resetQuery">重置</el-button>
+              <el-button plain icon="Refresh" @click="resetQuery">重置</el-button>
             </el-form-item>
           </el-form>
         </el-card>
       </div>
     </transition>
 
-    <el-card shadow="hover">
+    <!-- fixed-pagination-card：全局公共规范，分页器固定卡片底部，表格内部滚动 -->
+    <el-card class="table-card fixed-pagination-card" shadow="hover">
       <template #header>
         <el-row :gutter="10" class="mb8">
-          <el-col :span="1.5">
-            <el-button v-hasPermi="['system:ossConfig:add']" type="primary" plain icon="Plus" @click="handleAdd">新增</el-button>
-          </el-col>
-          <el-col :span="1.5">
-            <el-button v-hasPermi="['system:ossConfig:edit']" type="success" plain icon="Edit" :disabled="single" @click="handleUpdate()"
-              >修改</el-button
-            >
-          </el-col>
-          <el-col :span="1.5">
-            <el-button v-hasPermi="['system:ossConfig:remove']" type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete()">
-              删除
-            </el-button>
-          </el-col>
+          <template v-if="isSuperAdmin">
+            <el-col :span="1.5">
+              <el-button v-hasPermi="['system:ossConfig:add']" type="primary" plain icon="Plus" @click="handleAdd">新增</el-button>
+            </el-col>
+            <el-col :span="1.5">
+              <el-button v-hasPermi="['system:ossConfig:edit']" type="success" plain icon="Edit" :disabled="single" @click="handleUpdate()"
+                >修改</el-button
+              >
+            </el-col>
+          </template>
           <right-toolbar v-model:show-search="showSearch" @query-table="getList"></right-toolbar>
         </el-row>
       </template>
 
-      <el-table v-loading="loading" border :data="ossConfigList" @selection-change="handleSelectionChange">
-        <el-table-column type="selection" width="55" align="center" />
+      <!-- height=100%：启用表格内部滚动，配合 flex:1 占满卡片剩余空间 -->
+      <el-table v-loading="loading" border height="100%" :data="ossConfigList" @selection-change="handleSelectionChange">
+        <el-table-column v-if="isSuperAdmin" type="selection" width="55" align="center" />
         <el-table-column v-if="columns[0].visible" label="主建" align="center" prop="ossConfigId" />
         <el-table-column v-if="columns[1].visible" label="配置key" align="center" prop="configKey" />
         <el-table-column v-if="columns[2].visible" label="访问站点" align="center" prop="endpoint" width="200" />
@@ -74,16 +78,20 @@
         </el-table-column>
         <el-table-column v-if="columns[8].visible" label="是否默认" align="center" prop="status">
           <template #default="scope">
-            <el-switch v-model="scope.row.status" active-value="0" inactive-value="1" @change="handleStatusChange(scope.row)"></el-switch>
+            <el-switch
+              v-if="isSuperAdmin"
+              v-model="scope.row.status"
+              active-value="0"
+              inactive-value="1"
+              @change="handleStatusChange(scope.row)"
+            ></el-switch>
+            <el-tag v-else :type="scope.row.status === '0' ? 'success' : 'info'">{{ scope.row.status === '0' ? '是' : '否' }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" fixed="right" align="center" width="150" class-name="small-padding">
+        <el-table-column v-if="isSuperAdmin" label="操作" fixed="right" align="center" width="150" class-name="small-padding">
           <template #default="scope">
             <el-tooltip content="修改" placement="top">
               <el-button v-hasPermi="['system:ossConfig:edit']" link type="primary" icon="Edit" @click="handleUpdate(scope.row)"></el-button>
-            </el-tooltip>
-            <el-tooltip content="删除" placement="top">
-              <el-button v-hasPermi="['system:ossConfig:remove']" link type="primary" icon="Delete" @click="handleDelete(scope.row)"></el-button>
             </el-tooltip>
           </template>
         </el-table-column>
@@ -144,7 +152,6 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <!-- 取消在左、确定在右；按钮 76*36 尺寸由全局样式 element-ui.scss 统一控制 -->
           <el-button type="primary" plain @click="cancel">取消</el-button>
           <el-button :loading="buttonLoading" type="primary" @click="submitForm">确定</el-button>
         </div>
@@ -156,6 +163,14 @@
 <script setup name="OssConfig" lang="ts">
 import { listOssConfig, getOssConfig, delOssConfig, addOssConfig, updateOssConfig, changeOssConfigStatus } from '@/api/system/ossConfig';
 import { OssConfigForm, OssConfigQuery, OssConfigVO } from '@/api/system/ossConfig/types';
+import { checkRole } from '@/utils/permission';
+import { useUserStore } from '@/store/modules/user';
+
+const userStore = useUserStore();
+const isSuperAdmin = computed(() => {
+  void userStore.roles;
+  return checkRole(['superadmin']);
+});
 
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 const { sys_yes_no } = toRefs<any>(proxy?.useDict('sys_yes_no'));
@@ -354,3 +369,4 @@ onMounted(() => {
   getList();
 });
 </script>
+

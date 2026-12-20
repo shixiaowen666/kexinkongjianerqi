@@ -1,8 +1,19 @@
+/**
+ * 标题：         index.scss
+ * 功能：         交易大厅购物车样式
+ * 说明：         本次改动：硬编码蓝色统一替换为门户品牌紫，浅蓝背景/边框/文字色统一替换为门户浅紫
+ * 当前版本：     1.0
+ * 创建人：       原作者未标注
+ * 创建信息：     Created on 未知
+ * 修改记录：
+ * 修改人：       沈鑫
+ *   -  2026-12-15：创建：文件信息块；硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）；浅蓝背景/边框/文字色统一替换为门户浅紫（如 #e8f3ff 类）
+ */
 .shopping-cart {
   flex: 1;
   box-sizing: border-box;
   padding: 28px 24px 40px;
-  background: #f3f6fb;
+  background: #f8f5fe;
 }
 
 .shopping-cart__inner {
@@ -62,7 +73,7 @@
   &__label {
     font-size: 14px;
     font-weight: 500;
-    color: #177fff;
+    color: #7c32ae;
     line-height: 1.4;
   }
 }
@@ -83,7 +94,7 @@
     box-shadow 0.35s cubic-bezier(0.4, 0, 0.2, 1);
 
   &:hover {
-    border-color: #177fff;
+    border-color: #7c32ae;
     box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.05);
   }
 
@@ -295,7 +306,7 @@
   &__total-amount {
     font-weight: 600;
     font-size: 24px;
-    color: #177fff;
+    color: #7c32ae;
   }
 
   &__submit {
@@ -303,18 +314,18 @@
     height: 44px;
     border: none;
     border-radius: 8px;
-    background: #177fff;
+    background: #7c32ae;
     font-size: 16px;
     color: #ffffff;
     cursor: pointer;
 
     &:disabled {
-      background: #a0cfff;
+      background: #d7c1e6;
       cursor: not-allowed;
     }
 
     &:not(:disabled):hover {
-      background: #4096ff;
+      background: #965bbe;
     }
   }
 }
@@ -389,8 +400,8 @@
   white-space: nowrap;
 
   &:hover:not(:disabled) {
-    color: #177fff;
-    border-color: #177fff;
+    color: #7c32ae;
+    border-color: #7c32ae;
   }
 
   &:disabled {
@@ -400,28 +411,28 @@
   }
 
   &--primary {
-    background: #177fff;
-    border-color: #177fff;
+    background: #7c32ae;
+    border-color: #7c32ae;
     color: #ffffff;
 
     &:hover {
-      background: #4096ff;
-      border-color: #4096ff;
+      background: #965bbe;
+      border-color: #965bbe;
       color: #ffffff;
     }
   }
 
   &--blue {
-    border-color: #177fff;
-    color: #177fff;
+    border-color: #7c32ae;
+    color: #7c32ae;
 
     &:hover:not(:disabled) {
-      background: rgba(23, 127, 255, 0.06);
+      background: rgba(124, 50, 174, 0.06);
     }
 
     &:disabled {
-      color: #a0cfff;
-      border-color: #d9ecff;
+      color: #d7c1e6;
+      border-color: #e9dcf4;
     }
   }
 }
@@ -431,7 +442,7 @@
   border: none;
   background: none;
   font-size: 14px;
-  color: #177fff;
+  color: #7c32ae;
   cursor: pointer;
   text-align: left;
   white-space: nowrap;
@@ -452,7 +463,7 @@
     color: #999999;
 
     &:hover {
-      color: #177fff;
+      color: #7c32ae;
     }
   }
 }

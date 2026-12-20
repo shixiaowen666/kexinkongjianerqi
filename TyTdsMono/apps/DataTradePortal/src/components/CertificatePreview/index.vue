@@ -2,11 +2,14 @@
   标题：      CertificatePreview/index.vue
   功能：      证书 PDF 预览弹窗
   说明：      完整展示证书 PDF，弹窗尺寸随视口自适应；项目内公共组件
-  当前版本：   1.0
+  当前版本：   1.1
   开发信息：   Created by yaolei 2026-08-26
   修改记录：
   -  2026-08-28：从 @trustspace/components 迁入项目 components yaolei
   -  2026-09-14：下载功能完成  yaolei
+  修改人：       沈鑫
+  -  2026-12-15：硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）
+  -  2026-12-17：新增 showFooter 属性控制底部操作栏显隐；隐藏时不再预留底部栏高度，PDF 展示区更高
   -->
 <template>
   <el-dialog
@@ -40,8 +43,8 @@
       </div>
     </div>
 
-    <!-- 底部操作栏：下载 + 关闭 -->
-    <template #footer>
+    <!-- 底部操作栏：下载 + 关闭；showFooter=false 时不渲染（证书详情预览场景隐藏操作按钮） -->
+    <template v-if="showFooter" #footer>
       <div class="certificate-preview__footer-actions">
         <el-button type="primary" :loading="downloading" @click="handleDownload">下载</el-button>
         <el-button type="primary" plain @click="visible = false">关闭</el-button>
@@ -78,7 +81,8 @@ const props = withDefaults(defineProps<CertificatePreviewProps>(), {
   modelValue: false,
   fileUrl: '',
   ossId: '',
-  fileName: ''
+  fileName: '',
+  showFooter: true
 });
 
 const emit = defineEmits<{
@@ -89,7 +93,6 @@ const PAGE_GAP = 12;
 const DIALOG_HEADER_HEIGHT = 50;
 /** 底部操作栏高度：内容区据此上缩，尽量少挤压 PDF 展示区域 */
 const DIALOG_FOOTER_HEIGHT = 40;
-const DIALOG_CHROME_HEIGHT = DIALOG_HEADER_HEIGHT + DIALOG_FOOTER_HEIGHT;
 const DIALOG_OUTER_MARGIN = 16;
 const DIALOG_MAX_WIDTH_RATIO = 0.94;
 const DIALOG_MAX_WIDTH = 920;
@@ -104,6 +107,9 @@ const visible = computed({
 
 /** 是否有可下载的 OSS 文件 ID */
 const hasOssId = computed(() => !!(props.ossId !== '' && props.ossId != null));
+
+/** 弹窗固定 chrome 高度：隐藏底部操作栏时不再预留其高度，让 PDF 展示区更高 */
+const dialogChromeHeight = computed(() => DIALOG_HEADER_HEIGHT + (props.showFooter ? DIALOG_FOOTER_HEIGHT : 0));
 
 const loading = ref(false);
 const contentReady = ref(false);
@@ -148,7 +154,7 @@ const calcLayout = (sizes: PageSize[]): PreviewLayout => {
 
   const { width: sw, height: sh } = getScreenSize();
   const maxDialogW = Math.min(sw * DIALOG_MAX_WIDTH_RATIO, DIALOG_MAX_WIDTH);
-  const maxContentH = Math.max(sh - DIALOG_OUTER_MARGIN * 2 - DIALOG_CHROME_HEIGHT, 200);
+  const maxContentH = Math.max(sh - DIALOG_OUTER_MARGIN * 2 - dialogChromeHeight.value, 200);
 
   const scale = Math.min(maxDialogW / maxW, (maxContentH - gap) / totalH, 3);
   const viewportH = Math.min(Math.ceil(totalH * scale + gap), maxContentH);
@@ -484,7 +490,7 @@ defineExpose({ reload: loadAndRender, download: handleDownload });
   min-width: 2px !important;
   max-width: 2px !important;
   height: 16px !important;
-  background: #177fff;
+  background: #7c32ae;
   border-radius: 2px;
   margin-right: 10px;
 }

@@ -4,13 +4,16 @@
  * 说明：      登录态下同步 enrollType；原逻辑为未完成认证则 SSO 跳转数据交易平台认证页，
  *             2026-11-24 路由守卫中的认证跳转分流已临时注释（状态同步保留），恢复时见下方各处「临时注释」
  * 开发信息：   基于原 permission；2026-09-04 增加主体认证分流
- * 当前版本：   1.1
+ * 当前版本：   1.2
  * 创建信息：   基于原 permission 创建
  * 修改记录：
  *   - 2026-09-24：高质量数据集加入未登录白名单，登录/未登录均可访问（修改人：郭旭东）
  * 修改人：       沈鑫
  *   -  2026-11-24：临时注释路由守卫 3 处「未完成认证跳转平台认证页」分流逻辑，保留 enrollType 状态同步
  *   -  2026-11-25：loginByCode 返回 code != 200 时展示接口 msg 3 秒，约 2 秒后经 /auth/uam/entry 跳回 4A 登录页（修改人：yaolei）
+ *   -  2026-12-11：未登录白名单新增 /data-product、/data-resource（数据市场拆分后的两个列表页）
+ * 修改人：       yaolei
+ *   -  2026-12-18：登录态失效（getInfo 失败）改为回门户首页，不再跳 4A
  */
 import { to as tos } from 'await-to-js';
 import type { LocationQuery, NavigationGuardNext, RouteLocationNormalized } from 'vue-router';
@@ -20,7 +23,7 @@ import 'nprogress/nprogress.css';
 import { getToken, setToken } from '@/utils/auth';
 import { getUamLoginEntry, loginByUamCode, logoutByUam } from '@/api/login';
 import { isHttp, isPathMatch } from '@/utils/validate';
-import { isRelogin } from '@/utils/request';
+import { isRelogin, redirectToPortalHome } from '@/utils/request';
 import { useUserStore } from '@/store/modules/user';
 import { useSettingsStore } from '@/store/modules/settings';
 import { usePermissionStore } from '@/store/modules/permission';
@@ -34,6 +37,8 @@ import { ElMessage } from 'element-plus/es';
 NProgress.configure({ showSpinner: false });
 const whiteList = [
   '/home',
+  '/data-product',
+  '/data-resource',
   '/trade-hall',
   '/trade-hall/**',
   '/demand-hall',
@@ -365,9 +370,15 @@ router.beforeEach(async (to, from, next) => {
       isRelogin.show = true;
       const [err] = await tos(useUserStore().getInfo());
       if (err) {
-        await useUserStore().logout();
-        ElMessage.error(err);
-        await redirectByUamEntrySafe();
+        isRelogin.show = false;
+        try {
+          await useUserStore().logout();
+        } catch {
+          useUserStore().clearSession();
+        }
+        const errMsg = (err as { msg?: string; message?: string })?.msg || (err as Error)?.message || '登录状态已过期';
+        ElMessage.error(errMsg);
+        redirectToPortalHome();
         abortNavigation(next);
       } else {
         isRelogin.show = false;

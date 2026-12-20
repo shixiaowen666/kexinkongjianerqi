@@ -12,7 +12,8 @@ trustspace-monorepo/
 │   ├── DataRightsRegister/         # 数据产权登记系统
 │   ├── DataTradePortal/            # 数据交易门户
 │   ├── DataProdDelivery/           # 数据产品交付平台
-│   └── SXDataTradeWebsite/         # 山西数据交易官网
+│   ├── SXDataTradeWebsite/         # 山西数据交易官网（一期）
+│   └── SXDataTradeWebsite-erqi/    # 二期独立站（子空间门户 + 行业空间/生态管理端）
 │
 ├── packages/                       # 公共包
 │   ├── api/                        # 通用工具（auth/cache/download/sse）
@@ -61,6 +62,7 @@ pnpm dev:datarights       # 数据产权登记系统      :5175
 pnpm dev:tradeportal      # 数据交易门户          :5176
 pnpm dev:delivery         # 数据产品交付平台      :5178
 pnpm dev:website          # 山西数据交易官网      :5177
+pnpm dev:website-erqi     # 二期独立站            :5179
 ```
 
 ## 构建
@@ -76,6 +78,7 @@ pnpm build:datarights
 pnpm build:tradeportal
 pnpm build:delivery
 pnpm build:website
+pnpm build:website-erqi
 ```
 
 ## 创建新应用

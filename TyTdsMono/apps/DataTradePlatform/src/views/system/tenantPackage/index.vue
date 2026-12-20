@@ -9,6 +9,8 @@
     -  2026-11-09：分页器统一固定底部：根容器套用 fixed-pagination-page、表格卡片套用 fixed-pagination-card 公共规范，表格启用 height=100% 内部滚动
   -  2026-11-20：弹窗取消按钮统一补充 type="primary" plain
   -  2026-11-21：弹窗按钮顺序调整为取消在前、确定在后，去除按钮文字中间空格
+  修改人：        yaolei
+    - 2026-12-17：仅保留查询，隐藏写操作
 -->
 <template>
   <!-- fixed-pagination-page：全局公共规范，页面纵向 flex，分页器固定底部 -->
@@ -34,6 +36,7 @@
     <el-card class="table-card fixed-pagination-card" shadow="hover">
       <template #header>
         <el-row :gutter="10" class="mb8">
+          <!-- 2026-12-17 仅查询：暂隐藏工具栏写操作
           <el-col :span="1.5">
             <el-button v-hasPermi="['system:tenantPackage:add']" type="primary" plain icon="Plus" @click="handleAdd"> 新增 </el-button>
           </el-col>
@@ -50,21 +53,22 @@
           <el-col :span="1.5">
             <el-button v-hasPermi="['system:tenantPackage:export']" type="warning" plain icon="Download" @click="handleExport">导出 </el-button>
           </el-col>
+          -->
           <right-toolbar v-model:show-search="showSearch" @query-table="getList"></right-toolbar>
         </el-row>
       </template>
 
       <!-- height=100%：启用表格内部滚动，配合 flex:1 占满卡片剩余空间 -->
-      <el-table v-loading="loading" border height="100%" :data="tenantPackageList" @selection-change="handleSelectionChange">
-        <el-table-column type="selection" width="55" align="center" />
+      <el-table v-loading="loading" border height="100%" :data="tenantPackageList">
         <el-table-column v-if="false" label="租户套餐id" align="center" prop="packageId" />
         <el-table-column label="套餐名称" align="center" prop="packageName" />
         <el-table-column label="备注" align="center" prop="remark" />
         <el-table-column label="状态" align="center" prop="status">
           <template #default="scope">
-            <el-switch v-model="scope.row.status" active-value="0" inactive-value="1" @click="handleStatusChange(scope.row)"></el-switch>
+            <dict-tag :options="sys_normal_disable" :value="scope.row.status" />
           </template>
         </el-table-column>
+        <!-- 2026-12-17 仅查询：暂隐藏操作列
         <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
           <template #default="scope">
             <el-tooltip content="修改" placement="top">
@@ -75,6 +79,7 @@
             </el-tooltip>
           </template>
         </el-table-column>
+        -->
       </el-table>
 
       <pagination v-show="total > 0" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" :total="total" @pagination="getList" />
@@ -130,6 +135,7 @@ import { MenuTreeOption } from '@/api/system/menu/types';
 import to from 'await-to-js';
 
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
+const { sys_normal_disable } = toRefs<any>(proxy?.useDict('sys_normal_disable'));
 
 const tenantPackageList = ref<TenantPkgVO[]>([]);
 const buttonLoading = ref(false);

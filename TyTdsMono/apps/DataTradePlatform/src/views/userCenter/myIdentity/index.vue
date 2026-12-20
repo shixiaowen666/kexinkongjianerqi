@@ -13,6 +13,7 @@
                 10-12 姚磊 未开通且 status=2 时右上角展示申请中
                 10-12 姚磊 申请中展示申请进度入口，跳转横向审批进度页
                10-13 沈鑫 基本信息中的「证件号码」「手机号」「法定代表人手机号」改用 Desensitize 组件脱敏
+               12-10 基本信息「修改密码」按钮注释隐藏（对齐个人中心）
 -->
 <template>
   <div v-if="showContent" class="my-identity-page">
@@ -33,7 +34,9 @@
             </div>
             <div class="info-actions">
               <el-button type="primary" plain class="info-action-btn" @click="handleEdit">编辑</el-button>
+              <!-- 2026-12-10 按要求暂隐藏
               <el-button type="primary" class="info-action-btn" @click="handleChangePassword">修改密码</el-button>
+              -->
             </div>
           </div>
           <div class="info-grid info-grid--person">
@@ -87,7 +90,9 @@
             </div>
             <div class="info-actions">
               <el-button type="primary" plain class="info-action-btn" @click="handleEdit">编辑</el-button>
+              <!-- 2026-12-10 按要求暂隐藏
               <el-button type="primary" class="info-action-btn" @click="handleChangePassword">修改密码</el-button>
+              -->
             </div>
           </div>
           <div class="info-grid info-grid--person">
@@ -237,7 +242,9 @@
     </div>
   </div>
 
+  <!-- 2026-12-10 按要求暂隐藏
   <ChangePasswordDialog ref="changePasswordRef" />
+  -->
   <ConnectorApplyDetailDialog ref="connectorDetailDialogRef" />
 </template>
 
@@ -266,13 +273,13 @@ import defaultAvatarSvg from '@/assets/icons/svg/mrtx.svg';
 import enabledBadge from '@/assets/images/enabled.png';
 import disabledBadge from '@/assets/images/disabled.png';
 import processBadge from '@/assets/images/process.png';
-import ChangePasswordDialog from './components/ChangePasswordDialog.vue';
+// import ChangePasswordDialog from './components/ChangePasswordDialog.vue';
 import ConnectorApplyDetailDialog from './components/ConnectorApplyDetailDialog.vue';
 import { Desensitize } from '@trustspace/components';
 
 const router = useRouter();
 const userStore = useUserStore();
-const changePasswordRef = ref<InstanceType<typeof ChangePasswordDialog>>();
+// const changePasswordRef = ref<InstanceType<typeof ChangePasswordDialog>>();
 const connectorDetailDialogRef = ref<InstanceType<typeof ConnectorApplyDetailDialog>>();
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 /** 证件类型字典 trade_certtype */
@@ -540,9 +547,9 @@ const handleEdit = () => {
   }
 };
 
-const handleChangePassword = () => {
-  changePasswordRef.value?.open();
-};
+// const handleChangePassword = () => {
+//   changePasswordRef.value?.open();
+// };
 
 const credentialDownloading = ref(false);
 

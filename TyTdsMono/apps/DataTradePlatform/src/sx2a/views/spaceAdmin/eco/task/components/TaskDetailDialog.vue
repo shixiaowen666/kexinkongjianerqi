@@ -10,7 +10,7 @@
   修改记录：   - 2026-12-14：R10 UA-60：footer 危险 / 警告按钮改 plain（与主按钮分权重）
 -->
 <template>
-  <el-dialog v-model="visible" class="ts-dialog ts-dialog--xl eco-task-dialog" align-center destroy-on-close append-to-body>
+  <el-dialog v-model="visible" class="form-label-full ts-dialog ts-dialog--xl eco-task-dialog" align-center destroy-on-close append-to-body>
     <template #header>
       <div class="ts-dialog__head">
         <b class="ts-dialog__head-title">任务详情 · {{ data?.taskNo || '' }}</b>

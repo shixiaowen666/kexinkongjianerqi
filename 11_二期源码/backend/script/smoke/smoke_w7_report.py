@@ -14,7 +14,7 @@
     7. 画像：list 手机号脱敏 / 详情 withContacts 完整并留痕 / refresh 后 refresh_time 更新且标签合法
   可重复运行：本次创建的任务按 report_title 前缀 SMKW7- 识别，结束时物理删除（含报告 / 章节 / 待办 / 消息 / 本地文件）。
 
-用法：python3 smoke_w7_report.py [--base http://localhost:8080] [--redis-pwd CHANGE_ME_PASSWORD] [--keep]
+用法：python3 smoke_w7_report.py [--base http://localhost:8080] [--redis-pwd trustspace123] [--keep]
 版本：v2.0.0-m1   创建：AI研发(W7)   日期：2026-12-12
 """
 import argparse
@@ -53,7 +53,7 @@ def ok(name, cond, detail=''):
 
 
 def sql(q):
-    env = dict(os.environ, PGPASSWORD=os.environ.get('TS_DB_PASSWORD', 'CHANGE_ME_PASSWORD'))
+    env = dict(os.environ, PGPASSWORD=os.environ.get('TS_DB_PASSWORD', 'trustspace123'))
     return subprocess.run(['psql', '-h', 'localhost', '-U', 'trustspace', '-d', 'trustspace', '-tAc', q],
                           capture_output=True, text=True, env=env).stdout.strip()
 
@@ -90,7 +90,7 @@ def wait_done(c, tid, timeout=60):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--base', default=os.environ.get('TS_BASE', 'http://localhost:8080'))
-    ap.add_argument('--redis-pwd', default=os.environ.get('TS_REDIS_PASSWORD', 'CHANGE_ME_PASSWORD'))
+    ap.add_argument('--redis-pwd', default=os.environ.get('TS_REDIS_PASSWORD', 'trustspace123'))
     ap.add_argument('--keep', action='store_true')
     a = ap.parse_args()
     base = a.base.rstrip('/')

@@ -17,7 +17,7 @@
   另：步骤 1 以卖方 token 不带 X-Space-Id 调 /shelf/item/list，断言 spaceId 回退为其伙伴所属空间（ShelfScopeSupport.resolveSpaceId）。
   每步截图到 shots/w1/，收集 console error / 页面异常 / 失败请求，任一出现即判失败。
 前置：前端 dev server(5177) 与后端(8080) 已启动；验证码经 redis-cli 直读；脚本会把 ts_seller 主体在 FIN 的 1 个在架产品先置为 OFF 以保证有可上架候选（可重复运行）。
-用法：python3 e2e_w1_shelf.py [--base http://localhost:5177] [--redis-pwd CHANGE_ME_PASSWORD]
+用法：python3 e2e_w1_shelf.py [--base http://localhost:5177] [--redis-pwd trustspace123]
 
 版本：v2.0.0-m1   创建：AI研发（W1）   日期：2026-12-12   更新：2026-12-12 第 5 轮（14 步：+证明材料附件 / +P05 咨询页签回复）
 """
@@ -59,7 +59,7 @@ def shot(page, name):
 
 def sql(q):
     r = subprocess.run(['psql', '-h', 'localhost', '-U', 'trustspace', '-d', 'trustspace', '-tAc', q],
-                       env=dict(os.environ, PGPASSWORD='CHANGE_ME_PASSWORD'), capture_output=True, text=True)
+                       env=dict(os.environ, PGPASSWORD='trustspace123'), capture_output=True, text=True)
     return r.stdout.strip()
 
 
@@ -91,7 +91,7 @@ def prepare():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--base', default='http://localhost:5177')
-    ap.add_argument('--redis-pwd', default='CHANGE_ME_PASSWORD')
+    ap.add_argument('--redis-pwd', default='trustspace123')
     a = ap.parse_args()
     os.makedirs(SHOTS, exist_ok=True)
     target = prepare()

@@ -1,3 +1,14 @@
+/**
+ * 标题：         ruoyi.scss
+ * 功能：         通用样式工具类与布局处理（ruoyi 基础）
+ * 说明：         本次改动：硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）
+ * 当前版本：     1.0
+ * 创建人：       原作者未标注
+ * 创建信息：     Created on 未知
+ * 修改记录：
+ * 修改人：       沈鑫
+ *   -  2026-12-15：创建：文件信息块；硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）
+ */
 @use './variables.module.scss' as *;
 
 /**
@@ -149,7 +160,7 @@ h6 {
 /** 表格更多操作下拉样式 */
 .el-table .el-dropdown-link {
   cursor: pointer;
-  color: #409eff;
+  color: #7c32ae;
   margin-left: 10px;
 }
 
@@ -245,7 +256,7 @@ h6 {
 }
 
 .text-success {
-  color: #1c84c6;
+  color: #5629cb;
 }
 
 .text-info {

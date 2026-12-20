@@ -18,7 +18,7 @@
     - 2026-12-14：R8-C3 UA-08/09 — Logo 独占行、简介字数提示移至编辑器底部、Banner 操作横排 + 序号并入手柄
 -->
 <template>
-  <div class="ts-page list-page">
+  <div class="form-label-full ts-page list-page">
     <div class="ts-page-head page-head">
       
       <space-badge />
@@ -159,6 +159,8 @@
 </template>
 
 <script setup lang="ts" name="SpacePortalConfig">
+import ImageUpload from '@sx2a/components/ImageUpload.vue';
+import Editor from '@sx2a/components/Editor.vue';
 import { useDict as sx2aUseDict } from '@sx2a/utils/dict';
 import { listPartner } from '@sx2a/api/trustspace/partner';
 import { getPortalConfig, publishPortalConfig, savePortalConfig } from '@sx2a/api/trustspace/portalConfig';

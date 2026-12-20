@@ -12,6 +12,8 @@
   修改人：        沈鑫
   修改时间：      2026-11-24
   修改内容：      状态列改用字典渲染（dict-tag），移除本地状态圆点与色阶样式
+  修改人：        yaolei
+    - 2026-12-14：隐藏新增、编辑、导出、行内编辑及表格右上角按钮；查询区改用 PageQueryForm
 -->
 <template>
   <div class="post-page list-page">
@@ -35,51 +37,35 @@
 
       <!-- 主区 -->
       <div class="list-page__main">
-        <transition>
-          <div v-show="showSearch" class="post-query-wrapper">
-            <el-card shadow="hover">
-              <el-form ref="queryFormRef" :model="queryParams" :inline="true">
-                <el-form-item label="岗位编码" prop="postCode">
-                  <el-input v-model="queryParams.postCode" placeholder="请输入岗位编码" clearable @keyup.enter="handleQuery" />
-                </el-form-item>
-                <el-form-item label="类别编码" prop="postCategory">
-                  <el-input
-                    v-model="queryParams.postCategory"
-                    placeholder="请输入类别编码"
-                    clearable
-                    style="width: 200px"
-                    @keyup.enter="handleQuery"
-                  />
-                </el-form-item>
-                <el-form-item label="岗位名称" prop="postName">
-                  <el-input v-model="queryParams.postName" placeholder="请输入岗位名称" clearable @keyup.enter="handleQuery" />
-                </el-form-item>
-                <el-form-item label="部门" prop="deptId">
-                  <el-tree-select
-                    v-model="queryParams.deptId"
-                    :data="deptOptions"
-                    :props="{ value: 'id', label: 'label', children: 'children' } as any"
-                    value-key="id"
-                    placeholder="请选择部门"
-                    check-strictly
-                  />
-                </el-form-item>
-                <el-form-item label="状态" prop="status">
-                  <el-select v-model="queryParams.status" placeholder="岗位状态" clearable>
-                    <el-option v-for="dict in sys_normal_disable" :key="dict.value" :label="dict.label" :value="dict.value" />
-                  </el-select>
-                </el-form-item>
-                <el-form-item>
-                  <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
-                  <el-button icon="Refresh" @click="resetQuery">重置</el-button>
-                </el-form-item>
-              </el-form>
-            </el-card>
-          </div>
-        </transition>
+        <PageQueryForm
+          v-show="showSearch"
+          :model="queryParams"
+          :fields="queryFields"
+          label-width="70px"
+          actions-inline
+          reset-button-type="primary"
+          input-background="#f7f8fa"
+          :reset-fields-on-reset="false"
+          @search="handleQuery"
+          @reset="resetQuery"
+        >
+          <template #field-deptId>
+            <el-tree-select
+              v-model="queryParams.deptId"
+              class="query-item-width"
+              :data="deptOptions"
+              :props="{ value: 'id', label: 'label', children: 'children' } as any"
+              value-key="id"
+              placeholder="请选择部门"
+              check-strictly
+              clearable
+            />
+          </template>
+        </PageQueryForm>
 
         <!-- table-card：卡片占满剩余高度，表格区内滚、分页固定在底部 -->
         <el-card class="table-card" shadow="hover">
+          <!-- 2026-12-14 暂隐藏表头操作：新增 / 编辑 / 导出，以及右上角搜索、刷新
           <template #header>
             <el-row :gutter="10" class="mb8">
               <el-col :span="1.5">
@@ -94,6 +80,7 @@
               <right-toolbar v-model:show-search="showSearch" @query-table="getList"></right-toolbar>
             </el-row>
           </template>
+          -->
           <el-table v-loading="loading" border :data="postList" @selection-change="handleSelectionChange">
             <el-table-column type="selection" width="55" align="center" />
             <el-table-column v-if="false" label="岗位编号" align="center" prop="postId" />
@@ -112,13 +99,13 @@
                 <span>{{ proxy.parseTime(scope.row.createTime) || '无' }}</span>
               </template>
             </el-table-column>
+            <!-- 2026-12-14 暂隐藏行内操作：编辑
             <el-table-column label="操作" width="180" align="center" class-name="small-padding fixed-width">
               <template #default="scope">
-                <!-- <el-tooltip content="修改" placement="top"> -->
                 <el-button v-hasPermi="['system:post:edit']" link type="primary" @click="handleUpdate(scope.row)">编辑</el-button>
-                <!-- </el-tooltip> -->
               </template>
             </el-table-column>
+            -->
           </el-table>
 
           <pagination
@@ -180,6 +167,8 @@
 import { listPost, addPost, delPost, getPost, updatePost, deptTreeSelect } from '@/api/system/post';
 import { PostForm, PostQuery, PostVO } from '@/api/system/post/types';
 import { DeptTreeVO, DeptVO } from '@/api/system/post/types';
+import { PageQueryForm } from '@trustspace/components';
+import { type PageQueryFieldConfig } from '@trustspace/components';
 
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 const { sys_normal_disable } = toRefs<any>(proxy?.useDict('sys_normal_disable'));
@@ -195,7 +184,14 @@ const deptName = ref('');
 const deptOptions = ref<DeptTreeVO[]>([]);
 const deptTreeRef = ref<ElTreeInstance>();
 const postFormRef = ref<ElFormInstance>();
-const queryFormRef = ref<ElFormInstance>();
+
+const queryFields = computed<PageQueryFieldConfig[]>(() => [
+  { prop: 'postCode', label: '岗位编码', type: 'input', placeholder: '请输入岗位编码' },
+  { prop: 'postCategory', label: '类别编码', type: 'input', placeholder: '请输入类别编码' },
+  { prop: 'postName', label: '岗位名称', type: 'input', placeholder: '请输入岗位名称' },
+  { prop: 'deptId', label: '部门', slot: 'field-deptId' },
+  { prop: 'status', label: '状态', type: 'select', placeholder: '岗位状态', options: sys_normal_disable.value }
+]);
 
 const dialog = reactive<DialogOption>({
   visible: false,
@@ -300,7 +296,10 @@ const handleQuery = () => {
 
 /** 重置按钮操作 */
 const resetQuery = () => {
-  queryFormRef.value?.resetFields();
+  queryParams.value.postCode = '';
+  queryParams.value.postCategory = '';
+  queryParams.value.postName = '';
+  queryParams.value.status = '';
   queryParams.value.pageNum = 1;
   queryParams.value.deptId = undefined;
   deptTreeRef.value?.setCurrentKey(undefined);
@@ -416,19 +415,12 @@ onMounted(() => {
   }
 }
 
-/* 查询区不参与高度伸缩，避免挤压下方列表卡片；下边距沿用原 mb-[10px] */
-.post-query-wrapper {
-  flex-shrink: 0;
-  margin-bottom: 10px;
-}
-
 /* 列表卡片头部（工具栏）不参与高度收缩，保证表格区独占剩余空间、分页常驻底部 */
 .table-card {
   :deep(.el-card__header) {
     flex-shrink: 0;
   }
 }
-
 
 ::v-deep(.el-table) {
   width: 100%;

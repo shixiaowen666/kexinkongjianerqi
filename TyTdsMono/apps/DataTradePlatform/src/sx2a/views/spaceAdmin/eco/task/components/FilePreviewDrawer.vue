@@ -16,19 +16,19 @@
         <span v-if="file.fileSize" class="muted">{{ sizeText }}</span>
         <span v-if="file.versionNo" class="muted">v{{ file.versionNo }}</span>
         <span class="flex-1" />
-        <el-button v-if="file.url" type="primary" link icon="Download" @click="download">下载</el-button>
-        <el-button v-if="file.url" link icon="TopRight" @click="openNew">新窗口打开</el-button>
+        <el-button v-if="previewUrl" type="primary" link icon="Download" @click="download">下载</el-button>
+        <el-button v-if="previewUrl" link icon="TopRight" @click="openNew">新窗口打开</el-button>
       </div>
       <div class="file-preview__body">
-        <template v-if="!file.url">
+        <template v-if="!previewUrl">
           <el-empty description="该文件暂无可访问地址，无法预览" />
         </template>
         <template v-else-if="kind === 'image'">
-          <img :src="file.url" :alt="file.fileName" class="file-preview__img" @error="loadError = true" />
+          <img :src="previewUrl" :alt="file.fileName" class="file-preview__img" @error="loadError = true" />
           <el-alert v-if="loadError" type="warning" :closable="false" show-icon title="图片加载失败（可能是存储服务不可达），可尝试下载查看。" class="mt-2" />
         </template>
         <template v-else-if="kind === 'pdf'">
-          <iframe :src="file.url" class="file-preview__iframe" title="PDF 预览" />
+          <iframe :src="previewUrl" class="file-preview__iframe" title="PDF 预览" />
         </template>
         <template v-else>
           <el-result icon="info" title="该类型暂不支持在线预览" :sub-title="`文件类型：${ext || '未知'}，请下载后查看`">
@@ -41,16 +41,20 @@
 </template>
 
 <script setup lang="ts">
+import { previewOss, downloadOss } from '@sx2a/api/system/oss';
 export interface PreviewFile {
   fileName: string;
   url?: string;
   fileSize?: number;
   fileSuffix?: string;
   versionNo?: number;
+  ossId?: number | string;
 }
 
 const visible = ref(false);
 const file = ref<PreviewFile | null>(null);
+const previewUrl = ref('');
+let objectUrl = '';
 const loadError = ref(false);
 
 const ext = computed(() => {
@@ -70,20 +74,44 @@ const sizeText = computed(() => {
   return n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
 });
 
-const open = (f: PreviewFile) => {
+const revokePreview = () => {
+  if (objectUrl) {
+    URL.revokeObjectURL(objectUrl);
+    objectUrl = '';
+  }
+};
+const open = async (f: PreviewFile) => {
   file.value = f;
   loadError.value = false;
   visible.value = true;
+  revokePreview();
+  previewUrl.value = f.url || '';
+  if (f.ossId) {
+    try {
+      const blob = await previewOss(f.ossId);
+      objectUrl = URL.createObjectURL(blob);
+      previewUrl.value = objectUrl;
+    } catch {
+      // 后端未提供 preview 接口时回退到返回的文件直链
+      previewUrl.value = f.url || '';
+    }
+  }
 };
 const download = () => {
-  if (!file.value?.url) return;
+  if (!file.value) return;
+  if (file.value.ossId) {
+    downloadOss(file.value.ossId, file.value.fileName);
+    return;
+  }
+  if (!file.value.url) return;
   const a = document.createElement('a');
   a.href = file.value.url;
   a.download = file.value.fileName;
   a.target = '_blank';
   a.click();
 };
-const openNew = () => file.value?.url && window.open(file.value.url, '_blank');
+const openNew = () => (previewUrl.value || file.value?.url) && window.open(previewUrl.value || file.value?.url, '_blank');
+watch(visible, (v) => { if (!v) revokePreview(); });
 
 defineExpose({ open });
 </script>

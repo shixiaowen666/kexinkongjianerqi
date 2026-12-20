@@ -7,6 +7,8 @@
   修改记录：
   修改人：        李刘超
     - 2026-08-21：优化页面显示样式
+  修改人：        yaolei
+    - 2026-12-17：仅保留查询，隐藏工具栏及行内写操作
 -->
 <template>
   <div class="list-page">
@@ -23,19 +25,6 @@
       @search="handleQuery"
       @reset="resetQuery"
     />
-
-    <!-- 工具栏 -->
-    <div class="table-toolbarNew">
-      <el-row :gutter="10">
-        <el-col :span="1.5">
-          <el-button v-hasPermi="['system:dept:add']" type="primary" icon="Plus" @click="handleAdd()">新增</el-button>
-        </el-col>
-        <el-col :span="1.5">
-          <el-button type="primary" icon="Sort" @click="handleToggleExpandAll">展开/折叠</el-button>
-        </el-col>
-        <!-- <right-toolbar v-model:show-search="showSearch" @query-table="getList"></right-toolbar> -->
-      </el-row>
-    </div>
 
     <!-- 部门树表格 -->
     <div class="table-card">
@@ -64,6 +53,7 @@
             <span>{{ proxy.parseTime(scope.row.createTime) }}</span>
           </template>
         </el-table-column>
+        <!-- 2026-12-17 仅查询：暂隐藏操作列
         <el-table-column fixed="right" align="center" label="操作" width="200">
           <template #default="scope">
             <el-button v-hasPermi="['system:dept:edit']" type="primary" link @click="handleUpdate(scope.row)">修改</el-button>
@@ -71,6 +61,7 @@
             <el-button v-hasPermi="['system:dept:remove']" type="primary" link @click="handleDelete(scope.row)">删除</el-button>
           </template>
         </el-table-column>
+        -->
       </el-table>
     </div>
 

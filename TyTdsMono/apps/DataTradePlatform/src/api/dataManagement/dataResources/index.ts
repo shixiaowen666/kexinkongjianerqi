@@ -2,9 +2,12 @@
  * 标题：         index.ts
  * 功能：         卖方数据资源管理接口
  * 说明：         包含资源分页查询、草稿保存/详情、资源登记提交/变更/重置/撤销/删除、批量导入登记
- * 当前版本：     1.0
+ * 当前版本：     1.1
  * 创建人：       yaolei
  * 创建信息：     Created on 2026-12-02
+ * 修改记录：
+ * 修改人：       沈鑫
+ *   -  2026-12-16：新增登记列表导出接口 exportSellerDataResource（POST /data-resource/manage/export），入参与分页列表一致
  */
 import request from '@/utils/request';
 import type { AxiosPromise } from 'axios';
@@ -22,6 +25,20 @@ export function getSellerDataResourcePage(query?: SellerDataResourceQuery): Axio
     params: query,
     headers: { repeatSubmit: false }
   });
+}
+
+/**
+ * 导出数据资源登记列表
+ * POST /data-resource/manage/export，入参与分页列表一致，返回文件流
+ */
+export function exportSellerDataResource(query?: SellerDataResourceQuery): Promise<Blob> {
+  return request({
+    url: `${MANAGE_BASE}/export`,
+    method: 'post',
+    params: query,
+    responseType: 'blob',
+    headers: { repeatSubmit: false }
+  }) as unknown as Promise<Blob>;
 }
 
 /**

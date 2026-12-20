@@ -5,6 +5,9 @@
   当前版本：     1.0
   创建人：       yaolei
   创建信息：     Created on 2026-12-03
+  修改记录：
+  -  2026-12-11：模板下载改 public/templates ASCII 路径 + Blob 下载，避免测试环境中文静态路径命中 SPA 空白页
+
 -->
 <template>
   <el-dialog
@@ -26,13 +29,13 @@
     <div class="batch-register-body">
       <div class="batch-register-tip">请先下载模板，按模板说明填写数据资源信息后上传。单次最多导入 30 条数据，处理结果将通过系统消息通知您。</div>
 
-      <!-- 下载导入模板（本窗口直接下载，不新开窗口） -->
       <div class="template-download">
-        <a class="template-download-link" :href="templateUrl" download>下载导入模板</a>
+        <a class="template-download-link" href="javascript:void(0)" @click.prevent="handleDownloadTemplate">下载导入模板</a>
       </div>
 
       <div class="upload-area">
         <drag-file-upload
+          :key="excelUploadKey"
           :auto-upload="false"
           :file-type="['xlsx']"
           :file-size="10"
@@ -56,6 +59,7 @@
 import { ref } from 'vue';
 import { ElMessage } from 'element-plus';
 import { importSellerDataResourceBatch } from '@/api/dataManagement/dataResources';
+import { downloadPublicStaticFile } from '@/utils/downloadPublicStaticFile';
 
 const emit = defineEmits<{
   success: [];
@@ -64,13 +68,25 @@ const emit = defineEmits<{
 const visible = ref(false);
 const submitting = ref(false);
 const selectedFile = ref<File | null>(null);
+/** 删除 Excel 后重建上传区，避免内部仍占 1 个名额 */
+const excelUploadKey = ref(0);
 
-/** 下载导入模板地址（public 静态文件，<a download> 本窗口直接下载） */
-const templateUrl = `${import.meta.env.VITE_APP_CONTEXT_PATH}数据资源批量登记导入模板.xlsx`;
+const TEMPLATE_ASSET_PATH = 'templates/seller-data-resource-batch-import-template.xlsx';
+const TEMPLATE_DOWNLOAD_NAME = '数据资源批量登记导入模板.xlsx';
+
+/** 下载 public 静态导入模板 */
+const handleDownloadTemplate = async () => {
+  try {
+    await downloadPublicStaticFile(TEMPLATE_ASSET_PATH, TEMPLATE_DOWNLOAD_NAME);
+  } catch {
+    ElMessage.error('模板下载失败，请刷新后重试或联系管理员');
+  }
+};
 
 /** 打开弹窗 */
 const open = () => {
   selectedFile.value = null;
+  excelUploadKey.value += 1;
   visible.value = true;
 };
 
@@ -81,6 +97,7 @@ const handleFileChange = (file: File) => {
 /** 移除文件：清空选中文件 */
 const handleFileRemoved = () => {
   selectedFile.value = null;
+  excelUploadKey.value += 1;
 };
 
 /** 确认登记：以 FormData 文件二进制流提交，成功后关闭并回传 success */
@@ -122,9 +139,10 @@ defineExpose({ open });
 }
 
 .dialog-title__bar {
+  flex-shrink: 0;
   width: 3px;
   height: 16px;
-  background: #177fff;
+  background: var(--el-color-primary, #177fff);
   border-radius: 1px;
 }
 
@@ -133,10 +151,10 @@ defineExpose({ open });
 }
 
 .batch-register-tip {
-  margin-bottom: 8px;
+  margin-bottom: 12px;
   font-size: 14px;
-  color: #606266;
   line-height: 22px;
+  color: #606266;
 }
 
 .template-download {
@@ -146,8 +164,8 @@ defineExpose({ open });
 }
 
 .template-download-link {
-  color: #177fff;
   font-size: 14px;
+  color: var(--el-color-primary, #177fff);
   text-decoration: none;
   cursor: pointer;
 
@@ -160,6 +178,7 @@ defineExpose({ open });
   width: 100%;
 
   :deep(.drag-file-upload) {
+    width: 100%;
     max-width: 100%;
   }
 }

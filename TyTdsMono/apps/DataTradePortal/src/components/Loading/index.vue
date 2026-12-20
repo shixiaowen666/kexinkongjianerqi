@@ -7,6 +7,8 @@
   修改记录：
   修改人：        李杰
     -  2026-07-24：创建通用Loading组件，支持全屏和局部两种显示模式
+  修改人：       沈鑫
+    -  2026-12-15：硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）
 -->
 <template>
   <div v-if="visible" class="kiro-loading" :class="{ 'is-fullscreen': fullscreen }">
@@ -91,7 +93,7 @@ const maskStyle = computed(() => ({
 }
 
 .path {
-  stroke: #177fff;
+  stroke: #7c32ae;
   stroke-width: 2;
   stroke-linecap: round;
   animation: loading-dash 1.5s ease-in-out infinite;

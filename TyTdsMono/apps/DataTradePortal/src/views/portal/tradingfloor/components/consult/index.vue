@@ -8,6 +8,8 @@
   修改人：        黄斌斌
     -  2026-08-03：由独立页面改为弹框形式
     -  2026-10-15：售前咨询入口只保留咨询类型「售前咨询」
+  修改人：       沈鑫
+    -  2026-12-15：硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）
  -->
 <template>
   <el-dialog
@@ -234,7 +236,7 @@ defineExpose({ open });
     display: block;
     width: 3px;
     height: 16px;
-    background: #177fff;
+    background: #7c32ae;
     border-radius: 1px;
   }
 

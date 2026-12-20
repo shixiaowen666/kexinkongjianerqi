@@ -8,6 +8,10 @@
   修改人：        XXX
     -  2026-06-27：[修改内容]
     - [可继续添加多条记录]
+  修改人：       沈鑫
+    -  2026-12-15：硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）；浅蓝背景/边框/文字色统一替换为门户浅紫（如 #e8f3ff 类）
+    -  2026-12-16：需求概述限制最多两行超出省略，高度固定为两行（2 × 28.8px），与产品详情描述对齐；截止时间只保留年月日
+    -  2026-12-17：下方详情信息区样式与产品详情对齐：各信息标题改为浅灰底圆角 + 左侧竖条（竖条 left 16px、标题 margin 20px 0），信息网格加 12px 内边距，行标签常规灰、值改加粗深灰并以省略号单行展示；详情信息区上边距由 24px 调为 6px（padding: 6px 24px 24px），与产品详情保持一致
  -->
 <template>
   <div class="demand-detail">
@@ -137,7 +141,11 @@ const formatBudget = (item: DemandItem) => {
   return `¥${min}-${max}`;
 };
 
-const formatDeadline = (deadline: string) => deadline || '长期有效';
+/** 截止时间只保留年月日，兼容空格 / T 分隔的时间后缀，空值显示「长期有效」 */
+const formatDeadline = (deadline: string) => {
+  if (!deadline) return '长期有效';
+  return String(deadline).trim().split(/[ T]/)[0];
+};
 
 const metrics = computed<MetricItem[]>(() => {
   if (!demand.value) {
@@ -147,7 +155,7 @@ const metrics = computed<MetricItem[]>(() => {
   const item = demand.value;
   return [
     { label: '预算', value: formatBudget(item), icon: moneyIconRaw },
-    { label: '截至时间', value: formatDeadline(item.demandDeadline), icon: timeIconRaw },
+    { label: '截止时间', value: formatDeadline(item.demandDeadline), icon: timeIconRaw },
     { label: '响应人次', value: String(item.responseCount ?? 0), icon: serverIconRaw }
   ];
 });
@@ -193,7 +201,7 @@ onMounted(() => {
   flex: 1;
   box-sizing: border-box;
   padding: 28px 24px 40px;
-  background: #f3f6fb;
+  background: #f8f5fe;
 }
 
 .demand-detail__inner {
@@ -277,6 +285,13 @@ onMounted(() => {
     font-size: 16px;
     color: #404040;
     line-height: 1.8;
+    /* 需求概述最多展示两行，超出省略；高度固定为两行（2 × 28.8px） */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    height: 57.6px;
+    overflow: hidden;
   }
 
   &__metrics {
@@ -349,51 +364,51 @@ onMounted(() => {
   transition: all 0.2s;
 
   &:hover {
-    border-color: #177fff;
-    color: #177fff;
+    border-color: #7c32ae;
+    color: #7c32ae;
   }
 
   &--primary {
-    border-color: #177fff;
-    background: #177fff;
+    border-color: #7c32ae;
+    background: #7c32ae;
     color: #ffffff;
 
     &:hover {
-      background: #0f6fe0;
-      border-color: #0f6fe0;
+      background: #5629cb;
+      border-color: #5629cb;
       color: #ffffff;
     }
   }
 }
 
 .detail-section {
-  padding: 24px;
+  /* 上边距改为 6px，与产品详情信息区（padding: 6px 24px 24px）保持一致 */
+  padding: 6px 24px 24px;
   border-radius: 12px;
   background: #ffffff;
 
   &__title {
     position: relative;
-    margin: 0 0 16px;
-    padding-left: 12px;
+    margin: 20px 0;
     font-weight: 600;
     font-size: 20px;
     color: #262626;
     line-height: 1.4;
-
-    &:not(:first-child) {
-      margin-top: 32px;
-    }
+    /* 与产品详情信息标题一致：浅灰底、圆角、内部左侧竖条 */
+    background: #fafafa;
+    padding: 11px 30px;
+    border-radius: 8px;
 
     &::before {
       content: '';
       position: absolute;
-      left: 0;
+      left: 16px;
       top: 50%;
       transform: translateY(-50%);
       width: 4px;
       height: 18px;
       border-radius: 2px;
-      background: #177fff;
+      background: #7c32ae;
     }
   }
 
@@ -410,13 +425,15 @@ onMounted(() => {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 16px 80px;
+  padding: 12px;
 }
 
 .info-row {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 8px;
   line-height: 1.5;
+  min-width: 0;
 
   &__label {
     flex-shrink: 0;
@@ -426,10 +443,14 @@ onMounted(() => {
   }
 
   &__value {
-    font-weight: 400;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
     font-size: 14px;
     color: #404040;
-    word-break: break-all;
   }
 }
 

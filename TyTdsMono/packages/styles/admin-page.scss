@@ -1,0 +1,1315 @@
+/**
+ * 标题：      admin-page.scss
+ * 功能：      管理端页面公共骨架样式（页头 / 内容卡 / 竖排筛选区 / 表格 / 说明条 / 描述表 / 弹窗 / 统计卡 / 对象卡）
+ * 说明：      由 apps 的 assets/styles/index.scss 全局引入；页面不要再局部复制这些类。
+ *             阶段 2 改版（2026-12-13）：按墨刀稿（行业空间端 / 生态管理端）重做为 `ts-*` 积木，老类名
+ *             （page-head / stat-card / table-toolbar / card-grid / obj-card / empty-tip）保留并统一到新视觉，
+ *             便于各 Worker 渐进迁移；E2E 依赖的 `.page-head__title`、`.stat-card` 选择器不变。
+ *             颜色/尺寸全部取 themes/light.scss 的 CSS 变量，可整体换肤。
+ *             用法示例见 docs/11-UI设计规范与改版指引.md。
+ * 当前版本：   3.2
+ * 创建信息：   AI研发 2026-12-11
+ * 修改记录：
+ *   - 2026-12-13：阶段 2 UI 改版，新增 ts-page / ts-card / ts-filter / ts-table / ts-tip-bar / ts-desc / ts-dialog 等积木（架构师）
+ *   - 2026-12-13 v3.1：阶段 C 按 7 个 Worker 回报补积木：ts-avatar / ts-file-card / ts-quick-card / ts-block-title / ts-timeline /
+ *                      ts-dialog__head-actions / ts-dialog__head-tags / ts-two-col--aside-left / ts-obj-card__name / ts-filter__switch /
+ *                      ts-match-card / card-grid--wide / ts-tag-cloud（架构师）
+ *   - 2026-12-14 v3.5 R10：ts-drawer--fit 抽屉随高（UA-66）；ts-ops--slots 操作列固定槽位（UA-77）
+ *   - 2026-12-14 v3.4 R9：ts-form-tip 表单项限制说明（UA-59）；stat-card--compact 紧凑速览（UA-12）；ts-msgbox--reason（UA-61）；ts-steps 紧凑（UA-63）
+ *   - 2026-12-14 v3.3 R8-C3：ts-seg 分段切换（UA-14）；ts-table--compact 副标单行（UA-13）；toolbar 左区可换行承载标签云（UA-18/30）
+ *   - 2026-12-14 v3.2 R8-B：ts-tabs__count（Tab 计数统一徽标，UA-68）；ts-desc 标签列最小 96px（UA-56）；ts-dialog 四档宽度 + body 内滚上限（UA-55/72）；ts-empty（UA-25/64）
+ */
+
+// ------------------------------------------------------------------
+// 0. 页面容器：管理端页面根节点（AppMain 内）。统一 16px 内边距、页面底色。
+// ------------------------------------------------------------------
+.ts-page {
+  padding: var(--ts-content-padding, 16px);
+  min-height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+// ------------------------------------------------------------------
+// 1. 页头：标题 18px 600 + 说明 13px 灰；右侧可放操作（按钮 / 空间标识）
+// ------------------------------------------------------------------
+.ts-page-head,
+.page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  &__main {
+    min-width: 0;
+  }
+  &__title {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 26px;
+    color: var(--el-text-color-primary, #262626);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  &__desc {
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--el-text-color-secondary, #8c8c8c);
+  }
+  &__extra {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+// 二期页头大标题已移除：仅剩操作区时靠右对齐
+.ts-page-head > .ts-page-head__extra:only-child {
+  margin-left: auto;
+}
+
+// 兼容：老页面 .page-head 自带 margin-bottom；放进 .ts-page 后由 gap 控制
+.page-head:not(.ts-page > .page-head) {
+  margin-bottom: 16px;
+}
+
+// ------------------------------------------------------------------
+// 2. 内容卡：白底、1px 浅边、无阴影、20px 内边距；带 tabs 时 tabs 贴卡顶
+// ------------------------------------------------------------------
+.ts-card {
+  background: var(--el-bg-color, #fff);
+  border: 1px solid var(--el-border-color-lighter, #ebeef5);
+  border-radius: var(--app-radius-md, 4px);
+  padding: 20px;
+  box-sizing: border-box;
+  &--flush {
+    padding: 0;
+  }
+  &--tabs {
+    padding-top: 4px;
+    > .el-tabs .el-tabs__header {
+      margin-bottom: 16px;
+    }
+  }
+  &__title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--el-text-color-primary);
+    line-height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  &__sub {
+    font-weight: 400;
+    font-size: 13px;
+    color: var(--el-text-color-secondary);
+  }
+  & + & {
+    margin-top: 16px;
+  }
+}
+// 卡内 el-tabs：下划线式，字号 14
+.ts-card .el-tabs__item {
+  font-size: 14px;
+  height: 44px;
+  line-height: 44px;
+}
+// R8-B（UA-68）Tab 计数统一写法：<span class="ts-tabs__count">12</span>（灰底数字徽标，0 时页面应 v-if 隐藏）
+// 变体：--warn 待处理橙色；--ratio 「3/5」配额型（门户配置）
+.ts-tabs__count {
+  display: inline-block;
+  margin-left: 6px;
+  min-width: 18px;
+  padding: 0 6px;
+  height: 18px;
+  line-height: 18px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  vertical-align: 1px;
+  color: var(--el-text-color-secondary, #8c8c8c);
+  background: var(--el-fill-color, #f0f2f5);
+  .is-active & {
+    color: var(--el-color-primary);
+    background: var(--el-color-primary-light-9);
+  }
+  &--warn {
+    color: var(--el-color-warning);
+    background: var(--el-color-warning-light-9);
+  }
+  &--ratio {
+    background: transparent;
+    padding: 0;
+    min-width: 0;
+  }
+}
+
+// ------------------------------------------------------------------
+// 3. 筛选区（墨刀稿：标签在上、控件通栏、竖排；按钮行左对齐）
+//    结构：.ts-filter > .ts-filter__row*N（label + 控件）+ .ts-filter__actions
+//    行内横排变体：.ts-filter--inline（多个条件一行，等分）
+// ------------------------------------------------------------------
+.ts-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(var(--ts-filter-cols, 3), minmax(0, 1fr));
+    gap: 12px 16px;
+  }
+  &__row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  &__label {
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--el-text-color-regular, #606266);
+  }
+  &__row .el-select,
+  &__row .el-input,
+  &__row .el-date-editor,
+  &__row .el-cascader {
+    width: 100% !important;
+  }
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 2px;
+  }
+  // el-form 直接作筛选表单时的兜底：标签置顶
+  .el-form--label-top .el-form-item__label {
+    font-size: 13px;
+    color: var(--el-text-color-regular);
+    padding-bottom: 6px;
+    line-height: 18px;
+  }
+  .el-form-item {
+    margin-bottom: 0;
+  }
+}
+
+// ------------------------------------------------------------------
+// 4. 表格区：工具栏（左按钮 / 右统计）+ el-table 统一视觉 + 右对齐分页
+// ------------------------------------------------------------------
+.ts-table-toolbar,
+.table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  &__left,
+  &__right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  &__right {
+    margin-left: auto;
+    font-size: 13px;
+    color: var(--el-text-color-secondary);
+  }
+}
+
+.ts-table,
+.ts-card .el-table,
+.table-card .el-table {
+  --el-table-header-bg-color: var(--ts-table-header-bg, #f8f9fb);
+  --el-table-header-text-color: var(--el-text-color-primary, #262626);
+  --el-table-row-hover-bg-color: var(--el-color-primary-light-9);
+  --el-table-border-color: var(--el-border-color-lighter);
+  font-size: 14px;
+  th.el-table__cell {
+    font-size: 13px;
+    font-weight: 600;
+    height: 44px;
+    padding: 0;
+  }
+  td.el-table__cell {
+    padding: 10px 0;
+  }
+  .cell {
+    line-height: 22px;
+  }
+  // 表内主标题 / 副标题
+  .ts-cell-title {
+    color: var(--el-text-color-primary);
+    font-weight: 500;
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ts-cell-sub {
+    display: block;
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
+    line-height: 18px;
+  }
+  // 主名称列允许两行：公司 + 项目/商机等长名称不再只露半截
+  .ts-cell-title.ts-cell-title--wrap2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    white-space: normal;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+// 合并期修复：一期 element-ui.scss 对全站 el-table 强制了 52px 表头 / 58px 行高 / 0 内边距，
+// 并让 td > .cell 变成横向 flex；二期 ts-table 的「标题 + 副标」两行结构会被排成一行，
+// 多行内容也会被定高裁切。这里按二期规范复位（本文件同时被一期合并工程与二期独立工程引用）。
+.ts-table.el-table,
+.ts-card .el-table,
+.table-card .el-table {
+  th.el-table__cell {
+    height: 44px !important;
+    padding: 0 !important;
+  }
+  tbody td.el-table__cell {
+    height: auto !important;
+    padding: 10px 0 !important;
+    vertical-align: middle;
+  }
+  tbody td.el-table__cell > .cell {
+    display: block;
+    height: auto;
+    min-height: 22px;
+    padding: 0 12px;
+    line-height: 22px;
+    white-space: normal;
+  }
+  tbody td.el-table__cell > .cell:not(:has(> *)) {
+    line-height: 22px;
+  }
+  // 操作列是 inline-flex 按钮组，宽度常与列宽差 0.5px；避免 text-overflow 给最后一个按钮补出「…」
+  tbody td.el-table__cell > .cell:has(> .ts-ops) {
+    text-overflow: clip;
+  }
+}
+
+// R9 UA-61：原因 / 说明类 MessageBox.prompt 统一外观 —— 480 宽、textarea ≥4 行、标题左对齐
+// 用法：ElMessageBox.prompt(msg, title, { inputType: 'textarea', customClass: 'ts-msgbox--reason', … })
+// （保留 MessageBox 而非改 ts-dialog：e2e_w1_shelf 断言 .el-message-box / __errormsg）
+.el-message-box.ts-msgbox--reason {
+  width: 480px;
+  max-width: 92vw;
+  .el-message-box__message { margin-bottom: 4px; color: var(--el-text-color-regular); }
+  .el-message-box__input { padding-top: 8px; }
+  .el-textarea__inner { min-height: 96px !important; line-height: 22px; }
+}
+
+// R9 UA-59：表单项限制说明 —— 格式 / 大小 / 数量限制不写进 label，放在控件下方一行灰字
+// 用法：<el-form-item label="技术架构图"><image-upload … /><div class="ts-form-tip">PNG / JPG，≤5MB</div></el-form-item>
+.ts-form-tip {
+  width: 100%;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--el-text-color-placeholder);
+}
+
+// R8-C3 UA-13：紧凑目录表 —— 副标题单行省略，保证每行 ≤2 行文字（标题 + 副标）
+.ts-table--compact {
+  .ts-cell-sub {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ts-cell-nowrap {
+    white-space: nowrap;
+  }
+}
+
+// R8-C3 UA-14：分段切换（segmented）—— 工具栏里的快捷视图 / 快捷筛选用它，与主按钮组视觉区分
+// 用法：<el-radio-group class="ts-seg"> … </el-radio-group>（或 size="small" 配 .ts-seg--sm）
+.ts-seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: var(--app-radius-base, 4px);
+  background: var(--el-fill-color-light, #f5f7fa);
+  .el-radio-button {
+    --el-radio-button-checked-bg-color: #fff;
+    --el-radio-button-checked-text-color: var(--el-color-primary);
+    --el-radio-button-checked-border-color: transparent;
+  }
+  .el-radio-button__inner,
+  .el-radio-button:first-child .el-radio-button__inner,
+  .el-radio-button:last-child .el-radio-button__inner {
+    border: 0;
+    border-radius: 3px;
+    background: transparent;
+    box-shadow: none;
+    padding: 5px 12px;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--el-text-color-regular);
+  }
+  .el-radio-button__original-radio:checked + .el-radio-button__inner {
+    background: #fff;
+    color: var(--el-color-primary);
+    font-weight: 500;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  }
+  .el-radio-button__original-radio:disabled + .el-radio-button__inner {
+    color: var(--el-text-color-placeholder);
+  }
+  &--sm .el-radio-button__inner {
+    padding: 3px 10px;
+    font-size: 12px;
+  }
+}
+
+// R8-C3 UA-18/30：工具栏左区允许换行承载标签云 / 快捷标签
+.ts-table-toolbar__left,
+.table-toolbar__left {
+  flex-wrap: wrap;
+  min-width: 0;
+  .ts-tag-cloud {
+    gap: 6px;
+  }
+}
+
+// 操作列文字链：默认蓝、危险红、禁用灰；多项间距 12
+.ts-ops {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+  .el-button.is-link,
+  .el-button--text {
+    padding: 0;
+    height: auto;
+    font-size: 14px;
+    margin-left: 0 !important;
+  }
+  // R10 UA-77：固定槽位变体 —— 每个按钮等宽（2 字 = 28px，可由 --ts-ops-slot 调），不可用置灰占位，行间按钮不错位
+  &--slots {
+    .el-button.is-link {
+      min-width: var(--ts-ops-slot, 28px);
+      justify-content: flex-start;
+      &.is-disabled {
+        color: var(--el-text-color-placeholder);
+      }
+    }
+  }
+}
+.ts-link {
+  color: var(--el-color-primary);
+  cursor: pointer;
+  &:hover {
+    text-decoration: underline;
+  }
+  &--danger {
+    color: var(--el-color-danger);
+  }
+}
+
+.ts-pagination {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 16px;
+  .el-pagination {
+    --el-pagination-button-bg-color: #fff;
+  }
+}
+
+// ------------------------------------------------------------------
+// 5. 说明条（墨刀稿底部浅蓝「设计说明 / 规则说明」条）
+// ------------------------------------------------------------------
+.ts-tip-bar {
+  background: var(--el-color-primary-light-9, #ecf5ff);
+  color: var(--ts-tip-text, #4a82cc);
+  border-radius: var(--app-radius-md, 4px);
+  padding: 10px 16px;
+  font-size: 13px;
+  line-height: 20px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  b,
+  strong {
+    font-weight: 600;
+  }
+  &--warning {
+    background: var(--el-color-warning-light-9);
+    color: #a26b00;
+  }
+  &--plain {
+    background: var(--el-fill-color-light);
+    color: var(--el-text-color-regular);
+  }
+  // R8-B（UA-38/62）：开发向「设计说明」条。body 带 data-design-note="off"（见 App.vue，由 VITE_SHOW_DESIGN_NOTE 控制）时整体隐藏；
+  // 业务向「规则说明」不加 --dev，始终显示
+  &--dev {
+    body[data-design-note='off'] & {
+      display: none;
+    }
+  }
+}
+
+// ------------------------------------------------------------------
+// 6. 描述表（墨刀弹窗/详情：灰底标签格 + 白底值格，两列或一列）
+//    结构：.ts-desc > .ts-desc__item*N（.ts-desc__label + .ts-desc__value）；--ts-desc-cols 控制列数
+// ------------------------------------------------------------------
+.ts-desc {
+  display: grid;
+  grid-template-columns: repeat(var(--ts-desc-cols, 2), minmax(0, 1fr));
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: var(--app-radius-md, 4px);
+  overflow: hidden;
+  font-size: 13px;
+  &__item {
+    display: flex;
+    min-height: 40px;
+    border-bottom: 1px solid var(--el-border-color-lighter);
+    border-right: 1px solid var(--el-border-color-lighter);
+    &--full {
+      grid-column: 1 / -1;
+    }
+  }
+  &__label {
+    // R8-B（UA-56）：默认 112px，可容纳「统一社会信用代码」8 字；更长 label 用 --ts-desc-label-w 覆盖
+    flex: 0 0 var(--ts-desc-label-w, 112px);
+    background: var(--el-fill-color-lighter, #fafafa);
+    color: var(--el-text-color-secondary);
+    padding: 10px 12px;
+    line-height: 20px;
+    box-sizing: border-box;
+  }
+  &__value {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    line-height: 20px;
+    color: var(--el-text-color-primary);
+    // R8-B（UA-73）：break-word 而非 break-all，避免日期 / 编号在窄格内被硬断成「20 / 27-02-16」
+    overflow-wrap: anywhere;
+    word-break: normal;
+    .ts-desc__nowrap,
+    time {
+      white-space: nowrap;
+    }
+  }
+  // 去掉最后一列右边线（默认 2 列；1 / 3 列用修饰类）、最后一项下边线
+  &__item:nth-child(2n),
+  &__item--full,
+  &__item:last-child {
+    border-right: 0;
+  }
+  &__item:last-child {
+    border-bottom: 0;
+  }
+  &--cols-1 {
+    --ts-desc-cols: 1;
+    .ts-desc__item {
+      border-right: 0;
+    }
+  }
+  &--cols-3 {
+    --ts-desc-cols: 3;
+    .ts-desc__item:nth-child(2n) {
+      border-right: 1px solid var(--el-border-color-lighter);
+    }
+    .ts-desc__item:nth-child(3n),
+    .ts-desc__item--full,
+    .ts-desc__item:last-child {
+      border-right: 0;
+    }
+  }
+}
+
+// R8-B（UA-40）：分页器放在 .ts-card / .table-card 内、紧贴表格（覆盖 ruoyi.scss 的 margin-top:20px + padding 10px 20px）
+.ts-card .pagination-container,
+.table-card .pagination-container {
+  margin-top: 8px;
+  padding: 8px 0 0 !important;
+  justify-content: flex-end;
+  border-top: 1px solid var(--el-border-color-lighter);
+}
+
+// 区块小标题（弹窗 / 详情内「审批意见」「附件」等）
+.ts-section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+  margin: 16px 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  &.is-required::before {
+    content: '*';
+    color: var(--el-color-danger);
+  }
+}
+
+// ------------------------------------------------------------------
+// 7. 弹窗（墨刀：居中、标题 16px 600、头底分隔线、底部右对齐）
+//    用法：<el-dialog class="ts-dialog ts-dialog--md" align-center>；尺寸档位 --sm 480 / --md 640 / --lg 880 / --xl 1080
+//    R8-B（UA-55/60/70）：所有管理端弹窗必须带档位类，不再手写 width；footer 规范「左：次要 / 危险（plain）｜右：关闭 + 1 个主按钮」，
+//    ≥4 个操作请收进 .ts-dialog__more（el-dropdown）。body 已限 max-height: calc(100vh - 220px) 内滚（UA-72）。
+// ------------------------------------------------------------------
+.el-dialog.ts-dialog {
+  border-radius: var(--app-radius-md, 4px);
+  padding: 0;
+  .el-dialog__header {
+    margin: 0;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--el-border-color-lighter);
+    .el-dialog__title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--el-text-color-primary);
+    }
+    .el-dialog__headerbtn {
+      top: 10px;
+      right: 12px;
+    }
+  }
+  .el-dialog__body {
+    padding: 20px;
+    // R8-C（UA-72）：1440×900 下弹窗总高 ≤ 740，留出上下 80px 呼吸；长表单在 body 内滚
+    max-height: calc(100vh - 280px);
+    overflow: auto;
+    font-size: 13px;
+    color: var(--el-text-color-regular);
+  }
+  .el-dialog__footer {
+    padding: 12px 20px;
+    border-top: 1px solid var(--el-border-color-lighter);
+    text-align: right;
+  }
+  // 弹窗内步骤条
+  // R9 UA-63：弹窗内步骤条紧凑版（标题 13 / 图标 24 / 间距 16），小弹窗里不再占 27% 高
+  .ts-steps {
+    margin-bottom: 16px;
+    .el-step__head { .el-step__icon { width: 24px; height: 24px; font-size: 12px; } }
+    .el-step__title { font-size: 13px; line-height: 20px; }
+    .el-step__description { font-size: 12px; }
+    .el-step__main { margin-top: 2px; }
+  }
+  &--sm {
+    width: 480px !important;
+  }
+  &--md {
+    width: 640px !important;
+  }
+  &--lg {
+    width: 880px !important;
+  }
+  &--xl {
+    width: 1080px !important;
+  }
+  @media (max-width: 1100px) {
+    &--lg,
+    &--xl {
+      width: 92vw !important;
+    }
+  }
+}
+
+// 抽屉同规格（保留用于长表单）
+.el-drawer.ts-drawer {
+  .el-drawer__header {
+    margin-bottom: 0;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--el-border-color-lighter);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--el-text-color-primary);
+  }
+  .el-drawer__body {
+    padding: 20px;
+  }
+  .el-drawer__footer {
+    padding: 12px 20px;
+    border-top: 1px solid var(--el-border-color-lighter);
+  }
+  // R10 UA-66：内容随高 —— body 不再撑满 100vh 留下半空白；内容超出时 body 内滚、footer 固定
+  &.ts-drawer--fit {
+    .el-drawer__body {
+      flex: 0 1 auto;
+      overflow: auto;
+      min-height: 0;
+    }
+    .el-drawer__footer {
+      margin-top: auto;
+    }
+  }
+}
+
+// ------------------------------------------------------------------
+// 8. 统计卡 / 环比 / 对象卡 / 网格 / 空态（老类名保留，统一到新视觉）
+// ------------------------------------------------------------------
+.stat-card,
+.ts-stat-card {
+  background: #fff;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: var(--app-radius-md, 4px);
+  padding: 16px 20px;
+  box-shadow: none;
+  height: 100%;
+  box-sizing: border-box;
+  &--clickable {
+    cursor: pointer;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+    &:hover {
+      border-color: var(--el-color-primary-light-5);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+  }
+  &__label {
+    font-size: 13px;
+    color: var(--el-text-color-secondary);
+  }
+  &__value {
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--el-text-color-primary);
+    margin: 6px 0 2px;
+    line-height: 1.2;
+  }
+  &__unit {
+    font-size: 13px;
+    color: var(--el-text-color-secondary);
+    margin-left: 4px;
+    font-weight: 400;
+  }
+  &__hint {
+    font-size: 12px;
+    color: var(--el-text-color-placeholder);
+  }
+  // R9 UA-12：紧凑速览变体 —— 数字 + 标签横排、56px 高，作为状态快捷筛选用（上架管理 / 入驻审核等）
+  // 选中态用浅主色底 + 主色边，替代原 2px 内描边；数字不再孤悬左上角
+  &--compact {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 56px;
+    padding: 0 16px;
+    .stat-card__value,
+    .ts-stat-card__value {
+      font-size: 22px;
+      margin: 0;
+      line-height: 1;
+    }
+    .stat-card__label,
+    .ts-stat-card__label {
+      font-size: 13px;
+      line-height: 18px;
+    }
+    .stat-card__hint,
+    .ts-stat-card__hint {
+      margin-left: auto;
+    }
+    &.is-active {
+      border-color: var(--el-color-primary);
+      background: var(--el-color-primary-light-9);
+      box-shadow: none;
+      .stat-card__value,
+      .ts-stat-card__value {
+        color: var(--el-color-primary);
+      }
+    }
+  }
+}
+.ratio-up {
+  color: var(--el-color-success);
+  font-size: 12px;
+}
+.ratio-down {
+  color: var(--el-color-danger);
+  font-size: 12px;
+}
+.ratio-flat {
+  color: var(--el-text-color-placeholder);
+  font-size: 12px;
+}
+.dotc {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.link {
+  cursor: pointer;
+  color: var(--el-text-color-primary);
+  &:hover {
+    color: var(--el-color-primary);
+  }
+}
+.card-grid,
+.ts-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+.ts-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--ts-stat-cols, 4), minmax(0, 1fr));
+  gap: 16px;
+  // R8-B（UA-03/10）：卡片数不是列数约数（7 / 9 张）时用 --auto：按 --ts-stat-min 自动排满、末行不留空洞
+  &--auto {
+    grid-template-columns: repeat(auto-fit, minmax(var(--ts-stat-min, 180px), 1fr));
+  }
+}
+.obj-card,
+.ts-obj-card {
+  background: #fff;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: var(--app-radius-md, 4px);
+  padding: 16px;
+  cursor: pointer;
+  transition:
+    box-shadow 0.2s,
+    border-color 0.2s;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  &:hover {
+    border-color: var(--el-color-primary-light-5);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  }
+  &__title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--el-text-color-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  &__desc {
+    font-size: 13px;
+    color: var(--el-text-color-secondary);
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 42px;
+  }
+  &__meta {
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  &__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px dashed var(--el-border-color-lighter);
+  }
+}
+.empty-tip,
+.ts-empty {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--el-text-color-placeholder);
+  font-size: 13px;
+  line-height: 20px;
+  // R8-B（UA-25/64）：空态带图标 + 文案；--sm 用于弹窗 / 侧栏小区域；--boxed 虚线框
+  &::before {
+    content: '';
+    display: block;
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 8px;
+    opacity: 0.6;
+    background: var(--el-fill-color-dark, #e4e7ed);
+    mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M4 7h16v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7zm2-4h12l2 4H4l2-4zm3 9h6v2H9v-2z'/></svg>") center / contain no-repeat;
+    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M4 7h16v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7zm2-4h12l2 4H4l2-4zm3 9h6v2H9v-2z'/></svg>") center / contain no-repeat;
+  }
+  &--sm {
+    padding: 16px 0;
+    &::before {
+      width: 28px;
+      height: 28px;
+      margin-bottom: 4px;
+    }
+  }
+  &--boxed {
+    border: 1px dashed var(--el-border-color);
+    border-radius: var(--app-radius-md, 4px);
+  }
+  &--plain::before {
+    display: none;
+  }
+}
+// 弹窗 / 抽屉 / 侧栏小卡内的空态自动用小号（UA-64：避免 48px 图标撑爆 50px 虚线框）
+.el-dialog .ts-empty,
+.el-dialog .empty-tip,
+.el-drawer .ts-empty,
+.el-drawer .empty-tip,
+.ts-two-col > aside .ts-empty,
+.ts-two-col > aside .empty-tip {
+  padding: 16px 0;
+  &::before {
+    width: 28px;
+    height: 28px;
+    margin-bottom: 4px;
+  }
+}
+
+
+// 二期表格自定义空态（ts-empty / empty-tip）已自带图标；抑制一期全局 180px 空态插画，避免双图标叠加
+.el-table__empty-text:has(.ts-empty, .empty-tip)::before {
+  display: none !important;
+  content: none !important;
+}
+
+// ------------------------------------------------------------------
+// 9. 轻量标签（归属空间 / 类型等，浅底同色字；状态请用 status-pill）
+// ------------------------------------------------------------------
+.ts-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 3px;
+  font-size: 12px;
+  line-height: 22px;
+  white-space: nowrap;
+  color: var(--el-color-primary);
+  background: var(--el-color-primary-light-9);
+  &--grey {
+    color: var(--el-text-color-regular);
+    background: var(--el-fill-color-light);
+  }
+  &--primary {
+    color: var(--el-color-primary);
+    background: var(--el-color-primary-light-9);
+  }
+  &--success {
+    color: var(--el-color-success);
+    background: var(--el-color-success-light-9);
+  }
+  &--warning {
+    color: var(--el-color-warning);
+    background: var(--el-color-warning-light-9);
+  }
+  &--danger {
+    color: var(--el-color-danger);
+    background: var(--el-color-danger-light-9);
+  }
+}
+
+// ------------------------------------------------------------------
+// 10. 两栏布局（左主右侧栏，墨刀「需求匹配」「工作台」常见）
+// ------------------------------------------------------------------
+.ts-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--ts-aside-w, 420px);
+  gap: 16px;
+  align-items: start;
+  // R8-C（UA-11）：主栏含表格时在 1440 以下右栏收窄，避免操作列被压到只剩一词
+  @media (max-width: 1500px) {
+    grid-template-columns: minmax(0, 1fr) min(var(--ts-aside-w, 420px), 300px);
+  }
+  @media (max-width: 1200px) {
+    grid-template-columns: 1fr;
+  }
+  > * {
+    min-width: 0;
+  }
+  // 左窄右宽变体（W4 知识树 200px + 表格）
+  &--aside-left {
+    grid-template-columns: var(--ts-aside-w-left, 200px) minmax(0, 1fr);
+  }
+}
+
+// ------------------------------------------------------------------
+// 11. 阶段 C 补充积木（来自 W1/W3/W4/W5/W7 回报）
+// ------------------------------------------------------------------
+// 11.1 首字圆形头像（W3 P16/P18、W7 P05）：<span class="ts-avatar">赵</span>；--sm 24 / 默认 32 / --lg 40
+.ts-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--el-color-primary);
+  background: var(--el-color-primary-light-9);
+  &--sm {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+  &--lg {
+    width: 40px;
+    height: 40px;
+    font-size: 15px;
+  }
+  &.is-success {
+    color: var(--el-color-success);
+    background: var(--el-color-success-light-9);
+  }
+  &.is-warning {
+    color: var(--el-color-warning);
+    background: var(--el-color-warning-light-9);
+  }
+}
+
+// 11.2 附件 / 资质虚线卡（W3 P14/P16/P17）：.ts-file-card > __icon + __body(__name/__meta) + __ops
+.ts-file-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px dashed var(--el-border-color);
+  border-radius: var(--app-radius-base, 4px);
+  background: var(--el-fill-color-lighter);
+  font-size: 13px;
+  &:hover {
+    border-color: var(--el-color-primary-light-5);
+    background: var(--el-color-primary-light-9);
+  }
+  &__icon {
+    font-size: 20px;
+    color: var(--el-color-primary);
+    flex-shrink: 0;
+  }
+  &__body {
+    flex: 1;
+    min-width: 0;
+  }
+  &__name {
+    color: var(--el-text-color-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &__meta {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
+  }
+  &__ops {
+    flex-shrink: 0;
+    display: flex;
+    gap: 8px;
+  }
+  &.is-empty {
+    justify-content: center;
+    color: var(--el-text-color-placeholder);
+    min-height: 56px;
+  }
+}
+
+// 11.3 快捷入口卡（W1 P05 两列）：.ts-quick-grid > .ts-quick-card(__icon/__title/__desc)
+.ts-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--ts-quick-cols, 2), minmax(0, 1fr));
+  gap: 12px;
+}
+.ts-quick-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: var(--app-radius-base, 4px);
+  background: var(--el-bg-color);
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  &:hover {
+    border-color: var(--el-color-primary-light-5);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  }
+  &__icon {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--app-radius-base, 4px);
+    font-size: 18px;
+    color: var(--el-color-primary);
+    background: var(--el-color-primary-light-9);
+    flex-shrink: 0;
+  }
+  &__title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--el-text-color-primary);
+  }
+  &__desc {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
+  }
+}
+
+// 11.4 分组标题：3px 主色竖条（W1 P04）：<div class="ts-block-title">基础信息<small>说明</small></div>
+.ts-block-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 12px;
+  padding-left: 10px;
+  border-left: 3px solid var(--el-color-primary);
+  line-height: 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+  small {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--el-text-color-secondary);
+  }
+}
+
+// 11.5 流转时间线（W1 P03/P07 审批日志、W5 跟进）：ul.ts-timeline > li(.is-active/.is-done) > __dot + __body(__title/__meta/__text)
+.ts-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  li {
+    position: relative;
+    padding: 0 0 18px 20px;
+    &::before {
+      content: '';
+      position: absolute;
+      left: 4px;
+      top: 14px;
+      bottom: -2px;
+      width: 1px;
+      background: var(--el-border-color-lighter);
+    }
+    &:last-child {
+      padding-bottom: 0;
+      &::before {
+        display: none;
+      }
+    }
+  }
+  &__dot {
+    position: absolute;
+    left: 0;
+    top: 5px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--el-border-color);
+    border: 2px solid var(--el-bg-color);
+    box-shadow: 0 0 0 1px var(--el-border-color);
+    .is-done > & {
+      background: var(--el-color-success);
+      box-shadow: 0 0 0 1px var(--el-color-success);
+    }
+    .is-active > & {
+      background: var(--el-color-primary);
+      box-shadow: 0 0 0 1px var(--el-color-primary);
+    }
+    .is-danger > & {
+      background: var(--el-color-danger);
+      box-shadow: 0 0 0 1px var(--el-color-danger);
+    }
+  }
+  &__title {
+    font-size: 13px;
+    color: var(--el-text-color-primary);
+    font-weight: 500;
+  }
+  &__meta {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
+  }
+  &__text {
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--el-text-color-regular);
+    white-space: pre-wrap;
+  }
+}
+
+// 11.6 ts-dialog 自定义头部：标题 + 右侧标签 / 右侧按钮（W4 dlg-head-tags、W7 preview-head）
+//      <template #header><div class="ts-dialog__head"><b class="ts-dialog__head-title">x</b>
+//        <span class="ts-dialog__head-tags"><span class="ts-tag">..</span></span>
+//        <span class="ts-dialog__head-actions"><el-button>..</el-button></span></div></template>
+.el-dialog.ts-dialog .ts-dialog__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 24px;
+  padding-right: 36px; // 让出 __headerbtn 关闭钮
+  &-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--el-text-color-primary);
+    line-height: 22px;
+    // R8-C（UA-71）：长标题最多 2 行再省略，不再单行截断；编号 / 对象名请放 .ts-dialog__head-sub
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    word-break: break-all;
+    min-width: 0;
+    .ts-dialog__head-sub {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--el-text-color-secondary);
+      margin-left: 6px;
+    }
+  }
+  &-tags {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  &-actions {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    .el-button {
+      margin-left: 0;
+    }
+  }
+}
+
+// 11.7 对象卡标题行：名称 + 标签同行（W4）
+.ts-obj-card__name,
+.obj-card__name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+  > b,
+  > span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ts-tag {
+    flex-shrink: 0;
+  }
+}
+
+// 11.8 筛选区内 switch 行（W4「仅看待认领」等）：与 32px 输入框对齐
+.ts-filter__switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  font-size: 13px;
+  color: var(--el-text-color-regular);
+  white-space: nowrap;
+}
+
+// 11.9 匹配卡（W4 需求匹配三列）：紧凑 ts-card，标题行带勾选 + 相似度
+.ts-match-card {
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: var(--app-radius-base, 4px);
+  background: var(--el-bg-color);
+  padding: 12px 14px;
+  transition: border-color 0.15s;
+  &:hover,
+  &.is-checked {
+    border-color: var(--el-color-primary);
+  }
+  &.is-checked {
+    background: var(--el-color-primary-light-9);
+  }
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    .el-checkbox {
+      margin-right: 0;
+      height: auto;
+    }
+  }
+  &__title {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--el-text-color-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &__score {
+    font-size: 12px;
+    color: var(--el-color-primary);
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  &__body {
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--el-text-color-regular);
+  }
+  .el-progress {
+    margin-top: 6px;
+  }
+}
+
+// 11.10 卡片网格宽列变体（W4 需求超市 minmax 340）
+.card-grid--wide,
+.ts-card-grid--wide {
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+}
+
+// 11.11 标签云（W4 能力库 / W7 画像）：可切换 ts-tag，is-active 高亮
+.ts-tag-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  .ts-tag {
+    cursor: pointer;
+    user-select: none;
+    padding: 3px 10px;
+    border: 1px solid transparent;
+    &:hover {
+      border-color: var(--el-color-primary-light-5);
+    }
+    &.is-active {
+      color: #fff;
+      background: var(--el-color-primary);
+      border-color: var(--el-color-primary);
+    }
+  }
+  &__count {
+    margin-left: 4px;
+    opacity: 0.7;
+    font-weight: 400;
+  }
+}

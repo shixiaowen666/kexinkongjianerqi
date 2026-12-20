@@ -1,17 +1,19 @@
 import axios, { AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import { getToken } from '@/utils/auth';
+import { useUserStore } from '@/store/modules/user';
 import { tansParams, blobValidate } from '@sx2b/utils/ruoyi';
 import cache from '@sx2b/utils/cache';
 import { HttpStatus } from '@sx2b/enums/RespEnum';
 import { errorCode } from '@sx2b/utils/errorCode';
 import { ElMessage, ElMessageBox, ElNotification, ElLoading } from 'element-plus';
 import FileSaver from 'file-saver';
+import { redirectToPortalHome, redirectToUamLogin } from '@/utils/request';
 
 /**
  * 二期 B 类（7 个子空间门户） 独立 axios 实例。
  * baseURL 使用 VITE_APP_SX2_BASE_API（指向 backend/kexinshujukongjian），
  * 不修改全局 axios.defaults，不与一期 request.ts 共用实例/拦截器。
- * 登录态复用一期 门户端 的 token（@/utils/auth），401 只提示、不注销/不跳转一期会话。
+ * 登录态复用一期门户端 token（@/utils/auth），401 沿用一期门户逻辑（未登录跳 4A 入口，过期确认后返回门户首页）。
  */
 export const isRelogin = { show: false };
 
@@ -88,13 +90,27 @@ service.interceptors.response.use(
       return res.data;
     }
     if (code === 401) {
+      if (!getToken()) {
+        void redirectToUamLogin();
+        return Promise.reject(new Error(msg || '未登录或无权访问'));
+      }
       if (!isRelogin.show) {
         isRelogin.show = true;
-        ElMessageBox.confirm('二期接口认证失败（401），请重新登录后重试。', '系统提示', {
-          confirmButtonText: '知道了',
-          showCancelButton: false,
+        ElMessageBox.confirm('登录状态已过期，您可以继续留在该页面，或者返回门户首页', '系统提示', {
+          confirmButtonText: '返回首页',
+          cancelButtonText: '取消',
           type: 'warning'
-        }).then(() => { isRelogin.show = false; }).catch(() => { isRelogin.show = false; });
+        }).then(async () => {
+          isRelogin.show = false;
+          try {
+            await useUserStore().logout();
+          } catch {
+            useUserStore().clearSession();
+          }
+          redirectToPortalHome();
+        }).catch(() => {
+          isRelogin.show = false;
+        });
       }
       return Promise.reject('无效的会话，或者会话已过期，请重新登录。');
     } else if (code === HttpStatus.SERVER_ERROR) {

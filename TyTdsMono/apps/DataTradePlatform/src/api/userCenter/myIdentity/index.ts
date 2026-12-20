@@ -79,7 +79,8 @@ export const updateCompanyBasicInfo = (data: CompanyBasicInfoUpdatePayload): Axi
 export const getCompanyAuthNeedSupply = (): AxiosPromise<CompanyAuthNeedSupplyVO> => {
   return request({
     url: `${baseUrl}/companyAuthApply/needSupply`,
-    method: 'get'
+    method: 'get',
+    headers: { silent: 'true' }
   });
 };
 

@@ -11,7 +11,7 @@
     - 2026-12-13：阶段 2 UI 改版（R6）：按 040 改为「身份页签 + 列表骨架」；贡献明细抽屉改 ts-dialog--lg.contrib-dialog（039：ts-desc + ts-table + el-timeline）（W3）
 -->
 <template>
-  <div class="ts-page list-page">
+  <div class="form-label-full ts-page list-page">
     <div class="ts-page-head page-head">
       
       <space-badge />
@@ -76,10 +76,10 @@
         <el-table-column prop="partnerLevel" label="贡献等级" width="110" sortable="custom">
           <template #default="{ row }"><span class="ts-tag" :class="levelTagClass(row.partnerLevel)">{{ dictLabel(ts_partner_level, row.partnerLevel) }}</span></template>
         </el-table-column>
-        <el-table-column prop="coopStatus" label="合作状态" width="100" sortable="custom">
+        <el-table-column prop="coopStatus" label="合作状态" width="116" sortable="custom">
           <template #default="{ row }"><span :class="pillClass(row.coopStatus)">{{ dictLabel(ts_coop_status, row.coopStatus) }}</span></template>
         </el-table-column>
-        <el-table-column prop="coopStartDate" label="合作开始" width="110"><template #default="{ row }">{{ row.coopStartDate || '—' }}</template></el-table-column>
+        <el-table-column prop="coopStartDate" label="合作开始" width="110"><template #default="{ row }">{{ parseTime(row.coopStartDate, '{y}-{m}-{d}') || '—' }}</template></el-table-column>
         <el-table-column prop="lastCoopTime" label="最近合作" width="110" sortable="custom"><template #default="{ row }">{{ parseTime(row.lastCoopTime, '{y}-{m}-{d}') || '—' }}</template></el-table-column>
         <el-table-column prop="managerName" label="客户经理" width="90"><template #default="{ row }">{{ row.managerName || '—' }}</template></el-table-column>
         <el-table-column prop="accountUserName" label="登录账号" width="110"><template #default="{ row }">{{ row.accountUserName || '未绑定' }}</template></el-table-column>
@@ -106,7 +106,7 @@
 
 
     <!-- 贡献明细与评级记录（墨刀 039） -->
-    <el-dialog v-model="contrib.visible" class="ts-dialog ts-dialog--lg contrib-dialog" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="contrib.visible" class="form-label-full ts-dialog ts-dialog--lg contrib-dialog" align-center destroy-on-close append-to-body>
       <template #header>
         <span class="el-dialog__title">贡献明细与评级记录 · {{ contrib.row?.partnerName || '' }}</span>
       </template>
@@ -162,7 +162,7 @@
     </el-dialog>
 
     <!-- 合作状态流转 -->
-    <el-dialog v-model="status.visible" :title="`合作状态 · ${status.row?.partnerName || ''}`" class="ts-dialog ts-dialog--sm" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="status.visible" :title="`合作状态 · ${status.row?.partnerName || ''}`" class="form-label-full ts-dialog ts-dialog--sm" align-center destroy-on-close append-to-body>
       <el-form ref="statusRef" :model="status.data" :rules="statusRules" label-position="top">
         <el-form-item label="当前状态"><span :class="pillClass(status.row?.coopStatus)">{{ dictLabel(ts_coop_status, status.row?.coopStatus) }}</span></el-form-item>
         <el-form-item label="目标状态" prop="coopStatus">
@@ -181,7 +181,7 @@
     </el-dialog>
 
     <!-- 录入评级 / 贡献 -->
-    <el-dialog v-model="rating.visible" :title="`录入评级 / 贡献 · ${rating.row?.partnerName || ''}`" class="ts-dialog ts-dialog--md" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="rating.visible" :title="`录入评级 / 贡献 · ${rating.row?.partnerName || ''}`" class="form-label-full ts-dialog ts-dialog--md" align-center destroy-on-close append-to-body>
       <el-form ref="ratingRef" :model="rating.data" :rules="ratingRules" label-position="top">
         <el-form-item label="记录类型" prop="logType">
           <el-radio-group v-model="rating.data.logType">
@@ -208,7 +208,7 @@
     </el-dialog>
 
     <!-- 调整分级 -->
-    <el-dialog v-model="level.visible" :title="`调整分级 · ${level.row?.partnerName || ''}`" class="ts-dialog ts-dialog--sm" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="level.visible" :title="`调整分级 · ${level.row?.partnerName || ''}`" class="form-label-full ts-dialog ts-dialog--sm" align-center destroy-on-close append-to-body>
       <el-form ref="levelRef" :model="level.data" :rules="levelRules" label-position="top">
         <el-form-item label="当前分级"><span class="ts-tag" :class="levelTagClass(level.row?.partnerLevel)">{{ dictLabel(ts_partner_level, level.row?.partnerLevel) }}</span></el-form-item>
         <el-form-item label="目标分级" prop="toLevel">

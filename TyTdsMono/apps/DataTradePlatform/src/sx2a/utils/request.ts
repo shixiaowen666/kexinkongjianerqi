@@ -1,5 +1,6 @@
 import axios, { AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import { getToken } from '@/utils/auth';
+import { useUserStore } from '@/store/modules/user';
 import { tansParams, blobValidate } from '@sx2a/utils/ruoyi';
 import cache from '@sx2a/utils/cache';
 import { HttpStatus } from '@sx2a/enums/RespEnum';
@@ -11,7 +12,7 @@ import FileSaver from 'file-saver';
  * 二期 A 类（行业空间/生态管理后台） 独立 axios 实例。
  * baseURL 使用 VITE_APP_SX2_BASE_API（指向 backend/kexinshujukongjian），
  * 不修改全局 axios.defaults，不与一期 request.ts 共用实例/拦截器。
- * 登录态复用一期 平台端 的 token（@/utils/auth），401 只提示、不注销/不跳转一期会话。
+ * 登录态复用一期 平台端 的 token（@/utils/auth），401 按一期弹框确认后注销并刷新到站点根地址。
  */
 export const isRelogin = { show: false };
 
@@ -93,14 +94,30 @@ service.interceptors.response.use(
     if (res.request?.responseType === 'blob' || res.request?.responseType === 'arraybuffer') {
       return res.data;
     }
+    const requestUrl = String(res.config?.url || '');
     if (code === 401) {
+      if (res.config.headers?.silent === 'true') {
+        return Promise.reject(Object.assign(new Error(msg || '未登录或无权访问'), { silent: true }));
+      }
+      if (!getToken()) {
+        return Promise.reject(new Error(msg || '未登录或无权访问'));
+      }
       if (!isRelogin.show) {
         isRelogin.show = true;
-        ElMessageBox.confirm('二期接口认证失败（401），请重新登录后重试。', '系统提示', {
-          confirmButtonText: '知道了',
-          showCancelButton: false,
+        ElMessageBox.confirm('登录状态已过期，您可以继续留在该页面，或者重新登录', '系统提示', {
+          confirmButtonText: '重新登录',
+          cancelButtonText: '取消',
           type: 'warning'
-        }).then(() => { isRelogin.show = false; }).catch(() => { isRelogin.show = false; });
+        }).then(async () => {
+          isRelogin.show = false;
+          try {
+            await useUserStore().logout();
+          } finally {
+            window.location.replace(window.location.origin);
+          }
+        }).catch(() => {
+          isRelogin.show = false;
+        });
       }
       return Promise.reject('无效的会话，或者会话已过期，请重新登录。');
     } else if (code === HttpStatus.SERVER_ERROR) {

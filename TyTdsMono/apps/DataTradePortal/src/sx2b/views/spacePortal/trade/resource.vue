@@ -85,7 +85,7 @@ import { ElMessageBox } from 'element-plus';
 import { getToken } from '@/utils/auth';
 import { fmtCount, fmtDate } from '@sx2b/utils/trustspace/format';
 import { usePortal } from '../components/usePortal';
-import { redirectToUnifiedLogin } from '@sx2b/utils/trustspace/unifiedLogin';
+import { redirectToUamLogin } from '@/utils/request';
 import PortalError from '../components/PortalError.vue';
 import PortalSection from '../components/PortalSection.vue';
 import TradeCard from '../components/TradeCard.vue';
@@ -107,7 +107,7 @@ const pretty = (s: string) => {
 const apply = async () => {
   if (!getToken()) {
     const go = await ElMessageBox.confirm('申请使用需要先登录空间账号，是否前往登录？', '提示', { confirmButtonText: '去登录', cancelButtonText: '取消', type: 'info' }).then(() => true).catch(() => false);
-    if (go) void redirectToUnifiedLogin();
+    if (go) void redirectToUamLogin();
     return;
   }
   consultRef.value?.open({ consultType: 'ORDER', title: '申请使用', preset: `申请使用数据资源「${d.value!.objName}」。使用场景 / 数据范围 / 期望方式（API / 文件 / 隐私计算）：` });

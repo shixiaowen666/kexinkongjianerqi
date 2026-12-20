@@ -13,7 +13,7 @@
 <template>
   <el-dialog
     :model-value="modelValue"
-    class="ts-dialog ts-dialog--lg knowledge-form-dialog"
+    class="form-label-full ts-dialog ts-dialog--lg knowledge-form-dialog"
     align-center
     destroy-on-close
     append-to-body
@@ -49,6 +49,8 @@
 </template>
 
 <script setup lang="ts" name="KnowledgeForm">
+import FileUpload from '@sx2a/components/FileUpload.vue';
+import Editor from '@sx2a/components/Editor.vue';
 import { useDict as sx2aUseDict } from '@sx2a/utils/dict';
 import { addKnowledge, editKnowledge, getKnowledge } from '@sx2a/api/trustspace/knowledge';
 import type { KnowledgeColumn, TsKnowledgeBo } from '@sx2a/api/trustspace/knowledge/types';

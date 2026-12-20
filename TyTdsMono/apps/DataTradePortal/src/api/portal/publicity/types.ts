@@ -116,7 +116,7 @@ export interface DataResourceCertificateDetailVo {
   resourceOwner: string;
   /** 颁证日期 */
   issueTime: string;
-  /** 有效截至日期 */
+  /** 有效截止日期 */
   expireTime: string;
   /** 证书状态编码 */
   certificateStatus: string;

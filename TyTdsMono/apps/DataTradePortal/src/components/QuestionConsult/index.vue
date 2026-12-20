@@ -6,6 +6,8 @@
   开发信息：   Created by 黄斌斌 2026-08-11
   修改记录：
     2026-08-11  按设计稿实现问题咨询弹框
+  修改人：       沈鑫
+    -  2026-12-15：硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）
 -->
 <template>
   <div class="question-consult-wrap">
@@ -248,7 +250,7 @@ defineExpose({ open });
     display: block;
     width: 3px;
     height: 16px;
-    background: #177fff;
+    background: #7c32ae;
     border-radius: 1px;
   }
 

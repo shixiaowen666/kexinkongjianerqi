@@ -14,7 +14,7 @@
   <el-dialog
     :model-value="modelValue"
     :title="solutionId ? '编辑场景方案' : '新建场景解决方案'"
-    class="ts-dialog ts-dialog--lg solution-form-dialog"
+    class="form-label-full ts-dialog ts-dialog--lg solution-form-dialog"
     align-center
     destroy-on-close
     append-to-body
@@ -61,6 +61,9 @@
 </template>
 
 <script setup lang="ts">
+import FileUpload from '@sx2a/components/FileUpload.vue';
+import ImageUpload from '@sx2a/components/ImageUpload.vue';
+import Editor from '@sx2a/components/Editor.vue';
 import { fmtUser } from '@sx2a/utils/trustspace/format';
 import { ElMessage, type FormInstance } from 'element-plus';
 import { addSolution, editSolution, getSolution, listProducts, listResources, publishSolution } from '@sx2a/api/trustspace/reslib';

@@ -13,7 +13,7 @@
               2026-12-13 v3.0 架构师 阶段 C：按墨刀 space/017 改版（左树 + 卡片 → ts-filter + 快捷页签 + ts-table；详情抽屉 → 同页二级页）
 -->
 <template>
-  <div class="ts-page list-page reslib-page">
+  <div class="form-label-full ts-page list-page reslib-page">
     <!-- ================= P09 二级页 ================= -->
     <resource-detail v-if="view === 'detail'" :resource-id="detail.id" @back="backToList" />
 
@@ -103,10 +103,10 @@
             <template #default="{ row }"><span class="ts-tag">{{ dictLabel(ts_resource_type, row.resourceType) }}</span></template>
           </el-table-column>
           <el-table-column prop="sourceDept" label="来源部门" min-width="150" show-overflow-tooltip />
-          <el-table-column label="数据量级 / 更新频率" min-width="130">
+          <el-table-column label="数据量级 / 更新频率" min-width="170">
             <template #default="{ row }">
-              <span class="ts-cell-nowrap">{{ row.dataScaleDesc || dictLabel(ts_data_scale, row.dataScale) || '—' }}</span>
-              <span class="ts-cell-sub">{{ row.updateFreq ? dictLabel(ts_update_freq, row.updateFreq) + '更' : '—' }}</span>
+              <span>{{ row.dataScaleDesc || dictLabel(ts_data_scale, row.dataScale) || '—' }}</span>
+              <span v-if="!row.dataScaleDesc && row.updateFreq" class="ts-cell-sub">{{ dictLabel(ts_update_freq, row.updateFreq) + '更' }}</span>
             </template>
           </el-table-column>
           <el-table-column label="安全等级" width="96">

@@ -2,12 +2,17 @@ package org.dromara.trustspace.common.controller;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
 import cn.dev33.satoken.stp.StpUtil;
+import cn.hutool.http.HttpUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.fasterxml.jackson.databind.JsonNode;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.dromara.common.core.constant.SystemConstants;
 import org.dromara.common.core.domain.R;
 import org.dromara.common.core.utils.StringUtils;
+import org.dromara.common.json.utils.JsonUtils;
 import org.dromara.common.mybatis.helper.DataPermissionHelper;
+import org.dromara.common.security.config.properties.Phase1AuthProperties;
 import org.dromara.common.web.core.BaseController;
 import org.dromara.system.domain.SysUser;
 import org.dromara.system.domain.vo.SysUserVo;
@@ -20,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -34,12 +40,14 @@ import java.util.stream.Collectors;
  */
 @RestController
 @RequiredArgsConstructor
+@Slf4j
 @RequestMapping("/trustspace/common/user")
 public class TsCommonUserController extends BaseController {
 
     private static final int MAX_LIMIT = 50;
 
     private final SysUserMapper userMapper;
+    private final Phase1AuthProperties phase1AuthProperties;
 
     /**
      * 人员选项搜索
@@ -79,5 +87,39 @@ public class TsCommonUserController extends BaseController {
             vo.setPhonenumber(canSeePhone ? u.getPhonenumber() : null);
             return vo;
         }).collect(Collectors.toList()));
+    }
+
+    /**
+     * 获取一期全量用户列表（空间负责人等选人场景）
+     * <p>
+     * 数据来源：一期后端 {@code GET /system/user/list-users}，返回 userId、userName、nickName、phonenumber。
+     */
+    @SaCheckLogin
+    @GetMapping("/list-users")
+    public R<List<TsUserOptionVo>> listUsers() {
+        String url = phase1AuthProperties.getBaseUrl() + "/system/user/list-users";
+        try {
+            String body = HttpUtil.get(url, (int) phase1AuthProperties.getReadTimeoutMs());
+            JsonNode root = JsonUtils.getObjectMapper().readTree(body);
+            if (root.path("code").asInt() != 200) {
+                return R.fail(root.path("msg").asText("获取一期用户列表失败"));
+            }
+            List<TsUserOptionVo> list = new ArrayList<>();
+            for (JsonNode node : root.path("data")) {
+                if (node.path("userId").isMissingNode() || node.path("userId").isNull()) {
+                    continue;
+                }
+                TsUserOptionVo vo = new TsUserOptionVo();
+                vo.setUserId(node.path("userId").asLong());
+                vo.setUserName(node.path("userName").asText(""));
+                vo.setNickName(node.path("nickName").asText(""));
+                vo.setPhonenumber(node.path("phonenumber").asText(""));
+                list.add(vo);
+            }
+            return R.ok(list);
+        } catch (Exception e) {
+            log.error("调用一期用户列表接口失败: {}", url, e);
+            return R.fail("获取一期用户列表失败");
+        }
     }
 }

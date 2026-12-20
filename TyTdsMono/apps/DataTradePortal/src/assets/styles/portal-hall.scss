@@ -1,0 +1,477 @@
+/**
+ * 标题：         portal-hall.scss
+ * 功能：         数据市场 / 需求大厅 / 数商大厅通用列表页样式
+ * 说明：         提供「页面标题 + 左侧筛选侧栏 + 右侧搜索 / 结果条 / 列表」两栏骨架，
+ *                以及筛选分组、搜索框、结果条、分页等通用控件样式；
+ *                由各页面通过 <style src> 引入后叠加页面专属卡片样式，统一浅紫主题、圆角与阴影规范。
+ * 当前版本：     1.0
+ * 创建人：       沈鑫
+ * 创建信息：     Created by 沈鑫 on 2026-12-11
+ * 修改记录：
+ * 修改人：       沈鑫
+ *   -  2026-12-11：创建：四页面通用两栏布局、筛选侧栏（含展开/收起）、搜索框、紫色主题结果条与分页
+ *   -  2026-12-14：筛选侧栏顶部标题栏新增自左至右紫色渐变背景（#9465F4 17% → #7225A6 0%），铺满卡片顶部并保留圆角
+ */
+
+/* 主题变量：优先取 portal-dark.scss 的 --p-* 门户深紫 token，未加载时兜底同色值 */
+$hall-brand: var(--p-brand, #7c32ae);
+$hall-brand-2: var(--p-brand-2, #5629cb);
+$hall-ink: var(--p-ink, #1a1230);
+$hall-ink-2: var(--p-ink-2, #6b6288);
+$hall-page-bg: var(--p-page, linear-gradient(180deg, #fbfafe 0%, #f7f4fe 45%, #f2eefc 100%));
+
+/* ============ 页面骨架 ============ */
+.hall-page {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100%;
+  background: $hall-page-bg;
+}
+
+.hall-page__body {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 40px 24px 64px;
+}
+
+.hall-page__inner {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+/* 标题行：标题左对齐，右侧可放主操作按钮 */
+.hall-page__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.hall-page__title {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 1px;
+  color: $hall-ink;
+}
+
+/* 标题右侧主操作按钮（如需求大厅「发布需求」） */
+.hall-page__primary-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #7c32ae 0%, #5629cb 100%);
+  font-size: 15px;
+  font-weight: 500;
+  color: #fff;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+
+  &:hover {
+    background: linear-gradient(90deg, #8b3ec0 0%, #6236dc 100%);
+    box-shadow: 0 6px 18px rgba(86, 41, 203, 0.28);
+  }
+}
+
+/* 两栏布局：左筛选 + 右内容 */
+.hall-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.hall-sidebar {
+  flex-shrink: 0;
+  width: 264px;
+}
+
+.hall-main {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ============ 左侧筛选侧栏 ============ */
+.filter-sidebar {
+  position: relative;
+  box-sizing: border-box;
+  padding: 20px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 6px 24px rgba(38, 22, 82, 0.06);
+}
+
+.filter-sidebar__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* 负外边距抵消侧栏 20px 内边距，让标题栏背景铺满卡片顶部；再用同量内边距保持文字位置不变 */
+  margin: -20px -20px 0;
+  padding: 20px 20px 14px;
+  border-radius: 14px 14px 0 0;
+  /* 顶部筛选条件背景：自左至右渐变，#9465F4 17% → #7225A6 0%（百分比为不透明度） */
+  background: linear-gradient(90deg, rgba(148, 101, 244, 0.17) 0%, rgba(114, 37, 166, 0) 100%);
+  border-bottom: 1px solid #f1eff8;
+}
+
+.filter-sidebar__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: $hall-ink;
+}
+
+.filter-sidebar__title-icon {
+  width: 18px;
+  height: 18px;
+  color: $hall-brand;
+}
+
+.filter-sidebar__reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  color: #a29bb3;
+  cursor: pointer;
+  transition: color 0.2s;
+
+  .el-icon {
+    font-size: 13px;
+  }
+
+  &:hover {
+    color: $hall-brand;
+  }
+}
+
+/* 单个筛选分组 */
+.filter-group {
+  padding: 16px 0;
+  border-bottom: 1px dashed #f2f0f8;
+
+  &:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+}
+
+.filter-group__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.filter-group__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #3c3552;
+}
+
+.filter-group__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+
+  img {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+  }
+}
+
+.filter-group__unlimited {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: #b3adc1;
+  cursor: pointer;
+  transition: color 0.2s;
+
+  &:hover {
+    color: $hall-brand;
+  }
+}
+
+/* 选项组：把 el-checkbox 塑造成带描边的选项胶囊 */
+.filter-group__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  :deep(.el-checkbox) {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    height: 32px;
+    margin-right: 0;
+    padding: 0 10px;
+    border: 1px solid #ececf3;
+    border-radius: 6px;
+    background: #fafafd;
+    transition:
+      border-color 0.2s,
+      background-color 0.2s;
+  }
+
+  :deep(.el-checkbox:hover) {
+    border-color: rgba(124, 50, 174, 0.45);
+  }
+
+  :deep(.el-checkbox.is-checked) {
+    border-color: $hall-brand;
+    background: rgba(124, 50, 174, 0.06);
+  }
+
+  :deep(.el-checkbox__input) {
+    width: 14px;
+    height: 14px;
+    line-height: 14px;
+  }
+
+  :deep(.el-checkbox__inner) {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    border-color: #d6d3e0;
+  }
+
+  :deep(.el-checkbox__input.is-checked .el-checkbox__inner) {
+    border-color: $hall-brand;
+    background-color: $hall-brand;
+  }
+
+  :deep(.el-checkbox__input.is-indeterminate .el-checkbox__inner) {
+    border-color: $hall-brand;
+    background-color: $hall-brand;
+  }
+
+  :deep(.el-checkbox__label) {
+    min-width: 0;
+    padding-left: 6px;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: #5a5570;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  :deep(.el-checkbox.is-checked .el-checkbox__label) {
+    color: $hall-brand;
+  }
+}
+
+/* 展开全部 / 收起 */
+.filter-group__more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 2px 0;
+  border: none;
+  background: transparent;
+  font-size: 12px;
+  color: #a29bb3;
+  cursor: pointer;
+  transition: color 0.2s;
+
+  &:hover {
+    color: $hall-brand;
+  }
+
+  .el-icon {
+    font-size: 12px;
+    transition: transform 0.2s;
+  }
+
+  .el-icon.is-expanded {
+    transform: rotate(180deg);
+  }
+}
+
+/* ============ 右侧搜索框 ============ */
+.hall-search {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 52px;
+  padding: 0 6px 0 16px;
+  border: 1px solid #eeeaf5;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(38, 22, 82, 0.04);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+
+  &:focus-within {
+    border-color: rgba(124, 50, 174, 0.5);
+    box-shadow: 0 6px 20px rgba(124, 50, 174, 0.1);
+  }
+}
+
+.hall-search__icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-right: 10px;
+  color: #b3adc1;
+}
+
+.hall-search__input {
+  flex: 1;
+  min-width: 0;
+
+  :deep(.el-input__wrapper) {
+    min-height: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  :deep(.el-input__inner) {
+    height: 40px;
+    font-size: 15px;
+    color: #3c3552;
+
+    &::placeholder {
+      color: #b3adc1;
+    }
+  }
+}
+
+.hall-search__btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 88px;
+  height: 40px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #7c32ae 0%, #5629cb 100%);
+  font-size: 15px;
+  font-weight: 500;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.2s;
+
+  :deep(.svg-icon) {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+
+  &:hover {
+    background: linear-gradient(90deg, #8b3ec0 0%, #6236dc 100%);
+  }
+}
+
+/* ============ 卡片网格（数据资源 / 数据产品 / 需求大厅通用两列） ============ */
+.hall-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  min-height: 260px;
+}
+
+/* ============ 结果条（覆盖 FilterResultBar 主题色） ============ */
+.hall-main :deep(.filter-result-bar) {
+  margin: 18px 0;
+}
+
+.hall-main :deep(.filter-result-bar__num) {
+  font-weight: 600;
+  color: $hall-brand;
+}
+
+.hall-main :deep(.filter-tag) {
+  background: rgba(124, 50, 174, 0.08);
+
+  .filter-tag__text {
+    color: #5a5570;
+  }
+}
+
+/* ============ 分页主题化 ============ */
+.hall-main :deep(.pagination-container) {
+  margin-top: 24px;
+  padding: 10px 0 0 !important;
+
+  .el-pagination {
+    --el-pagination-hover-color: #7c32ae;
+
+    .btn-prev,
+    .btn-next,
+    .el-pager li {
+      border-radius: 4px;
+    }
+
+    &.is-background {
+      .btn-prev,
+      .btn-next,
+      .el-pager li:not(.is-active) {
+        background-color: #f3f2f8;
+      }
+
+      .el-pager li.is-active {
+        border-radius: 6px;
+        background: linear-gradient(135deg, #7c32ae 0%, #5629cb 100%);
+        font-weight: 600;
+        color: #fff;
+      }
+    }
+  }
+}
+
+/* ============ 响应式 ============ */
+@media (max-width: 1200px) {
+  .hall-layout {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .hall-sidebar {
+    width: 100%;
+  }
+}
+
+@media (max-width: 992px) {
+  .hall-page__body {
+    padding: 28px 16px 48px;
+  }
+
+  .hall-page__title {
+    font-size: 28px;
+  }
+}

@@ -1,8 +1,8 @@
 <!--
   标题: index.vue
   功能: 数据产品列表页面
-  说明: 包含多条件筛选、列表分页、详情跳转和推荐能力
-  当前版本: 1.3
+  说明: 包含多条件筛选、列表分页、详情跳转、推荐能力和按当前条件导出 Excel
+  当前版本: 1.4
   开发信息: Created by 李春雷 2026-07-22
   修改记录:
   修改人: 李春雷
@@ -16,6 +16,7 @@
     - 2026-09-16：列表空值（含上架时间）统一展示「无」
   修改人: 沈鑫
     - 2026-11-09：分页器统一固定底部：卡片套用全局 fixed-pagination-card 公共规范，表格启用 height=100% 内部滚动，移除页内重复的卡片 flex 样式
+    - 2026-12-15：新增导出功能（POST /dataProductManage/export），入参复用列表筛选条件，按当前条件导出 Excel
 -->
 
 <template>
@@ -48,6 +49,15 @@
 
       <!-- fixed-pagination-card：全局公共规范，分页器固定卡片底部，表格内部滚动 -->
       <el-card class="table-card fixed-pagination-card" shadow="never">
+        <!-- 卡片内工具行：导出按钮，按当前筛选条件导出（入参与列表一致） -->
+        <div class="table-toolbar">
+          <el-button type="primary" class="export-btn" :loading="exporting" @click="handleExport">
+            <svg v-if="!exporting" class="svg-icon" aria-hidden="true">
+              <use xlink:href="#icon-downloadBtn"></use>
+            </svg>
+            导出
+          </el-button>
+        </div>
         <el-table v-loading="loading" :data="tableList" border class="product-table" row-key="prodId" height="100%">
           <el-table-column type="index" label="序号" width="55" align="center" fixed="left" />
           <el-table-column prop="prodNo" label="标识码" width="160" show-overflow-tooltip>
@@ -111,13 +121,15 @@ import { onMounted, reactive, ref, computed, getCurrentInstance, toRefs } from '
 import type { ComponentInternalInstance } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { useRouter } from 'vue-router';
-import { getProductManageList, toggleRecommend } from '@/api/dataTrade/dataProduct';
+import { getProductManageList, exportProductManage, toggleRecommend } from '@/api/dataTrade/dataProduct';
 import IndustryCategorySidebar from '@/components/IndustryCategorySidebar/index.vue';
 import type { IndustryCategoryOption } from '@/components/IndustryCategorySidebar/types';
 import type { ProductManageListVo, ProductManageListQuery } from '@/api/dataTrade/dataProduct';
 import { PageQueryForm } from '@trustspace/components';
 import type { PageQueryFieldConfig } from '@trustspace/components';
-import { selectDictLabel } from '@/utils/ruoyi';
+import { saveAs } from 'file-saver';
+import { blobValidate, selectDictLabel } from '@/utils/ruoyi';
+import { errorCode } from '@/utils/errorCode';
 
 type ProductQueryForm = ProductManageListQuery & { shelfTime?: string[] };
 
@@ -148,6 +160,8 @@ const queryParams = reactive<ProductQueryForm>(initQuery());
 const tableList = ref<ProductManageListVo[]>([]);
 const total = ref(0);
 const loading = ref(false);
+/** 导出中标记：防止重复点击导出按钮 */
+const exporting = ref(false);
 
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 const { product_type, product_label, delivery_type, trade_seller_data_product_list_status } = toRefs<any>(
@@ -198,6 +212,18 @@ const formatDateRange = (dates: string[] | undefined): { beginTime?: string; end
   };
 };
 
+/** 构造列表查询与导出共用的入参：上架时间区间拆分为 beginTime/endTime，行业分类拼接为逗号串 */
+const buildQueryParams = () => {
+  const { shelfTime, ...rest } = queryParams;
+  const { beginTime, endTime } = formatDateRange(shelfTime);
+  return {
+    ...rest,
+    industry: selectedIndustries.value.join(','),
+    beginTime,
+    endTime
+  };
+};
+
 onMounted(() => {
   getTableData();
 });
@@ -205,18 +231,43 @@ onMounted(() => {
 const getTableData = async () => {
   loading.value = true;
   try {
-    const { shelfTime, ...rest } = queryParams;
-    const { beginTime, endTime } = formatDateRange(shelfTime);
-    const res: any = await getProductManageList({
-      ...rest,
-      industry: selectedIndustries.value.join(','),
-      beginTime,
-      endTime
-    });
+    const res: any = await getProductManageList(buildQueryParams());
     tableList.value = res.rows || [];
     total.value = res.total || 0;
   } finally {
     loading.value = false;
+  }
+};
+
+/**
+ * 按当前筛选条件导出数据产品列表
+ * 入参复用 buildQueryParams，与列表查询保持一致；接口返回 blob，失败时解析 blob 中的错误信息
+ */
+const handleExport = async () => {
+  if (exporting.value) return;
+  if (!total.value) {
+    ElMessage.warning('暂无数据可导出');
+    return;
+  }
+
+  exporting.value = true;
+  try {
+    const blob = await exportProductManage(buildQueryParams());
+    if (blobValidate(blob)) {
+      saveAs(blob as Blob, `数据产品列表_${Date.now()}.xlsx`);
+      ElMessage.success('导出成功');
+      return;
+    }
+
+    // 某些失败场景接口仍返回 blob，需自行转成 JSON 再提取错误信息。
+    const responseText = await (blob as Blob).text();
+    const response = JSON.parse(responseText);
+    const message = errorCode[response.code] || response.msg || errorCode.default;
+    ElMessage.error(message);
+  } catch (error) {
+    console.error('数据产品列表导出失败：', error);
+  } finally {
+    exporting.value = false;
   }
 };
 
@@ -294,6 +345,36 @@ const handleReset = () => {
 }
 
 /* 卡片 flex 拉伸、表格内部滚动与分页固定由全局 fixed-pagination-card 公共规范承担 */
+
+/* 卡片内导出工具行：不参与高度分配，避免挤压表格与分页器 */
+.table-toolbar {
+  flex-shrink: 0;
+  margin-bottom: 16px;
+
+  :deep(.el-button:not(.is-link):not(.is-text):not(.is-circle):not(.is-round)) {
+    height: 32px;
+    min-height: 32px;
+    --el-button-size: 32px;
+  }
+}
+
+.export-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #1677ff;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+}
+
+/* 消除 svg 行内空白导致的基线偏移 */
+.export-btn svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+}
 
 .product-table {
   color: #334155;

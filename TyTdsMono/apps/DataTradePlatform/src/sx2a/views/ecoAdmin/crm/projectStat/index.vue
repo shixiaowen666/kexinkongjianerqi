@@ -14,7 +14,7 @@
     - 2026-12-14：R8-C3 UA-37：环形图改 donutOption 模板；按期率趋势全 0 时 emptyGraphic 提示
 -->
 <template>
-  <div class="ts-page list-page pstat-page ts-page--free">
+  <div class="form-label-full ts-page list-page pstat-page ts-page--free">
     <div class="ts-page-head page-head">
       
       <div class="ts-page-head__extra query-card head-filter">

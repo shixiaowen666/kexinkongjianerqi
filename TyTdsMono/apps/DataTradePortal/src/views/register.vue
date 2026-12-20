@@ -16,6 +16,8 @@
     -  2026-09-23：「账号名称」改为「账号」，移除邮箱字段
   修改人：        yaolei
     -  2026-10-20：验证码发送接口接入
+  修改人：       沈鑫
+    -  2026-12-15：硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）；浅蓝背景/边框/文字色统一替换为门户浅紫（如 #e8f3ff 类）
  -->
 <template>
   <div class="register">
@@ -273,7 +275,7 @@ onBeforeUnmount(() => {
   width: 36px;
   height: 36px;
   padding: 0;
-  border: 1px dashed #c5d3e0;
+  border: 1px dashed #d7c1e6;
   border-radius: 6px;
   background: transparent;
   color: #595959;
@@ -281,8 +283,8 @@ onBeforeUnmount(() => {
   transition: all 0.2s ease;
 
   &:hover {
-    color: #177ffe;
-    border-color: #177ffe;
+    color: #7c32ae;
+    border-color: #7c32ae;
   }
 }
 
@@ -330,16 +332,16 @@ onBeforeUnmount(() => {
 }
 
 .register-form :deep(.el-input__wrapper) {
-  background-color: #f0f4f8;
+  background-color: #f8f5fe;
   border-radius: 8px;
   box-shadow: none;
-  border: 1px solid #e4eaf0;
+  border: 1px solid #e9dcf4;
   padding: 0 14px;
 }
 
 .register-form :deep(.el-input__wrapper.is-focus) {
-  border-color: rgba(23, 127, 254, 0.4);
-  box-shadow: 0 0 0 2px rgba(23, 127, 254, 0.1);
+  border-color: rgba(124, 50, 174, 0.4);
+  box-shadow: 0 0 0 2px rgba(124, 50, 174, 0.1);
 }
 
 .code-row {
@@ -359,16 +361,16 @@ onBeforeUnmount(() => {
   min-width: 112px;
   height: 46px;
   padding: 0 16px;
-  border: 1px solid #e4eaf0;
+  border: 1px solid #e9dcf4;
   border-radius: 8px;
-  background: #f0f4f8;
+  background: #f8f5fe;
   color: #595959;
   font-size: 14px;
 
   &:hover:not(:disabled) {
-    color: #177ffe;
-    border-color: rgba(23, 127, 254, 0.35);
-    background: #eef5ff;
+    color: #7c32ae;
+    border-color: rgba(124, 50, 174, 0.35);
+    background: #f5f0fd;
   }
 
   &:disabled {
@@ -394,12 +396,12 @@ onBeforeUnmount(() => {
   font-size: 16px;
   font-weight: 500;
   letter-spacing: 2px;
-  background: #177ffe;
-  box-shadow: 0 6px 16px rgba(23, 127, 254, 0.3);
+  background: #7c32ae;
+  box-shadow: 0 6px 16px rgba(124, 50, 174, 0.3);
 
   &:hover,
   &:focus {
-    background: #4096ff;
+    background: #965bbe;
   }
 }
 

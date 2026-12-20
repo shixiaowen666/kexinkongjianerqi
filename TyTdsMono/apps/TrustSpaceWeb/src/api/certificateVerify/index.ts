@@ -3,7 +3,7 @@
  * 功能：      证书扫码核验接口（免登录）
  * 说明：      对接 Apifox「基础支撑模块平台 / 证书扫码查询」；供扫码直达的免鉴权白名单页面使用，
  *             网关路径 = /basic-support + Apifox 文档路径
- * 当前版本：  1.1
+ * 当前版本：  1.2
  * 创建人：    沈鑫
  * 创建信息：  Created on 2026-11-06
  * 修改记录：
@@ -14,6 +14,7 @@
  *   -  2026-11-09：新增数据资源证书扫码查询接口 queryResourceCertificateByNo 及 ResourceCertificateQueryVo
  *              （字段对齐 Apifox GET /public/certificate/resource/queryByNo/{certificateNo} 返回体）；
  *              参考产品证书实际返回预留 certificateOssFile/certificateOssFileFileUrl 证书文件字段供 PDF 渲染
+ *   -  2026-12-11：ProductCertificateQueryVo 五个声明类附件字段改为 List 数组结构（dataSampleFileList 等），对齐后端实际返回
  */
 import request from '@/utils/request';
 
@@ -129,16 +130,16 @@ export interface ProductCertificateQueryVo {
   certificateOssFileFileUrl?: string;
   /** 证书文件列表（ossId/fileName/fileUrl 三元组） */
   certificateOssFileList?: OssFileVo[];
-  /** 数据样例文件 */
-  dataSampleFile?: OssFileVo | null;
-  /** 合法合规声明文件 */
-  complianceFile?: OssFileVo | null;
-  /** 数据来源声明文件 */
-  dataSourceStatementFile?: OssFileVo | null;
-  /** 安全分级分类文件 */
-  safeLevelFile?: OssFileVo | null;
-  /** 数据质量/产品价值评估报告文件 */
-  evaluationReportFile?: OssFileVo | null;
+  /** 数据样例文件列表（ossId/fileName/fileUrl 三元组） */
+  dataSampleFileList?: OssFileVo[] | null;
+  /** 合法合规声明文件列表 */
+  complianceFileList?: OssFileVo[] | null;
+  /** 数据来源声明文件列表 */
+  dataSourceStatementFileList?: OssFileVo[] | null;
+  /** 安全分级分类文件列表 */
+  safeLevelFileList?: OssFileVo[] | null;
+  /** 数据质量/产品价值评估报告文件列表 */
+  evaluationReportFileList?: OssFileVo[] | null;
 }
 
 /** OSS 文件三元组 */

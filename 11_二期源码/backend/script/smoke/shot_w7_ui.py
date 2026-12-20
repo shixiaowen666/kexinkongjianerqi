@@ -3,7 +3,7 @@
 标题：      shot_w7_ui.py
 功能：      W7 UI 改版（R5）对照截图：以 ts_admin 登录后，按 1440×900 视口逐页截图到 shots/w7-ui/<路由>.png，
             供与墨刀设计稿（_materials/ui/modao/{space,eco}/*.png）并排自检；不做断言、不写库。
-用法：      python3 shot_w7_ui.py [--base http://localhost:5177] [--redis-pwd CHANGE_ME_PASSWORD] [--only report,insight,...]
+用法：      python3 shot_w7_ui.py [--base http://localhost:5177] [--redis-pwd trustspace123] [--only report,insight,...]
 前置：      前端 dev server(5177) 与后端(8080) 已启动；验证码经 redis-cli 直读（复用 e2e_w7_report.login）。
 当前版本：   1.0
 创建信息：   AI研发(W7) 2026-12-13
@@ -37,7 +37,7 @@ def save(page, name):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--base', default='http://localhost:5177')
-    ap.add_argument('--redis-pwd', default='CHANGE_ME_PASSWORD')
+    ap.add_argument('--redis-pwd', default='trustspace123')
     ap.add_argument('--only', default='')
     a = ap.parse_args()
     only = [s for s in a.only.split(',') if s] or list(PAGES)

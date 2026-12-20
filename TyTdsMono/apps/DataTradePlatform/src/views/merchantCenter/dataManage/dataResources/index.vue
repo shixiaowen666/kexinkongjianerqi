@@ -1,10 +1,14 @@
 <!--
   标题：         index.vue
   功能：         卖方数据管理 - 数据资源列表
-  说明：          数据资源分页查询、筛选，支持新增、编辑、详情、批量登记、登记撤销、删除，操作后刷新列表
-  当前版本：     1.0
+  说明：          数据资源分页查询、筛选，支持新增、编辑、详情、批量登记、导出、登记撤销、删除，操作后刷新列表
+  当前版本：     1.1
   创建人：       yaolei
   创建信息：     Created on 2026-12-02
+  修改记录：
+  -  2026-12-11：工具栏按钮间距与数据产品列表对齐
+  修改人：       沈鑫
+    -  2026-12-16：新增导出功能（POST /data-resource/manage/export），入参复用分页列表查询参数，按当前条件导出 Excel
 -->
 <template>
   <DataResourceCancelDialog ref="cancelDialogRef" @success="getListData" />
@@ -38,8 +42,13 @@
       @pagination="changePage"
     >
       <template #toolbar>
-        <el-button type="primary" @click="openAddForm">数据资源登记</el-button>
-        <el-button type="primary" @click="handleBatchRegister">批量登记</el-button>
+        <div class="table-toolbar-row">
+          <div class="table-toolbar-actions">
+            <el-button type="primary" @click="openAddForm">数据资源登记</el-button>
+            <el-button type="primary" @click="handleBatchRegister">批量登记</el-button>
+            <el-button type="primary" :loading="exporting" @click="handleExport">导出</el-button>
+          </div>
+        </div>
       </template>
 
       <template #column-industry="{ row }">
@@ -73,8 +82,16 @@ import PageDataTable from '@/components/PageDataTable/index.vue';
 import type { PageTableColumn } from '@/components/PageDataTable/types';
 import { getDictLabel } from '@/utils/dict';
 import { listIndustryCategory } from '@/api/industryCategory';
-import { deleteSellerDataResource, getSellerDataResourcePage, submitSellerDataResource } from '@/api/dataManagement/dataResources';
+import {
+  deleteSellerDataResource,
+  exportSellerDataResource,
+  getSellerDataResourcePage,
+  submitSellerDataResource
+} from '@/api/dataManagement/dataResources';
 import type { SellerDataResourceRow } from '@/api/dataManagement/dataResources/types';
+import { saveAs } from 'file-saver';
+import { blobValidate } from '@/utils/ruoyi';
+import { errorCode } from '@/utils/errorCode';
 import type { IndustryCategoryOption } from '@/components/IndustryCategorySidebar/types';
 import { extractIndustryCategoryRows, flattenIndustryCategoryTree, transformIndustryCategoryTree } from '@/components/IndustryCategorySidebar/utils';
 import DataResourceForm from './components/dataResourceForm.vue';
@@ -132,6 +149,8 @@ const queryParams = reactive<DataResourceQueryForm>(initQuery());
 const tableList = ref<SellerDataResourceRow[]>([]);
 const total = ref(0);
 const loading = ref(false);
+/** 导出中标记：防止重复点击导出按钮 */
+const exporting = ref(false);
 
 const queryFields = computed<PageQueryFieldConfig[]>(() => [
   { prop: 'resourceName', label: '数据资源名称', type: 'input', placeholder: '请输入数据资源名称' },
@@ -242,6 +261,38 @@ const handleBatchRegister = () => {
   batchRegisterDialogRef.value?.open();
 };
 
+/**
+ * 按当前查询条件导出数据资源登记列表
+ * 入参直接复用 queryParams（与分页列表一致）；接口返回 blob，失败时解析 blob 中的错误信息
+ */
+const handleExport = async () => {
+  if (exporting.value) return;
+  if (!total.value) {
+    ElMessage.warning('暂无数据可导出');
+    return;
+  }
+
+  exporting.value = true;
+  try {
+    const blob = await exportSellerDataResource({ ...queryParams });
+    if (blobValidate(blob)) {
+      saveAs(blob as Blob, `数据资源登记列表_${Date.now()}.xlsx`);
+      ElMessage.success('导出成功');
+      return;
+    }
+
+    // 某些失败场景接口仍返回 blob，需自行转成 JSON 再提取错误信息。
+    const responseText = await (blob as Blob).text();
+    const response = JSON.parse(responseText);
+    const message = errorCode[response.code] || response.msg || errorCode.default;
+    ElMessage.error(message);
+  } catch (error) {
+    console.error('数据资源登记列表导出失败：', error);
+  } finally {
+    exporting.value = false;
+  }
+};
+
 const openDetail = (row: SellerDataResourceRow) => {
   detailDraftId.value = row.id;
 };
@@ -267,3 +318,23 @@ onMounted(() => {
   getListData();
 });
 </script>
+
+<style scoped lang="scss">
+.table-toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 16px;
+}
+
+.table-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  :deep(.el-button + .el-button) {
+    margin-left: 0;
+  }
+}
+</style>

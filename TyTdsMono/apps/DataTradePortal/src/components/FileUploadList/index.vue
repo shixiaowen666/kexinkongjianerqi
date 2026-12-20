@@ -1,3 +1,14 @@
+<!--
+  标题：         index.vue
+  功能：         文件上传列表展示与下载组件
+  说明：         本次改动：硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）
+  当前版本：     1.0
+  创建人：       原作者未标注
+  创建信息：     Created on 未知
+  修改记录：
+  修改人：       沈鑫
+    -  2026-12-15：创建：文件信息块；硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）
+-->
 <template>
   <div v-if="fileList.length > 0" class="upload-list">
     <div v-for="file in fileList" :key="file.uid" class="upload-item-wrap">
@@ -28,7 +39,7 @@
           :percentage="file.status === 'uploading' ? (file.percent || 0) : 100"
           :show-text="false"
           :stroke-width="6"
-          :color="file.status === 'fail' ? '#F74040' : '#177FFF'"
+          :color="file.status === 'fail' ? '#F74040' : '#7c32ae'"
         />
         <span class="progress-text">
           <template v-if="file.status === 'uploading'">上传中 {{ file.percent || 0 }}%</template>
@@ -109,7 +120,7 @@ const handleRemove = (file: FileListItem) => {
   height: 24px;
   object-fit: contain;
   opacity: 0.7;
-  color: #177fff;
+  color: #7c32ae;
   filter: brightness(0) saturate(100%) invert(34%) sepia(99%) saturate(4632%) hue-rotate(205deg) brightness(103%)
     contrast(105%);
 }

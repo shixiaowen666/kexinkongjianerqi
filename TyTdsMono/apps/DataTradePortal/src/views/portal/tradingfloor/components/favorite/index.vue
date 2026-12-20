@@ -2,11 +2,15 @@
   标题：      index.vue
   功能：      我的收藏页面
   说明：      展示已收藏数据产品，支持加入购物车、取消收藏、立即订购
-  当前版本：   1.1
+  当前版本：   1.4
   开发信息：   Created by 黄斌斌 2026-08-10
   修改记录：
     2026-08-10  按设计稿实现我的收藏列表页
     2026-08-10  列表数据改为 getCollectList 接口
+  修改人：     沈鑫
+    -  2026-12-08：「立即订购」增加登录校验，未登录提示「请先登录」并跳 4A 统一认证登录页（复用 request.ts 的 redirectToUamLogin），已登录仍走买方身份校验
+    -  2026-12-11：「立即订购」的前置校验统一改为复用 checkOrderEligibility，补充认证状态校验与去认证 / 去开通引导
+    -  2026-12-15：计量单位由 listing_pricing_unit 字典改为本地常量 LISTING_PRICING_UNIT，移除对应 useDict 请求
 -->
 <template>
   <div class="favorite-page">
@@ -41,7 +45,7 @@
             <template v-if="item.price != null">
               <span class="favorite-card__price-symbol">¥</span>
               <span class="favorite-card__price-amount">{{ item.price }}</span>
-              <span class="favorite-card__price-unit">{{ listing_pricing_unit.find((val) => val.value === item.pricingUnit)?.label }}</span>
+              <span class="favorite-card__price-unit">{{ LISTING_PRICING_UNIT.find((val) => val.value === item.pricingUnit)?.label }}</span>
             </template>
             <span v-else class="favorite-card__price-amount">面议</span>
           </div>
@@ -62,10 +66,9 @@ import { ElMessage, ElMessageBox } from 'element-plus';
 import tabIcon from '@/assets/images/database.png';
 import { addToCart, removeFromFavorite, getCollectList } from '@/api/portal/tradingfloor';
 import { useCartStore } from '@/store/modules/cart';
-import { useUserStore } from '@/store/modules/user';
+import { checkOrderEligibility } from '@/utils/checkOrderEligibility';
+import { LISTING_PRICING_UNIT } from '@/utils/dict';
 
-const { proxy } = getCurrentInstance() as ComponentInternalInstance;
-const { listing_pricing_unit } = toRefs<any>(proxy?.useDict('listing_pricing_unit'));
 interface FavoriteItem {
   /** 收藏记录 ID */
   id: number | string;
@@ -79,14 +82,13 @@ interface FavoriteItem {
 
 const router = useRouter();
 const cartStore = useCartStore();
-const userStore = useUserStore();
 const loading = ref(false);
 const favoriteList = ref<FavoriteItem[]>([]);
 
 /** 价格完整文案，用于省略时悬停展示 */
 const formatPriceTitle = (item: FavoriteItem) => {
   if (item.price == null) return '面议';
-  const unit = listing_pricing_unit.value?.find((val: any) => val.value === item.pricingUnit)?.label || '';
+  const unit = LISTING_PRICING_UNIT.find((val) => val.value === item.pricingUnit)?.label || '';
   return `¥${item.price}${unit}`;
 };
 
@@ -134,16 +136,8 @@ const handleRemove = async (item?: FavoriteItem) => {
 };
 
 /** 立即订购 */
-const handleOrder = (item: FavoriteItem) => {
-  // 检查是否有买方身份
-  if (!userStore.roles.includes('BuyerUser')) {
-    ElMessageBox.alert('您当前账号没有买方身份，无法下单。请联系管理员开通买方权限。', '提示', {
-      confirmButtonText: '确定',
-      type: 'warning'
-    });
-    return;
-  }
-
+const handleOrder = async (item: FavoriteItem) => {
+  if (!(await checkOrderEligibility())) return;
   router.push({ name: 'PortalTradeOrder', params: { id: String(item.productId) } });
 };
 

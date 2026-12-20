@@ -638,6 +638,9 @@ importers:
       screenfull:
         specifier: 6.0.2
         version: 6.0.2
+      three:
+        specifier: ^0.160.1
+        version: 0.160.1
       vue:
         specifier: 3.5.30
         version: 3.5.30(typescript@5.9.3)
@@ -662,6 +665,178 @@ importers:
       xlsx:
         specifier: 0.18.5
         version: 0.18.5
+    devDependencies:
+      '@iconify/json':
+        specifier: ^2.2.448
+        version: 2.2.507
+      '@trustspace/eslint-config':
+        specifier: workspace:*
+        version: link:../../packages/eslint-config
+      '@types/crypto-js':
+        specifier: 4.2.2
+        version: 4.2.2
+      '@types/file-saver':
+        specifier: 2.0.7
+        version: 2.0.7
+      '@types/js-cookie':
+        specifier: 3.0.6
+        version: 3.0.6
+      '@types/node':
+        specifier: ^25.4.0
+        version: 25.9.5
+      '@types/nprogress':
+        specifier: 0.2.3
+        version: 0.2.3
+      '@types/three':
+        specifier: ^0.160.0
+        version: 0.160.0
+      '@unocss/preset-attributify':
+        specifier: 66.6.6
+        version: 66.6.6
+      '@unocss/preset-icons':
+        specifier: 66.6.6
+        version: 66.6.6
+      '@unocss/preset-uno':
+        specifier: 66.6.6
+        version: 66.6.6
+      '@vitejs/plugin-vue':
+        specifier: 6.0.4
+        version: 6.0.4(vite@7.3.2(@types/node@25.9.5)(jiti@2.7.0)(sass@1.98.0)(yaml@2.9.0))(vue@3.5.30(typescript@5.9.3))
+      '@vue/compiler-sfc':
+        specifier: 3.5.30
+        version: 3.5.30
+      autoprefixer:
+        specifier: 10.4.27
+        version: 10.4.27(postcss@8.5.25)
+      eslint:
+        specifier: 9.39.1
+        version: 9.39.1(jiti@2.7.0)
+      postcss-px-to-viewport-8-plugin:
+        specifier: ^1.2.5
+        version: 1.2.5
+      prettier:
+        specifier: 3.8.1
+        version: 3.8.1
+      sass:
+        specifier: 1.98.0
+        version: 1.98.0
+      typescript:
+        specifier: ~5.9.3
+        version: 5.9.3
+      unocss:
+        specifier: 66.6.6
+        version: 66.6.6(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)(vite@7.3.2(@types/node@25.9.5)(jiti@2.7.0)(sass@1.98.0)(yaml@2.9.0))
+      unplugin-auto-import:
+        specifier: 21.0.0
+        version: 21.0.0(@vueuse/core@14.2.1(vue@3.5.30(typescript@5.9.3)))
+      unplugin-icons:
+        specifier: 23.0.1
+        version: 23.0.1(@vue/compiler-sfc@3.5.30)
+      unplugin-vue-components:
+        specifier: 31.0.0
+        version: 31.0.0(vue@3.5.30(typescript@5.9.3))
+      unplugin-vue-setup-extend-plus:
+        specifier: 1.0.1
+        version: 1.0.1
+      vite:
+        specifier: 7.3.2
+        version: 7.3.2(@types/node@25.9.5)(jiti@2.7.0)(sass@1.98.0)(yaml@2.9.0)
+      vite-plugin-svg-icons-ng:
+        specifier: ^1.5.2
+        version: 1.9.2(vite@7.3.2(@types/node@25.9.5)(jiti@2.7.0)(sass@1.98.0)(yaml@2.9.0))
+      vite-plugin-vue-devtools:
+        specifier: 8.0.7
+        version: 8.0.7(vite@7.3.2(@types/node@25.9.5)(jiti@2.7.0)(sass@1.98.0)(yaml@2.9.0))(vue@3.5.30(typescript@5.9.3))
+      vitest:
+        specifier: 4.0.18
+        version: 4.0.18(@types/node@25.9.5)(jiti@2.7.0)(sass@1.98.0)(yaml@2.9.0)
+      vue-tsc:
+        specifier: ^3.2.5
+        version: 3.3.8(typescript@5.9.3)
+
+  apps/SXDataTradeWebsite:
+    dependencies:
+      '@element-plus/icons-vue':
+        specifier: 2.3.2
+        version: 2.3.2(vue@3.5.30(typescript@5.9.3))
+      '@highlightjs/vue-plugin':
+        specifier: 2.1.2
+        version: 2.1.2(highlight.js@11.11.1)(vue@3.5.30(typescript@5.9.3))
+      '@trustspace/components':
+        specifier: workspace:*
+        version: link:../../packages/components
+      '@vueup/vue-quill':
+        specifier: 1.2.0
+        version: 1.2.0(vue@3.5.30(typescript@5.9.3))
+      '@vueuse/core':
+        specifier: 14.2.1
+        version: 14.2.1(vue@3.5.30(typescript@5.9.3))
+      animate.css:
+        specifier: 4.1.1
+        version: 4.1.1
+      await-to-js:
+        specifier: 3.0.0
+        version: 3.0.0
+      axios:
+        specifier: 1.13.6
+        version: 1.13.6
+      crypto-js:
+        specifier: 4.2.0
+        version: 4.2.0
+      docx-preview:
+        specifier: 0.3.6
+        version: 0.3.6
+      echarts:
+        specifier: 6.0.0
+        version: 6.0.0
+      element-plus:
+        specifier: 2.13.5
+        version: 2.13.5(typescript@5.9.3)(vue@3.5.30(typescript@5.9.3))
+      file-saver:
+        specifier: 2.0.5
+        version: 2.0.5
+      highlight.js:
+        specifier: 11.11.1
+        version: 11.11.1
+      image-conversion:
+        specifier: 2.1.1
+        version: 2.1.1
+      js-cookie:
+        specifier: 3.0.5
+        version: 3.0.5
+      jsencrypt:
+        specifier: 3.5.4
+        version: 3.5.4
+      nprogress:
+        specifier: 0.2.0
+        version: 0.2.0
+      pinia:
+        specifier: 3.0.4
+        version: 3.0.4(typescript@5.9.3)(vue@3.5.30(typescript@5.9.3))
+      screenfull:
+        specifier: 6.0.2
+        version: 6.0.2
+      vue:
+        specifier: 3.5.30
+        version: 3.5.30(typescript@5.9.3)
+      vue-cropper:
+        specifier: 1.1.4
+        version: 1.1.4
+      vue-i18n:
+        specifier: 11.3.0
+        version: 11.3.0(vue@3.5.30(typescript@5.9.3))
+      vue-json-pretty:
+        specifier: 2.6.0
+        version: 2.6.0(vue@3.5.30(typescript@5.9.3))
+      vue-router:
+        specifier: 5.0.3
+        version: 5.0.3(@vue/compiler-sfc@3.5.30)(esbuild@0.27.7)(pinia@3.0.4(typescript@5.9.3)(vue@3.5.30(typescript@5.9.3)))(rollup@4.62.3)(vite@7.3.2(@types/node@25.9.5)(jiti@2.7.0)(sass@1.98.0)(yaml@2.9.0))(vue@3.5.30(typescript@5.9.3))
+      vue-types:
+        specifier: 6.0.0
+        version: 6.0.0(vue@3.5.30(typescript@5.9.3))
+      vxe-table:
+        specifier: 4.18.1
+        version: 4.18.1(vue@3.5.30(typescript@5.9.3))
     devDependencies:
       '@iconify/json':
         specifier: ^2.2.448
@@ -748,7 +923,7 @@ importers:
         specifier: ^3.2.5
         version: 3.3.8(typescript@5.9.3)
 
-  apps/SXDataTradeWebsite:
+  apps/SXDataTradeWebsite-erqi:
     dependencies:
       '@element-plus/icons-vue':
         specifier: 2.3.2
@@ -759,6 +934,9 @@ importers:
       '@trustspace/components':
         specifier: workspace:*
         version: link:../../packages/components
+      '@trustspace/styles':
+        specifier: workspace:*
+        version: link:../../packages/styles
       '@vueup/vue-quill':
         specifier: 1.2.0
         version: 1.2.0(vue@3.5.30(typescript@5.9.3))
@@ -2117,11 +2295,20 @@ packages:
   '@types/nprogress@0.2.3':
     resolution: {integrity: sha512-k7kRA033QNtC+gLc4VPlfnue58CM1iQLgn1IMAU8VPHGOj7oIHPp9UlhedEnD/Gl8evoCjwkZjlBORtZ3JByUA==}
 
+  '@types/stats.js@0.17.4':
+    resolution: {integrity: sha512-jIBvWWShCvlBqBNIZt0KAshWpvSjhkwkEu4ZUcASoAvhmrgAUI2t1dXrjSL4xXVLB4FznPrIsX3nKXFl/Dt4vA==}
+
+  '@types/three@0.160.0':
+    resolution: {integrity: sha512-jWlbUBovicUKaOYxzgkLlhkiEQJkhCVvg4W2IYD2trqD2om3VK4DGLpHH5zQHNr7RweZK/5re/4IVhbhvxbV9w==}
+
   '@types/web-bluetooth@0.0.20':
     resolution: {integrity: sha512-g9gZnnXVq7gM7v3tJCWV/qw7w+KeOlSHAhgF9RytFyifW6AF61hdT2ucrYhPq9hLs5JIryeupHV3qGk95dH9ow==}
 
   '@types/web-bluetooth@0.0.21':
     resolution: {integrity: sha512-oIQLCGWtcFZy2JW77j9k8nHzAOpqMHLQejDA48XXMWH6tjCQHz5RCFz1bzsmROyL6PUm+LLnUiI4BCn221inxA==}
+
+  '@types/webxr@0.5.24':
+    resolution: {integrity: sha512-h8fgEd/DpoS9CBrjEQXR+dIDraopAEfu4wYVNY2tEPwk60stPWhvZMf4Foo5FakuQ7HFZoa8WceaWFervK2Ovg==}
 
   '@types/xlsx@0.0.36':
     resolution: {integrity: sha512-mvfrKiKKMErQzLMF8ElYEH21qxWCZtN59pHhWGmWCWFJStYdMWjkDSAy6mGowFxHXaXZWe5/TW7pBUiWclIVOw==}
@@ -3067,6 +3254,9 @@ packages:
       picomatch:
         optional: true
 
+  fflate@0.6.11:
+    resolution: {integrity: sha512-3JyEFWGjFn7zHmoa9+zG1BmW7X2okcmAB+0Cnu9UFbVs/jCBnl2A8o065ZlXiw145K3eBM3uLuzrYXC0RK7eDg==}
+
   file-entry-cache@8.0.0:
     resolution: {integrity: sha512-XXTUwCvisa5oacNGRP9SfNtYBNAMi+RPwBFmblZEF7N7swHYQS6/Zfk7SRwx4D5j3CH211YNRco1DEMNVfZCnQ==}
     engines: {node: '>=16.0.0'}
@@ -3468,6 +3658,9 @@ packages:
   merge2@1.4.1:
     resolution: {integrity: sha512-8q7VEgMJW4J8tcfVPy8g09NcQwZdbwFEqhe/WZkoIzjn/3TGDwtOCYtXGxA3O8tPzpczCCDgv+P2P5y00ZJOOg==}
     engines: {node: '>= 8'}
+
+  meshoptimizer@0.18.1:
+    resolution: {integrity: sha512-ZhoIoL7TNV4s5B6+rx5mC//fw8/POGyNxS/DZyCJeiZ12ScLfVwRE/GfsxwiTkMYYD5DmK2/JXnEVXqL4rF+Sw==}
 
   micromatch@4.0.8:
     resolution: {integrity: sha512-PXwfBhYu0hBCPw8Dn0E+WDYb7af3dSLVWKi3HGv84IdF4TyFoC0ysxFd0Goxw7nSv4T/PzEJQxsYsEiFCKo2BA==}
@@ -3998,6 +4191,9 @@ packages:
     resolution: {integrity: sha512-DZ4yORTwrbTj/7MZYq2w+/ZFdI6OZ/f9SFHR+71gIVUZhOQPHzVCLpvRnPgyaMpfWxxk/4ONva3GQSyNIKRv6A==}
     engines: {node: '>=10'}
     deprecated: Old versions of tar are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+
+  three@0.160.1:
+    resolution: {integrity: sha512-Bgl2wPJypDOZ1stAxwfWAcJ0WQf7QzlptsxkjYiURPz+n5k4RBDLsq+6f9Y75TYxn6aHLcWz+JNmwTOXWrQTBQ==}
 
   tinybench@2.9.0:
     resolution: {integrity: sha512-0+DUvqWMValLmha6lr4kD8iAMK1HzV0/aKnCtWb9v9641TnP/MFb7Pc2bxoxQjTXAErryXVgUOfv2YqNllqGeg==}
@@ -5316,9 +5512,20 @@ snapshots:
 
   '@types/nprogress@0.2.3': {}
 
+  '@types/stats.js@0.17.4': {}
+
+  '@types/three@0.160.0':
+    dependencies:
+      '@types/stats.js': 0.17.4
+      '@types/webxr': 0.5.24
+      fflate: 0.6.11
+      meshoptimizer: 0.18.1
+
   '@types/web-bluetooth@0.0.20': {}
 
   '@types/web-bluetooth@0.0.21': {}
+
+  '@types/webxr@0.5.24': {}
 
   '@types/xlsx@0.0.36':
     dependencies:
@@ -6564,6 +6771,8 @@ snapshots:
     optionalDependencies:
       picomatch: 4.0.5
 
+  fflate@0.6.11: {}
+
   file-entry-cache@8.0.0:
     dependencies:
       flat-cache: 4.0.1
@@ -6954,6 +7163,8 @@ snapshots:
   memoize-one@6.0.0: {}
 
   merge2@1.4.1: {}
+
+  meshoptimizer@0.18.1: {}
 
   micromatch@4.0.8:
     dependencies:
@@ -7525,6 +7736,8 @@ snapshots:
       mkdirp: 1.0.4
       yallist: 4.0.0
     optional: true
+
+  three@0.160.1: {}
 
   tinybench@2.9.0: {}
 

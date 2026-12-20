@@ -4,6 +4,9 @@
   说明：         参照数据交易平台 WorkbenchDialog 结构；企业列表取自 loginUserAgentList
   当前版本：     1.0
   创建信息：     Created by yaolei 2026-9-3
+  修改记录：
+  修改人：       沈鑫
+    -  2026-12-15：硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）
 -->
 <template>
   <Teleport to="body">
@@ -327,7 +330,7 @@ onBeforeUnmount(() => {
   align-items: center;
   height: 48px;
   padding: 0 16px 0 13px;
-  border: 1px solid #177fff;
+  border: 1px solid #7c32ae;
   border-radius: 8px;
   background: #ffffff;
   cursor: pointer;
@@ -357,7 +360,7 @@ onBeforeUnmount(() => {
     min-width: 0;
     font-weight: 400;
     font-size: 14px;
-    color: #177fff;
+    color: #7c32ae;
     line-height: 1.4;
     text-align: center;
     white-space: nowrap;
@@ -385,8 +388,8 @@ onBeforeUnmount(() => {
   }
 
   &.is-active {
-    background: #177fff;
-    border-color: #177fff;
+    background: #7c32ae;
+    border-color: #7c32ae;
 
     .agent-login-card__name {
       color: #ffffff;
@@ -455,8 +458,8 @@ onBeforeUnmount(() => {
   }
 
   input:checked + .agent-login-panel__radio {
-    border-color: #177fff;
-    background: #177fff;
+    border-color: #7c32ae;
+    background: #7c32ae;
     box-shadow: inset 0 0 0 3px #ffffff;
   }
 }
@@ -467,7 +470,7 @@ onBeforeUnmount(() => {
   width: 16px;
   height: 16px;
   margin-top: 2px;
-  border: 1.5px solid #177fff;
+  border: 1.5px solid #7c32ae;
   border-radius: 50%;
   background: #ffffff;
   transition:
@@ -497,7 +500,7 @@ onBeforeUnmount(() => {
   margin-bottom: 0;
   border: none;
   border-radius: 8px;
-  background: #177fff;
+  background: #7c32ae;
   font-size: 16px;
   font-weight: 500;
   color: #ffffff;

@@ -10,7 +10,7 @@
   修改记录：   2026-12-14 R9 UA-07：页头空间徽标改共享 SpaceBadge 组件；R9 UA-65：正文编辑器去固定高（240px 起自增）
 -->
 <template>
-  <div class="ts-page list-page">
+  <div class="form-label-full ts-page list-page">
     <div class="ts-page-head page-head">
       
       <space-badge />
@@ -88,7 +88,7 @@
 
 
     <!-- 新增 / 编辑 -->
-    <el-dialog v-model="dlg.visible" class="ts-dialog ts-dialog--lg space-news-dialog" align-center destroy-on-close :close-on-click-modal="false" @closed="formRef?.resetFields()">
+    <el-dialog v-model="dlg.visible" class="form-label-full ts-dialog ts-dialog--lg space-news-dialog" align-center destroy-on-close :close-on-click-modal="false" @closed="formRef?.resetFields()">
       <template #header><span class="el-dialog__title">{{ dlg.form.newsId ? '编辑新闻' : '新增新闻' }}<span v-if="space" class="ts-tag ml-2">{{ space.spaceName }}</span></span></template>
       <el-form ref="formRef" :model="dlg.form" :rules="rules" label-position="top" class="space-news-form">
         <el-row :gutter="16">
@@ -124,6 +124,8 @@
 </template>
 
 <script setup lang="ts" name="SpaceNews">
+import ImageUpload from '@sx2a/components/ImageUpload.vue';
+import Editor from '@sx2a/components/Editor.vue';
 import SpaceBadge from '@sx2a/components/trustspace/SpaceBadge.vue';
 import {
   addSpaceNews, getSpaceNews, listSpaceNews, offlineSpaceNews, publishSpaceNews, removeSpaceNews, topSpaceNews, updateSpaceNews

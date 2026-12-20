@@ -12,7 +12,7 @@
       图表配色全部取自 CSS 变量（components/chartTheme.ts）；保留 .cockpit-page .stat-card .stat-card__value .space-select .period-group .top-table .metric-card[data-key]
 -->
 <template>
-  <div class="ts-page list-page cockpit-page">
+  <div class="form-label-full ts-page list-page cockpit-page">
     <!-- 页头：左标题 + 说明，右侧筛选（统计周期 / 对比 / 空间）—— 按墨刀 048 -->
     <div class="ts-page-head page-head cockpit-head">
       

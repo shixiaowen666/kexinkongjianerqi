@@ -13,6 +13,8 @@
   修改人：        沈鑫
   修改时间：      2026-11-24
   修改内容：      状态列改用字典渲染（dict-tag），移除本地状态圆点与色阶样式
+  修改人：        yaolei
+    - 2026-12-14：隐藏新增、展开/折叠及行内修改、新增
 -->
 <template>
   <div class="list-page">
@@ -32,7 +34,7 @@
 
     <!-- 部门树表格 -->
     <div class="table-card">
-      <!-- 工具栏 -->
+      <!-- 2026-12-14 暂隐藏工具栏：新增 / 展开折叠
       <div class="table-toolbarNew">
         <el-row :gutter="10">
           <el-col :span="1.5">
@@ -41,9 +43,9 @@
           <el-col :span="1.5">
             <el-button class="dept-toolbar-btn" type="primary" icon="Sort" @click="handleToggleExpandAll">展开/折叠</el-button>
           </el-col>
-          <!-- <right-toolbar v-model:show-search="showSearch" @query-table="getList"></right-toolbar> -->
         </el-row>
       </div>
+      -->
 
       <el-table
         ref="deptTableRef"
@@ -67,12 +69,14 @@
             <span>{{ proxy.parseTime(scope.row.createTime) || '无' }}</span>
           </template>
         </el-table-column>
+        <!-- 2026-12-14 暂隐藏行内操作：修改 / 新增
         <el-table-column fixed="right" align="left" label="操作" width="200">
           <template #default="scope">
             <el-button v-hasPermi="['system:dept:edit']" type="primary" link @click="handleUpdate(scope.row)">修改</el-button>
             <el-button v-hasPermi="['system:dept:add']" type="primary" link @click="handleAdd(scope.row)">新增</el-button>
           </template>
         </el-table-column>
+        -->
       </el-table>
     </div>
 
@@ -340,7 +344,6 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
-
 ::v-deep(.el-table) {
   width: 100%;
 }

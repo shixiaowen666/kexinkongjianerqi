@@ -18,6 +18,8 @@
   -  2026-11-20：弹窗取消按钮统一补充 type="primary" plain
   -  2026-11-21：弹窗按钮顺序调整为取消在前、确定在后，去除按钮文字中间空格
   -  2026-11-26：「样式属性」下拉抽离为公共组件 StatusPillSelect（@trustspace/components），status-pill 样式抽离至 @trustspace/styles 统一引用
+  修改人：        yaolei
+    - 2026-12-17：写操作仅 superadmin 可见，其余角色仅查询
 -->
 <template>
   <div class="list-page">
@@ -41,7 +43,7 @@
       <!-- 字典类型表格 -->
       <!-- fixed-pagination-card：全局公共规范，分页器固定卡片底部，表格内部滚动 -->
       <el-card class="table-card fixed-pagination-card" shadow="never">
-        <div class="table-toolbar">
+        <div v-if="isSuperAdmin" class="table-toolbar">
           <el-button type="primary" icon="Plus" v-hasPermi="['system:dict:add']" @click="handleTypeAdd">新增</el-button>
           <el-button type="primary" v-hasPermi="['system:dict:export']" class="export-btn" @click="handleTypeExport">
             <svg class="svg-icon" aria-hidden="true">
@@ -63,7 +65,7 @@
           @row-click="handleTypeRowClick"
           @selection-change="handleTypeSelectionChange"
         >
-          <el-table-column type="selection" width="55" align="left" fixed="left" />
+          <el-table-column v-if="isSuperAdmin" type="selection" width="55" align="left" fixed="left" />
           <el-table-column label="字典编号" align="left" prop="dictId" fixed="left" :formatter="emptyCellFormatter" />
           <el-table-column label="字典名称" align="left" prop="dictName" show-overflow-tooltip :formatter="emptyCellFormatter" />
           <el-table-column label="字典类型" align="left" prop="dictType" show-overflow-tooltip>
@@ -77,7 +79,7 @@
               <span>{{ proxy.parseTime(scope.row.createTime) || '无' }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="操作" fixed="right" align="left" width="150" class-name="small-padding fixed-width">
+          <el-table-column v-if="isSuperAdmin" label="操作" fixed="right" align="left" width="150" class-name="small-padding fixed-width">
             <template #default="scope">
               <el-button v-hasPermi="['system:dict:edit']" link type="primary" @click.stop="handleTypeUpdate(scope.row)">修改</el-button>
             </template>
@@ -122,7 +124,7 @@
       <!-- 字典数据表格 -->
       <!-- fixed-pagination-card：全局公共规范，分页器固定卡片底部，表格内部滚动 -->
       <el-card class="table-card fixed-pagination-card" shadow="never">
-        <div class="table-toolbar">
+        <div v-if="isSuperAdmin" class="table-toolbar">
           <el-button v-hasPermi="['system:dict:add']" type="primary" icon="Plus" @click="handleDataAdd">新增</el-button>
           <el-button type="primary" v-hasPermi="['system:dict:export']" class="export-btn" @click="handleDataExport">
             <svg class="svg-icon" aria-hidden="true">
@@ -141,7 +143,7 @@
           class="dict-table"
           @selection-change="handleDataSelectionChange"
         >
-          <el-table-column type="selection" width="55" align="left" fixed="left" />
+          <el-table-column v-if="isSuperAdmin" type="selection" width="55" align="left" fixed="left" />
           <el-table-column label="字典编码" align="left" prop="dictCode" fixed="left" :formatter="emptyCellFormatter" />
           <el-table-column label="字典标签" align="left" prop="dictLabel" min-width="120" show-overflow-tooltip>
             <template #default="scope">
@@ -158,7 +160,7 @@
               <span>{{ proxy.parseTime(scope.row.createTime) || '无' }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="操作" fixed="right" align="left" width="150" class-name="small-padding fixed-width">
+          <el-table-column v-if="isSuperAdmin" label="操作" fixed="right" align="left" width="150" class-name="small-padding fixed-width">
             <template #default="scope">
               <el-button v-hasPermi="['system:dict:edit']" link type="primary" @click="handleDataUpdate(scope.row)">修改</el-button>
             </template>
@@ -255,6 +257,14 @@ import { DictTypeForm, DictTypeQuery, DictTypeVO } from '@/api/system/dict/type/
 import { DictDataForm, DictDataQuery, DictDataVO } from '@/api/system/dict/data/types';
 import { PageQueryForm, StatusPillSelect } from '@trustspace/components';
 import { type PageQueryFieldConfig } from '@trustspace/components';
+import { checkRole } from '@/utils/permission';
+import { useUserStore } from '@/store/modules/user';
+
+const userStore = useUserStore();
+const isSuperAdmin = computed(() => {
+  void userStore.roles;
+  return checkRole(['superadmin']);
+});
 
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 

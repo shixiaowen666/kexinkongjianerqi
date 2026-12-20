@@ -15,7 +15,7 @@
     - 2026-12-13：阶段 2 UI 改版 R6（仅版式；接口 / 权限 / 校验不变）
 -->
 <template>
-  <div class="ts-page list-page">
+  <div class="form-label-full ts-page list-page">
     <div class="ts-page-head page-head">
       
       <div class="ts-page-head__extra">
@@ -87,7 +87,7 @@
                   <template #default="{ row }"><span class="ts-tag" :class="row.consultType === 'ORDER' ? 'ts-tag--warning' : 'ts-tag--grey'">{{ dictLabel(ts_consult_type, row.consultType) }}</span></template>
                 </el-table-column>
                 <el-table-column prop="objName" label="对象" min-width="180" show-overflow-tooltip>
-                  <template #default="{ row }"><span class="ts-cell-title">{{ row.objName || '—' }}</span><span class="ts-cell-sub">{{ objTypeLabel(row.objType) }}</span></template>
+                  <template #default="{ row }"><span class="ts-cell-title ts-cell-title--wrap2">{{ row.objName || '—' }}</span><span class="ts-cell-sub">{{ objTypeLabel(row.objType) }}</span></template>
                 </el-table-column>
                 <el-table-column label="联系人" width="170">
                   <template #default="{ row }">{{ row.consultName || '—' }}<span v-if="row.consultPhone" class="text-xs text-gray-400 ml-1">{{ row.consultPhone }}</span></template>
@@ -141,7 +141,7 @@
           <!-- R7：待我审批（/trustspace/todo/list?endType=SPACE&limit=5） -->
           <div class="ts-card opc-todo-card">
             <div class="ts-card__title">待我审批<span class="ts-card__sub">空间端待办 · 最近 5 条</span></div>
-            <el-table v-loading="todoLoading" :data="todos" class="ts-table" size="small" :show-header="false">
+            <el-table v-if="todoLoading || todos.length" v-loading="todoLoading" :data="todos" class="ts-table" size="small" :show-header="false">
               <el-table-column prop="title" min-width="200" show-overflow-tooltip>
                 <template #default="{ row }"><span class="ts-cell-title">{{ row.title }}</span><span class="ts-cell-sub">{{ row.bizNo || row.bizType }} · {{ fmtTime(row.createTime) }}</span></template>
               </el-table-column>
@@ -197,7 +197,7 @@
 
 
     <!-- 空间成员管理（墨刀 009）：ts-dialog--lg + ts-table；保留「负责人」文案与「新增成员」按钮供 e2e -->
-    <el-dialog v-model="memberDlg.visible" class="ts-dialog ts-dialog--lg space-member-dialog" align-center destroy-on-close @open="loadMembers">
+    <el-dialog v-model="memberDlg.visible" class="form-label-full ts-dialog ts-dialog--lg space-member-dialog" align-center destroy-on-close @open="loadMembers">
       <template #header><span class="el-dialog__title">空间成员管理 · {{ ov?.space?.spaceName || '' }}</span></template>
       <div class="ts-filter" style="--ts-filter-cols: 3">
         <div class="ts-filter__grid">
@@ -253,7 +253,7 @@
     </el-dialog>
 
     <!-- 回复咨询 / 订购意向 -->
-    <el-dialog v-model="reply.visible" class="ts-dialog ts-dialog--sm consult-reply-dialog" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="reply.visible" class="form-label-full ts-dialog ts-dialog--sm consult-reply-dialog" align-center destroy-on-close append-to-body>
       <template #header><span class="el-dialog__title">{{ reply.row?.status === 'PENDING' ? '回复咨询 / 订购意向' : '咨询详情' }}</span></template>
       <div v-if="reply.row" class="ts-desc ts-desc--cols-1" style="--ts-desc-label-w: 80px">
         <div class="ts-desc__item"><div class="ts-desc__label">类型</div><div class="ts-desc__value"><span class="ts-tag" :class="reply.row.consultType === 'ORDER' ? 'ts-tag--warning' : 'ts-tag--grey'">{{ dictLabel(ts_consult_type, reply.row.consultType) }}</span></div></div>
@@ -275,7 +275,7 @@
     </el-dialog>
 
     <!-- 新增成员 -->
-    <el-dialog v-model="add.visible" class="ts-dialog ts-dialog--sm" align-center destroy-on-close append-to-body>
+    <el-dialog v-model="add.visible" class="form-label-full ts-dialog ts-dialog--sm" align-center destroy-on-close append-to-body>
       <template #header><span class="el-dialog__title">新增空间成员</span></template>
       <el-form ref="addFormRef" :model="add.form" :rules="addRules" label-position="top">
         <el-form-item label="选择用户" prop="userId">

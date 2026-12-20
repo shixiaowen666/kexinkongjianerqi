@@ -16,6 +16,7 @@
     - 2026-09-17：空态拖拽区高度由 278px 改为 162px
   修改人：        yaolei
     - 2026-12-04：可选 autoUpload（默认 true，与历史一致）；为 false 时不走 OSS、通过 file-change 回传原始 File
+    - 2026-12-11：仅选文件模式下清空内部 ready 列表，重新选择不再误报超出 limit
 -->
 <template>
   <div class="drag-file-upload">
@@ -147,6 +148,13 @@ const isSyncingFromModel = ref(false);
  * 导致并发上传时后续文件永远停留在「上传中」，整个上传区被禁用（卡住）。
  */
 const clearInnerFiles = () => {
+  if (!props.autoUpload) {
+    // 仅选文件时内部状态是 ready，不能只清 success/fail，否则「重新选择」会触发 on-exceed
+    uploadRef.value?.clearFiles();
+    nextTick(() => uploadRef.value?.clearFiles());
+    return;
+  }
+  // 自动上传路径保持原逻辑：只清已结束项，且放到 nextTick，避免并发上传卡住
   nextTick(() => uploadRef.value?.clearFiles(['success', 'fail']));
 };
 
@@ -358,7 +366,29 @@ const handleUploadError: UploadProps['onError'] = (_error, uploadFile) => {
   ElMessage.error('上传文件失败');
 };
 
-const handleExceed = () => {
+const handleExceed: UploadProps['onExceed'] = (files) => {
+  if (props.limit === 1 && !props.autoUpload) {
+    const raw = files[0] as UploadRawFile | undefined;
+    if (!raw) return;
+    if (!validateUploadRawFile(raw)) {
+      clearInnerFiles();
+      return;
+    }
+    fileItems.value = [
+      {
+        uid: String(raw.uid ?? Date.now()),
+        ossId: '',
+        fileName: raw.name,
+        url: '',
+        size: raw.size,
+        uploading: false,
+        percent: 0
+      }
+    ];
+    emit('file-change', raw);
+    clearInnerFiles();
+    return;
+  }
   ElMessage.error(`最多上传 ${props.limit} 个文件`);
 };
 

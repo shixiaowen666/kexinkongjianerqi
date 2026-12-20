@@ -13,7 +13,7 @@
 <template>
   <el-dialog
     :model-value="modelValue"
-    class="ts-dialog ts-dialog--lg demand-form-dialog"
+    class="form-label-full ts-dialog ts-dialog--lg demand-form-dialog"
     align-center
     destroy-on-close
     append-to-body
@@ -73,6 +73,7 @@
 </template>
 
 <script setup lang="ts" name="DemandForm">
+import FileUpload from '@sx2a/components/FileUpload.vue';
 import { useDict as sx2aUseDict } from '@sx2a/utils/dict';
 import { addDemand, editDemand, getDemand } from '@sx2a/api/trustspace/demand';
 import type { TsDemandBo } from '@sx2a/api/trustspace/demand/types';

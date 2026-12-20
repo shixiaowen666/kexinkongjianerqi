@@ -12,7 +12,7 @@ import { createCustomNameComponent } from '@/utils/createCustomNameComponent';
 import { resolveMenuIcon } from '@/settings/menuIcon';
 import { useUserStore } from '@/store/modules/user';
 
-// 匹配views（一期 + 二期A类）里面所有的.vue文件
+// 匹配views里面所有的.vue文件（含二期 A 类 sx2a 视图）
 const modules = import.meta.glob(['./../../views/**/*.vue', './../../sx2a/views/**/*.vue']);
 
 /** 需要排除的菜单（首页、系统监控） */
@@ -59,8 +59,7 @@ const dropSellerIdentityMenus = (routes: RouteRecordRaw[]): RouteRecordRaw[] => 
 const filterExcludedMenus = (routes: RouteRecordRaw[]): RouteRecordRaw[] => {
   return (
     routes
-      // 一期菜单改从二期菜单表获取后，二期 Website 的两个 admin 根菜单（/space-admin、/eco-admin）不下发到一期侧栏；A 类页面统一挂在“需求管理”下
-      .filter((route) => !['space-admin', 'eco-admin'].includes((route.path || '').replace(/^\//, '')))
+      // .filter((route) => !isExcludedMenu(route))
       .map((route) => {
         if (route.children?.length) {
           route.children = filterExcludedMenus(route.children);
@@ -281,11 +280,19 @@ export const filterDynamicRoutes = (routes: RouteRecordRaw[]) => {
 
 export const loadView = (view: any, name: string) => {
   let res;
+  const normalize = (value: string) =>
+    String(value || '')
+      .replace(/\\/g, '/')
+      .replace(/^\.\//, '')
+      .replace(/^\/+/, '')
+      .replace(/\.vue$/, '');
+  const target = normalize(view);
+  if (!target) return res;
   for (const path in modules) {
-    const viewsIndex = path.indexOf('/views/');
-    let dir = path.substring(viewsIndex + 7);
-    dir = dir.substring(0, dir.lastIndexOf('.vue'));
-    if (dir === view) {
+    const rel = normalize(path).replace(/^(?:\.\.\/)+/, '');
+    const viewsIndex = rel.indexOf('views/');
+    const dir = viewsIndex >= 0 ? rel.substring(viewsIndex + 6) : rel;
+    if (target === rel || target === dir || target === `views/${dir}`) {
       res = createCustomNameComponent(modules[path], { name });
       return res;
     }

@@ -14,7 +14,7 @@
     - 2026-12-13：R5 UI 改版：ts-page 骨架、详情抽屉改 ts-dialog--lg 两栏、去写死颜色（W7）
 -->
 <template>
-  <div class="ts-page list-page customer-page">
+  <div class="form-label-full ts-page list-page customer-page">
     <div class="ts-page-head page-head">
       
       <div class="ts-page-head__extra">
@@ -88,16 +88,16 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="客户价值" width="110">
+        <el-table-column label="客户价值" width="150">
           <template #default="{ row }"><span :class="pillClass(TAG_PILL[row.profileTag || ''])">{{ dictLabel(ts_profile_tag.value, row.profileTag) }}</span></template>
         </el-table-column>
         <el-table-column label="活跃度" width="90">
           <template #default="{ row }"><span class="flex items-center gap-1"><span class="dotc act-dot" :class="`act-dot--${(row.activityLevel || 'NONE').toLowerCase()}`" />{{ ACTIVITY[row.activityLevel || ''] || '—' }}</span></template>
         </el-table-column>
-        <el-table-column prop="demandCount" label="累计需求" width="100" align="right" sortable="custom" />
-        <el-table-column prop="demandAmount" label="需求预期（元）" width="140" align="right" sortable="custom"><template #default="{ row }">{{ fmtAmount(row.demandAmount) }}</template></el-table-column>
-        <el-table-column prop="dealCount" label="累计成交" width="100" align="right" sortable="custom" />
-        <el-table-column prop="dealAmount" label="成交金额（元）" width="140" align="right" sortable="custom"><template #default="{ row }">{{ fmtAmount(row.dealAmount) }}</template></el-table-column>
+        <el-table-column prop="demandCount" label="累计需求" width="110" align="right" sortable="custom" />
+        <el-table-column prop="demandAmount" label="需求预期（元）" width="150" align="right" sortable="custom"><template #default="{ row }">{{ fmtAmount(row.demandAmount) }}</template></el-table-column>
+        <el-table-column prop="dealCount" label="累计成交" width="110" align="right" sortable="custom" />
+        <el-table-column prop="dealAmount" label="成交金额（元）" width="150" align="right" sortable="custom"><template #default="{ row }">{{ fmtAmount(row.dealAmount) }}</template></el-table-column>
         <el-table-column label="主要需求类型" min-width="170">
           <template #default="{ row }">
             <span v-for="t in (row.typePreferenceList || []).slice(0, 3)" :key="t" class="ts-tag ts-tag--grey mr-1">{{ dictLabel(ts_demand_type.value, t) }}</span>
@@ -116,7 +116,7 @@
 
 
     <!-- 072 画像详情弹窗 -->
-    <el-dialog v-model="detail.visible" class="ts-dialog ts-dialog--xl customer-detail-dialog customer-detail-drawer" align-center destroy-on-close>
+    <el-dialog v-model="detail.visible" class="form-label-full ts-dialog ts-dialog--xl customer-detail-dialog customer-detail-drawer" align-center destroy-on-close>
       <template #header><span class="el-dialog__title">客户需求画像 · {{ detail.data?.customerName || '' }}</span></template>
       <template v-if="detail.data">
         <div class="ts-two-col" style="--ts-aside-w: 300px">

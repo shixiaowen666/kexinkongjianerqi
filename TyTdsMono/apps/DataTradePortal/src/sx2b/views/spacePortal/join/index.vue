@@ -156,6 +156,7 @@
 </template>
 
 <script setup lang="ts">
+import FileUpload from '@sx2b/components/FileUpload.vue';
 import type { FormInstance, FormRules } from 'element-plus';
 import { ElMessage } from 'element-plus';
 import { User } from '@element-plus/icons-vue';
@@ -165,7 +166,7 @@ import { fmtTime } from '@sx2b/utils/trustspace/format';
 import { listMyPortalJoin, submitPortalJoin } from '@sx2b/api/trustspace/portal';
 import type { PortalJoinBo, PortalJoinVo } from '@sx2b/api/trustspace/portal/types';
 import { usePortal } from '../components/usePortal';
-import { redirectToUnifiedLogin } from '@sx2b/utils/trustspace/unifiedLogin';
+import { redirectToUamLogin } from '@/utils/request';
 import PortalPreviewBar from '../components/PortalPreviewBar.vue';
 import { AUDIT_STATUS_LABEL, PARTNER_ROLE_LABEL, PARTNER_ROLE_OPTIONS, SUBJECT_TYPE_LABEL, SUBJECT_TYPE_OPTIONS, label } from '../components/portalLabels';
 
@@ -218,7 +219,7 @@ const rules: FormRules<PortalJoinBo> = {
 };
 
 const goLogin = () => {
-  void redirectToUnifiedLogin();
+  void redirectToUamLogin();
 };
 const next = async () => {
   const ok = await formRef.value?.validateField(STEP_FIELDS[step.value] as string[]).then(() => true).catch(() => false);

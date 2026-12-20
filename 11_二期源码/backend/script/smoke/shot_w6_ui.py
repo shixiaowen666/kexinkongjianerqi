@@ -4,7 +4,7 @@
 山西（太原）可信数据空间 · 二期 — W6 UI 改版自检截图（Playwright / Chromium 1440×900）
 
 用途：ts_admin 登录后对 W6 归属页面逐页截图到 shots/w6-ui/<路由>.png，供与墨刀设计稿并排自检（docs/11 第七节）。
-用法：python3 shot_w6_ui.py [--base http://localhost:5177] [--redis-pwd CHANGE_ME_PASSWORD] [--only cockpit,topic]
+用法：python3 shot_w6_ui.py [--base http://localhost:5177] [--redis-pwd trustspace123] [--only cockpit,topic]
 版本：v3.0   创建：AI研发（W6）   日期：2026-12-13
 """
 import argparse
@@ -26,7 +26,7 @@ PAGES = {
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--base', default='http://localhost:5177')
-    ap.add_argument('--redis-pwd', default=os.environ.get('TS_REDIS_PASSWORD', 'CHANGE_ME_PASSWORD'))
+    ap.add_argument('--redis-pwd', default=os.environ.get('TS_REDIS_PASSWORD', 'trustspace123'))
     ap.add_argument('--only', default='')
     a = ap.parse_args()
     out = os.path.join(os.path.dirname(__file__), 'shots', 'w6-ui')

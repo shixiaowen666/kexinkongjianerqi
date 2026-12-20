@@ -16,7 +16,7 @@
                   积木回收 v3.1：card-grid--wide / obj-card__name（删本地样式）
 -->
 <template>
-  <div class="ts-page list-page">
+  <div class="form-label-full ts-page list-page">
 
     <div class="ts-card ts-card--tabs table-card">
       <el-tabs v-model="tab" class="market-tabs" @tab-change="onTabChange">

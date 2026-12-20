@@ -1,3 +1,14 @@
+/**
+ * 标题：         index.scss
+ * 功能：         问题咨询区样式
+ * 说明：         本次改动：硬编码蓝色统一替换为门户品牌紫，浅蓝背景/边框/文字色统一替换为门户浅紫
+ * 当前版本：     1.0
+ * 创建人：       原作者未标注
+ * 创建信息：     Created on 未知
+ * 修改记录：
+ * 修改人：       沈鑫
+ *   -  2026-12-15：创建：文件信息块；硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）；浅蓝背景/边框/文字色统一替换为门户浅紫（如 #e8f3ff 类）
+ */
 .question-consult-wrap {
   display: contents;
 }
@@ -48,17 +59,17 @@
   min-width: 120px;
   height: 40px;
   padding: 0 28px;
-  border: 1px solid #177fff;
+  border: 1px solid #7c32ae;
   border-radius: 8px;
   background: #ffffff;
   font-weight: 500;
   font-size: 15px;
-  color: #177fff;
+  color: #7c32ae;
   cursor: pointer;
   transition: all 0.2s;
 
   &:hover:not(:disabled) {
-    background: #ebf3ff;
+    background: #f5f0fd;
   }
 
   &:disabled {
@@ -67,13 +78,13 @@
   }
 
   &--primary {
-    border-color: #177fff;
-    background: #177fff;
+    border-color: #7c32ae;
+    background: #7c32ae;
     color: #ffffff;
 
     &:hover:not(:disabled) {
-      background: #0f6fe0;
-      border-color: #0f6fe0;
+      background: #5629cb;
+      border-color: #5629cb;
       color: #ffffff;
     }
   }

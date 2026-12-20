@@ -1,493 +1,174 @@
-.merchant-hall {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 100%;
-  flex: 1;
-  background: #f5f8fd;
-}
+/**
+ * 标题：         index.scss
+ * 功能：         数商大厅专属样式（数商卡片）
+ * 说明：         两栏骨架、筛选侧栏、搜索框、结果条、分页样式由 portal-hall.scss 提供
+ * 当前版本：     2.0
+ * 创建信息：     Created on 2026-06-27
+ * 修改记录：
+ * 修改人：       沈鑫
+ *   -  2026-12-11：按新设计稿重写数商卡片：白底单列横排、补充行业标签、悬停显示查看详情，主色调整为门户深紫
+ *   -  2026-12-15：硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）；浅蓝背景/边框/文字色统一替换为门户浅紫（如 #e8f3ff 类）
+ *   -  2026-12-16：查看详情对齐 UI 改为常驻淡紫色整块（铺满卡片高度、文字居中），预留右侧空间并在窄屏隐藏；整块背景改为 #EEE6FC、文字改为 #7225A6
+ */
 
-.merchant-hall__title {
-  margin: 0 0 16px;
-  font-size: 36px;
-  font-weight: 600;
-  line-height: 1.4;
-  color: #262626;
-  text-align: center;
-}
-
-.merchant-hall__body {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 28px 24px 64px;
-  background: url('@/assets/images/jiaoyibg.png') no-repeat;
-  background-size: cover;
-}
-
-.merchant-hall__inner {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 1550px;
-  margin: 0 auto;
-}
-
-.merchant-hall__search {
-  width: 594px;
-  margin: 0 auto 106px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.search-box {
-  display: flex;
-  align-items: center;
-  width: 594px;
-  height: 50px;
-  box-sizing: border-box;
-  padding: 0 7px 0 18px;
-  border-radius: 8px;
-  background: #ffffff;
-  border: 1px solid #f0f0f0;
-
-  &__field {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    align-self: stretch;
-    gap: 8px;
-  }
-
-  &__hint {
-    flex-shrink: 0;
-    font-size: 16px;
-    font-weight: 400;
-    color: #404040;
-    white-space: nowrap;
-  }
-
-  &__input-area {
-    position: relative;
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-  }
-
-  &__hint-text {
-    position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 16px;
-    color: #999999;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    pointer-events: none;
-  }
-
-  &__input {
-    flex: 1;
-    min-width: 0;
-    width: 100%;
-    padding: 0;
-    border: none;
-    outline: none;
-    background: transparent;
-    font-size: 16px;
-    font-weight: 400;
-    line-height: 1;
-    color: #404040;
-    :deep(.el-input__wrapper) {
-      background: transparent !important;
-    }
-  }
-
-  .search-btn {
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 66px;
-    height: 32px;
-    padding: 0;
-    border: none;
-    background: #177fff;
-    border-radius: 5px;
-    color: #fff;
-    cursor: pointer;
-
-    :deep(.svg-icon) {
-      width: 24px;
-      height: 24px;
-      font-size: 24px;
-    }
-  }
-}
-
-.filter-panel {
-  box-sizing: border-box;
-  width: 1550px;
-  max-width: 100%;
-  padding: 25px;
-  margin: 0 auto 0;
-  border-radius: 8px;
-  background: #ffffff;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
-}
-
-.filter-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  min-height: 40px;
-
-  &__label {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-shrink: 0;
-    // width: 120px;
-    height: 40px;
-  }
-
-  &__icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 20px;
-    height: 20px;
-    flex-shrink: 0;
-
-    img {
-      width: 20px;
-      height: 20px;
-      object-fit: contain;
-    }
-  }
-
-  &__text {
-    font-size: 14px;
-    font-weight: 400;
-    color: #262626;
-    white-space: nowrap;
-  }
-
-  &__options {
-    flex: 1;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 24px;
-
-    :deep(.el-checkbox) {
-      --el-checkbox-input-height: 14px;
-      --el-checkbox-input-width: 14px;
-      margin-right: 0;
-      height: 40px;
-      align-items: center;
-    }
-
-    :deep(.el-checkbox__input) {
-      width: 14px;
-      height: 14px;
-      line-height: 14px;
-    }
-
-    :deep(.el-checkbox__inner) {
-      width: 14px;
-      height: 14px;
-      transform: none;
-    }
-
-    :deep(.el-checkbox__input.is-checked .el-checkbox__inner::after) {
-      box-sizing: content-box;
-      width: 3px;
-      height: 7px;
-      left: 50%;
-      top: 45%;
-      border-width: 2px;
-      transform: translate(-50%, -50%) rotate(45deg) scaleY(1);
-      transform-origin: center;
-    }
-
-    :deep(.el-checkbox__label) {
-      font-size: 14px;
-      font-weight: 400;
-      color: #404040;
-      line-height: 22px;
-    }
-
-    :deep(.el-checkbox__input.is-checked + .el-checkbox__label) {
-      color: #262626;
-    }
-  }
-}
-
-.result-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-
-  &__count {
-    margin: 29px 0;
-    font-weight: 400;
-    font-size: 16px;
-    color: #999999;
-  }
-
-  &__num {
-    font-weight: 400;
-    font-size: 18px;
-    color: #177fff;
-  }
-
-  &__actions {
-    display: flex;
-    align-items: center;
-    gap: 25px;
-  }
-
-  .sort-select {
-    width: 220px;
-
-    :deep(.el-select__wrapper) {
-      min-height: 32px;
-      height: 32px;
-      box-sizing: border-box;
-    }
-  }
-
-  :deep(.date-picker) {
-    &.el-range-editor.el-input__wrapper {
-      width: 240px !important;
-    }
-  }
-}
-
+/* ============ 数商列表：单列横排 ============ */
 .merchant-list {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 8px;
 }
 
 .merchant-card {
+  position: relative;
+  box-sizing: border-box;
   display: flex;
   align-items: flex-start;
-  gap: 24px;
-  height: 188px;
-  padding: 24px;
-  border-radius: 12px;
-  background: #ffffff;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  gap: 22px;
+  min-height: 140px;
+  padding: 22px 24px;
+  border: 1px solid #f0eef6;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(38, 22, 82, 0.04);
+  cursor: pointer;
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s,
+    transform 0.25s;
 
-  &__cover {
-    flex-shrink: 0;
-    width: 140px;
-    height: 140px;
-    border-radius: 8px;
-    object-fit: cover;
-    background: #f5f7fa;
-  }
-
-  &__body {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    height: 140px;
-  }
-
-  &__head {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 17px;
-    margin-bottom: 17px;
-  }
-
-  &__name {
-    margin: 0;
-    font-weight: 400;
-    font-size: 25px;
-    color: #262626;
-    line-height: 1.4;
-  }
-
-  &__tag {
-    padding: 4px 10px;
-    border-radius: 4px;
-    background: #edf4ff;
-    font-weight: 400;
-    font-size: 14px;
-    color: #0960e3;
-    line-height: 1.4;
-  }
-
-  &__desc {
-    flex-shrink: 0;
-    max-height: calc(1.6em * 2);
-    font-size: 16px;
-    font-weight: 400;
-    line-height: 1.6;
-    color: #404040;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    word-break: break-word;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-  }
-
-  &__stats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 32px;
-    flex-shrink: 0;
-  }
-
-  &__stat {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 15px;
-  }
-
-  &__stat-label {
-    font-weight: 400;
-    font-size: 14px;
-    color: #999999;
-  }
-
-  &__stat-value {
-    font-weight: 700;
-    font-size: 16px;
-    color: #262626;
-  }
-
-  &__btn {
-    flex-shrink: 0;
-    align-self: center;
-    width: 146px;
-    height: 44px;
-    padding: 0;
-    border: none;
-    border-radius: 8px;
-    background: #177fff;
-    font-size: 16px;
-    font-weight: 400;
-    color: #ffffff;
-    cursor: pointer;
-    transition: background 0.2s;
-
-    &:hover {
-      background: #0f6fe0;
-    }
+  &:hover {
+    border-color: rgba(124, 50, 174, 0.35);
+    box-shadow: 0 10px 28px rgba(86, 41, 203, 0.14);
+    transform: translateY(-2px);
   }
 }
 
-/* 分页样式对齐 Platform 上架管理，避免被上方筛选框灰底样式覆盖 */
-:deep(.pagination-container) {
-  margin-top: 20px;
-  padding: 10px 0 0 !important;
-
-  .el-pagination {
-    --el-pagination-hover-color: #177fff;
-    --el-pagination-button-bg-color: #f3f4f5;
-    --el-disabled-bg-color: #f3f4f5;
-
-    .el-select__wrapper,
-    .el-input__wrapper {
-      min-height: 32px !important;
-      background-color: #f3f4f5 !important;
-      border-radius: 4px !important;
-      // border: 1px solid #dadde6 !important;
-      box-shadow: none !important;
-      color: var(--el-input-text-color, var(--el-text-color-regular)) !important;
-    }
-
-    .btn-prev,
-    .btn-next,
-    .el-pager li {
-      border-radius: 4px;
-    }
-
-    &.is-background {
-      .btn-prev,
-      .btn-next,
-      .el-pager li:not(.is-active) {
-        background-color: #f3f4f5;
-      }
-
-      .el-pager li.is-active {
-        background-color: #177fff;
-        color: #ffffff;
-        font-weight: 600;
-        border-radius: 6px;
-      }
-    }
-
-    .number {
-      margin-right: 4px;
-    }
-  }
+.merchant-card__cover {
+  flex-shrink: 0;
+  width: 96px;
+  height: 96px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: #f5f4fa;
 }
 
-:deep(.el-input__wrapper),
-:deep(.el-select__wrapper),
-:deep(.el-textarea__inner) {
-  min-height: 34px !important;
-  border-radius: 2px !important;
-  background: #f7f8fa !important;
-  box-shadow: none !important;
+.merchant-card__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  /* 为右侧常驻淡紫整块预留空间，避免长描述/统计项被遮挡 */
+  padding-right: 84px;
+}
+
+.merchant-card__head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.merchant-card__name {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #262233;
+}
+
+/* 行业 / 身份标签 */
+.merchant-card__tag {
+  padding: 3px 10px;
+  border-radius: 4px;
+  background: #f5f0fd;
+  font-size: 12px;
+  line-height: 18px;
+  color: #5629cb;
+}
+
+.merchant-card__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  margin-bottom: 4px;
+}
+
+.merchant-card__stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.merchant-card__stat-label {
+  font-size: 13px;
+  color: #a29bb3;
+}
+
+.merchant-card__stat-value {
+  font-size: 15px;
+  font-weight: 600;
+  color: #262233;
+}
+
+.merchant-card__desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #8f8aa0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 查看详情：对齐 UI 图，右侧淡紫色整块铺满卡片高度，文案水平垂直居中 */
+.merchant-card__more {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  padding: 0;
+  border: none;
+  /* 右侧两角跟随卡片圆角，左侧保持直角与内容区拼接 */
+  border-radius: 0 14px 14px 0;
+  background: #eee6fc;
+  font-size: 14px;
+  font-weight: 500;
+  color: #7225a6;
+  cursor: pointer;
+  transition: background 0.2s;
+
+  &:hover {
+    background: #e9dcf4;
+  }
 }
 
 @media (max-width: 992px) {
-  .merchant-hall__search,
-  .search-box {
-    width: 100%;
-    max-width: 594px;
-  }
-
-  .filter-row {
-    flex-direction: column;
-    gap: 12px;
-
-    &__label {
-      width: auto;
-    }
-  }
-
-  .result-bar {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
   .merchant-card {
     flex-direction: column;
-    align-items: stretch;
-    height: auto;
 
     &__cover {
       width: 100%;
-      height: 200px;
-    }
-
-    &__body {
-      height: auto;
+      height: 160px;
     }
 
     &__stats {
-      margin-top: 12px;
+      margin-top: 4px;
     }
 
-    &__btn {
-      width: 100%;
+    &__body {
+      padding-right: 0;
     }
-  }
 
-  .pagination-wrap {
-    justify-content: center;
+    &__more {
+      display: none;
+    }
   }
 }

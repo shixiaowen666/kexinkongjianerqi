@@ -8,129 +8,101 @@
   修改人：       沈鑫
     -  2026-11-09：分页器统一固定底部：根容器套用 fixed-pagination-page、表格卡片套用 fixed-pagination-card 公共规范，表格启用 height=100% 内部滚动；主列改为纵向 flex 承载分页固定
     -  2026-12-03：状态列统一改为 dict-tag 渲染 sys_normal_disable 字典；移除不再使用的自定义状态样式
+  修改人：        yaolei
+    - 2026-12-17：仅保留查询，隐藏工具栏及行内写操作
+    - 2026-12-17：查询区改用 PageQueryForm，列表改用 PageDataTable（对齐用户管理等系统页）
+    - 2026-12-17：去掉表格上方 right-toolbar（显隐搜索、刷新图标）
 -->
 <template>
-  <!-- fixed-pagination-page：全局公共规范，页面纵向 flex，分页器固定底部 -->
-  <div class="p-2 fixed-pagination-page">
-    <el-row :gutter="20" class="flex-page-row">
-      <!-- 部门树 -->
-      <el-col :lg="4" :xs="24" style="">
-        <el-card shadow="hover">
-          <el-input v-model="deptName" placeholder="请输入部门名称" prefix-icon="Search" clearable />
-          <el-tree
-            ref="deptTreeRef"
-            class="mt-2"
-            node-key="id"
-            :data="deptOptions"
-            :props="{ label: 'label', children: 'children' } as any"
-            :expand-on-click-node="false"
-            :filter-node-method="filterNode"
-            highlight-current
-            default-expand-all
-            @node-click="handleNodeClick"
-          />
-        </el-card>
-      </el-col>
-      <el-col :lg="20" :xs="24" class="main-col">
-        <transition>
-          <!-- search-card：查询区不参与高度分配（fixed-pagination-page 公共规范） -->
-          <div v-show="showSearch" class="mb-[10px] search-card">
-            <el-card shadow="hover">
-              <el-form ref="queryFormRef" :model="queryParams" :inline="true">
-                <el-form-item label="岗位编码" prop="postCode">
-                  <el-input v-model="queryParams.postCode" placeholder="请输入岗位编码" clearable @keyup.enter="handleQuery" />
-                </el-form-item>
-                <el-form-item label="类别编码" prop="postCategory">
-                  <el-input
-                    v-model="queryParams.postCategory"
-                    placeholder="请输入类别编码"
-                    clearable
-                    style="width: 200px"
-                    @keyup.enter="handleQuery"
-                  />
-                </el-form-item>
-                <el-form-item label="岗位名称" prop="postName">
-                  <el-input v-model="queryParams.postName" placeholder="请输入岗位名称" clearable @keyup.enter="handleQuery" />
-                </el-form-item>
-                <el-form-item label="部门" prop="deptId">
-                  <el-tree-select
-                    v-model="queryParams.deptId"
-                    :data="deptOptions"
-                    :props="{ value: 'id', label: 'label', children: 'children' } as any"
-                    value-key="id"
-                    placeholder="请选择部门"
-                    check-strictly
-                  />
-                </el-form-item>
-                <el-form-item label="状态" prop="status">
-                  <el-select v-model="queryParams.status" placeholder="岗位状态" clearable>
-                    <el-option v-for="dict in sys_normal_disable" :key="dict.value" :label="dict.label" :value="dict.value" />
-                  </el-select>
-                </el-form-item>
-                <el-form-item>
-                  <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
-                  <el-button icon="Refresh" @click="resetQuery">重置</el-button>
-                </el-form-item>
-              </el-form>
-            </el-card>
-          </div>
-        </transition>
-        <!-- fixed-pagination-card：全局公共规范，分页器固定卡片底部，表格内部滚动 -->
-        <el-card class="table-card fixed-pagination-card" shadow="hover">
-          <template #header>
-            <el-row :gutter="10" class="mb8">
-              <el-col :span="1.5">
-                <el-button v-hasPermi="['system:post:add']" type="primary" icon="Plus" @click="handleAdd">新增</el-button>
-              </el-col>
-              <el-col :span="1.5">
-                <el-button v-hasPermi="['system:post:edit']" type="primary" icon="Edit" :disabled="single" @click="handleUpdate()">编辑</el-button>
-              </el-col>
-              <el-col :span="1.5">
-                <el-button v-hasPermi="['system:post:export']" type="primary" icon="Download" @click="handleExport">导出</el-button>
-              </el-col>
+  <div class="post-page list-page user-list-page">
+    <div class="list-page--split">
+      <el-card class="user-dept-panel" shadow="never">
+        <el-input v-model="deptName" placeholder="请输入部门名称" prefix-icon="Search" clearable />
+        <el-tree
+          ref="deptTreeRef"
+          class="mt-2"
+          node-key="id"
+          :data="deptOptions"
+          :props="{ label: 'label', children: 'children' } as any"
+          :expand-on-click-node="false"
+          :filter-node-method="filterNode"
+          highlight-current
+          default-expand-all
+          @node-click="handleNodeClick"
+        />
+      </el-card>
+
+      <div class="list-page__main">
+        <PageQueryForm
+          v-show="showSearch"
+          :model="queryParams"
+          :fields="queryFields"
+          :loading="loading"
+          label-width="100px"
+          actions-inline
+          reset-button-type="primary"
+          input-background="#f7f8fa"
+          :reset-fields-on-reset="false"
+          @search="handleQuery"
+          @reset="resetQuery"
+        >
+          <template #field-deptId>
+            <el-tree-select
+              v-model="queryParams.deptId"
+              class="query-item-width"
+              :data="deptOptions"
+              :props="{ value: 'id', label: 'label', children: 'children' } as any"
+              value-key="id"
+              placeholder="请选择部门"
+              check-strictly
+              clearable
+            />
+          </template>
+        </PageQueryForm>
+
+        <PageDataTable
+          :data="postList"
+          :columns="tableColumns"
+          :total="total"
+          :loading="loading"
+          row-key="postId"
+          v-model:page="queryParams.pageNum"
+          v-model:limit="queryParams.pageSize"
+          @pagination="getList"
+          @selection-change="handleSelectionChange"
+        >
+          <!-- 2026-12-17：仅查询，表格上方不展示 right-toolbar（显隐搜索 / 刷新）及写操作按钮
+          <template #toolbar>
+            <el-row :gutter="10" class="mb8" style="width: 100%">
+              <template v-if="false">
+                <el-col :span="1.5">
+                  <el-button v-hasPermi="['system:post:add']" type="primary" icon="Plus" @click="handleAdd">新增</el-button>
+                </el-col>
+                <el-col :span="1.5">
+                  <el-button v-hasPermi="['system:post:edit']" type="primary" icon="Edit" :disabled="single" @click="handleUpdate()">编辑</el-button>
+                </el-col>
+                <el-col :span="1.5">
+                  <el-button v-hasPermi="['system:post:export']" type="primary" icon="Download" @click="handleExport">导出</el-button>
+                </el-col>
+              </template>
               <right-toolbar v-model:show-search="showSearch" @query-table="getList"></right-toolbar>
             </el-row>
           </template>
-          <!-- height=100%：启用表格内部滚动，配合 flex:1 占满卡片剩余空间 -->
-          <el-table v-loading="loading" border height="100%" :data="postList" @selection-change="handleSelectionChange">
-            <el-table-column type="selection" width="55" align="left" />
-            <el-table-column v-if="false" label="岗位编号" align="left" prop="postId" />
-            <el-table-column label="岗位编码" align="left" prop="postCode" :formatter="emptyCellFormatter" />
-            <el-table-column label="类别编码" align="left" prop="postCategory" :formatter="emptyCellFormatter" />
-            <el-table-column label="岗位名称" align="left" prop="postName" :formatter="emptyCellFormatter" />
-            <el-table-column label="部门" align="left" prop="deptName" :formatter="emptyCellFormatter" />
-            <el-table-column label="排序" align="left" prop="postSort" :formatter="emptyCellFormatter" />
-            <!-- 状态列统一使用 dict-tag 渲染 sys_normal_disable 字典（0=正常，1=停用），与菜单/部门管理保持一致 -->
-            <el-table-column label="状态" align="left" prop="status">
-              <template #default="scope">
-                <dict-tag :options="sys_normal_disable" :value="scope.row.status" />
-              </template>
-            </el-table-column>
-            <el-table-column label="创建时间" align="left" prop="createTime" width="180">
-              <template #default="scope">
-                <span>{{ proxy.parseTime(scope.row.createTime) || '无' }}</span>
-              </template>
-            </el-table-column>
-            <el-table-column label="操作" width="180" align="left" class-name="small-padding fixed-width">
-              <template #default="scope">
-                <!-- <el-tooltip content="修改" placement="top"> -->
-                <el-button v-hasPermi="['system:post:edit']" link type="primary" @click="handleUpdate(scope.row)">编辑</el-button>
-                <!-- </el-tooltip> -->
+          -->
 
-              </template>
-            </el-table-column>
-          </el-table>
+          <template #status="{ row }">
+            <dict-tag :options="sys_normal_disable" :value="row.status" />
+          </template>
 
-          <pagination
-            v-show="total > 0"
-            v-model:page="queryParams.pageNum"
-            v-model:limit="queryParams.pageSize"
-            :total="total"
-            @pagination="getList"
-          />
-        </el-card>
+          <template #createTime="{ row }">
+            <span>{{ proxy.parseTime(row.createTime) || '无' }}</span>
+          </template>
 
-        <!-- 添加或修改岗位对话框 -->
+          <template v-if="false" #actions="{ row }">
+            <el-button v-hasPermi="['system:post:edit']" link type="primary" @click="handleUpdate(row)">编辑</el-button>
+          </template>
+        </PageDataTable>
+
         <el-dialog v-model="dialog.visible" :title="dialog.title" width="500px" append-to-body>
           <el-form ref="postFormRef" :model="form" :rules="rules" label-width="80px">
             <el-form-item label="岗位名称" prop="postName">
@@ -171,8 +143,8 @@
             </div>
           </template>
         </el-dialog>
-      </el-col>
-    </el-row>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -180,6 +152,10 @@
 import { listPost, addPost, delPost, getPost, updatePost, deptTreeSelect } from '@/api/system/post';
 import { PostForm, PostQuery, PostVO } from '@/api/system/post/types';
 import { DeptTreeVO, DeptVO } from '@/api/system/post/types';
+import PageDataTable from '@/components/PageDataTable/index.vue';
+import type { PageTableColumn } from '@/components/PageDataTable/types';
+import { PageQueryForm } from '@trustspace/components';
+import { type PageQueryFieldConfig } from '@trustspace/components';
 
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 const { sys_normal_disable } = toRefs<any>(proxy?.useDict('sys_normal_disable'));
@@ -195,7 +171,14 @@ const deptName = ref('');
 const deptOptions = ref<DeptTreeVO[]>([]);
 const deptTreeRef = ref<ElTreeInstance>();
 const postFormRef = ref<ElFormInstance>();
-const queryFormRef = ref<ElFormInstance>();
+
+const queryFields = computed<PageQueryFieldConfig[]>(() => [
+  { prop: 'postCode', label: '岗位编码', type: 'input', placeholder: '请输入岗位编码' },
+  { prop: 'postCategory', label: '类别编码', type: 'input', placeholder: '请输入类别编码' },
+  { prop: 'postName', label: '岗位名称', type: 'input', placeholder: '请输入岗位名称' },
+  { prop: 'deptId', label: '部门', slot: 'field-deptId' },
+  { prop: 'status', label: '状态', type: 'select', placeholder: '岗位状态', options: sys_normal_disable.value, clearable: true }
+]);
 
 const dialog = reactive<DialogOption>({
   visible: false,
@@ -236,8 +219,17 @@ const data = reactive<PageData<PostForm, PostQuery>>({
 const { queryParams, form, rules } = toRefs<PageData<PostForm, PostQuery>>(data);
 
 /** 单元格空值占位：无值时统一显示「无」 */
-const emptyCellFormatter = (_row: unknown, _column: unknown, value: unknown) =>
-  value === undefined || value === null || value === '' ? '无' : String(value);
+const emptyPlaceholder = (value: unknown) => (value === undefined || value === null || value === '' ? '无' : String(value));
+
+const tableColumns = computed<PageTableColumn[]>(() => [
+  { prop: 'postCode', label: '岗位编码', minWidth: 120, align: 'left', showOverflowTooltip: true, formatter: emptyPlaceholder },
+  { prop: 'postCategory', label: '类别编码', minWidth: 120, align: 'left', showOverflowTooltip: true, formatter: emptyPlaceholder },
+  { prop: 'postName', label: '岗位名称', minWidth: 120, align: 'left', showOverflowTooltip: true, formatter: emptyPlaceholder },
+  { prop: 'deptName', label: '部门', minWidth: 120, align: 'left', showOverflowTooltip: true, formatter: emptyPlaceholder },
+  { prop: 'postSort', label: '排序', width: 80, align: 'left', formatter: emptyPlaceholder },
+  { prop: 'status', label: '状态', width: 100, align: 'left', slot: 'status' },
+  { prop: 'createTime', label: '创建时间', width: 180, align: 'left', slot: 'createTime' }
+]);
 
 /** 通过条件过滤节点  */
 const filterNode = (value: string, data: any) => {
@@ -271,10 +263,13 @@ const handleNodeClick = (data: DeptVO) => {
 /** 查询岗位列表 */
 const getList = async () => {
   loading.value = true;
-  const res = await listPost(queryParams.value);
-  postList.value = res.rows;
-  total.value = res.total;
-  loading.value = false;
+  try {
+    const res = await listPost(queryParams.value);
+    postList.value = res.rows;
+    total.value = res.total;
+  } finally {
+    loading.value = false;
+  }
 };
 
 /** 取消按钮 */
@@ -300,7 +295,10 @@ const handleQuery = () => {
 
 /** 重置按钮操作 */
 const resetQuery = () => {
-  queryFormRef.value?.resetFields();
+  queryParams.value.postCode = '';
+  queryParams.value.postCategory = '';
+  queryParams.value.postName = '';
+  queryParams.value.status = '';
   queryParams.value.pageNum = 1;
   queryParams.value.deptId = undefined;
   deptTreeRef.value?.setCurrentKey(undefined);
@@ -371,19 +369,36 @@ onMounted(() => {
 });
 </script>
 <style scoped lang="scss">
-/* 岗位页使用 el-row 栅格：行占满剩余高度，右侧主列纵向 flex，供 fixed-pagination-card 拉伸 */
-.flex-page-row {
-  flex: 1;
+.user-list-page {
+  height: 100%;
   min-height: 0;
-}
-
-.main-col {
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
+  padding: 16px;
+  overflow: hidden;
 }
 
+.list-page--split {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+  overflow: hidden;
+}
 
-::v-deep(.el-table) {
-  width: 100%;
+.list-page__main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+:deep(.page-data-table) {
+  flex: 1;
+  min-height: 0;
 }
 </style>

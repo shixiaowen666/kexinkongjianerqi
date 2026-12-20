@@ -17,7 +17,7 @@
     11. R5：导出守卫（造数 5001 行 → JSON 提示「超过 5000 行」；缩小筛选后正常 xlsx；自清理）
   计数类断言基于干净种子，跑过几轮后先重跑 06_seed.sql 还原。
 
-用法：python3 smoke_w1_shelf.py [--base http://localhost:8080] [--redis-pwd CHANGE_ME_PASSWORD]
+用法：python3 smoke_w1_shelf.py [--base http://localhost:8080] [--redis-pwd trustspace123]
 
 版本：v2.0.0-m1   创建：AI研发（W1）   日期：2026-12-11
 """
@@ -50,7 +50,7 @@ def ok(name, cond, detail=''):
 
 def sql(q):
     r = subprocess.run(['psql', '-h', 'localhost', '-U', 'trustspace', '-d', 'trustspace', '-tAc', q],
-                       env=dict(os.environ, PGPASSWORD='CHANGE_ME_PASSWORD'), capture_output=True, text=True)
+                       env=dict(os.environ, PGPASSWORD='trustspace123'), capture_output=True, text=True)
     return r.stdout.strip()
 
 
@@ -99,7 +99,7 @@ def bak_restore():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--base', default=os.environ.get('TS_BASE', 'http://localhost:8080'))
-    ap.add_argument('--redis-pwd', default=os.environ.get('TS_REDIS_PASSWORD', 'CHANGE_ME_PASSWORD'))
+    ap.add_argument('--redis-pwd', default=os.environ.get('TS_REDIS_PASSWORD', 'trustspace123'))
     a = ap.parse_args()
     suffix = ''.join(random.choices(string.ascii_uppercase, k=4))
 

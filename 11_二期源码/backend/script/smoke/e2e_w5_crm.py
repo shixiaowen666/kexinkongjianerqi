@@ -8,7 +8,7 @@
   → 详情关联一期订单并赢单 → 列表显示「赢单」且项目自动生成（ts_project PENDING，查库校验）
   → P14 进入项目填周报 → 发起验收 → ts_leader 登录 P15 确认 → 发起结项 → ts_leader 确认 → 项目详情只读（12 步）。
   每步截图到 shots/w5/，收集 console error / 页面异常 / 失败请求，任一出现即判失败。结束后清理本次数据。
-用法：python3 e2e_w5_crm.py [--base http://localhost:5177] [--redis-pwd CHANGE_ME_PASSWORD]
+用法：python3 e2e_w5_crm.py [--base http://localhost:5177] [--redis-pwd trustspace123]
 前置：前端 dev server(5177) 与后端(8080) 已启动；验证码通过 redis-cli 直读。
 
 版本：v2.0.0-m0   创建：AI研发   日期：2026-12-12
@@ -39,7 +39,7 @@ def shot(page, name):
 
 
 def sql(q):
-    env = dict(os.environ, PGPASSWORD=os.environ.get('TS_DB_PASSWORD', 'CHANGE_ME_PASSWORD'))
+    env = dict(os.environ, PGPASSWORD=os.environ.get('TS_DB_PASSWORD', 'trustspace123'))
     return subprocess.run(['psql', '-h', 'localhost', '-U', 'trustspace', '-d', 'trustspace', '-tAc', q],
                           capture_output=True, text=True, env=env).stdout.strip()
 
@@ -87,7 +87,7 @@ def select_option(page, container, label, option_text):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--base', default='http://localhost:5177')
-    ap.add_argument('--redis-pwd', default='CHANGE_ME_PASSWORD')
+    ap.add_argument('--redis-pwd', default='trustspace123')
     a = ap.parse_args()
     clue_name = f'{TAG} 晋能集团数据服务'
     used = set(x.strip() for x in sql("select order_no from ts_opportunity where stage='WON' and order_no is not null").splitlines())

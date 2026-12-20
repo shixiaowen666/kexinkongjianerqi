@@ -1,4 +1,14 @@
 /**
+ * 标题：         menuIcon.ts
+ * 功能：         前端菜单图标映射配置
+ * 说明：         前端定义，不走后端；将 svg 放入 src/assets/icons/svg 后在此登记 path → 图标名；key 为菜单 path
+ * 当前版本：     1.1
+ * 创建信息：     Created on 2026-12-08（补充文件信息块；原文件未记录创建信息）
+ * 修改记录：
+ * 修改人：        沈鑫
+ *   -  2026-12-08：新增 /logManage 日志管理菜单图标映射
+ */
+/**
  * 前端菜单图标配置（前端定义，不走后端）
  *
  * 维护方式：
@@ -45,7 +55,9 @@ export const MENU_ICON_MAP: Record<string, string> = {
   '/tenantoperations': 'tra_zh',
   '/drivenoperations': 'tra_ss',
   '/userpersona': 'tra_yh',
-  '/websiteManage': 'websiteManage'
+  '/websiteManage': 'websiteManage',
+  // 日志管理
+  '/logManage': 'logManage'
 };
 
 export const resolveMenuIcon = (path?: string): string | undefined => {

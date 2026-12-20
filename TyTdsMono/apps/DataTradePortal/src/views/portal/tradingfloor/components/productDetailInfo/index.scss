@@ -1,3 +1,14 @@
+/**
+ * 标题：         index.scss
+ * 功能：         产品详情信息样式
+ * 说明：         本次改动：硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）
+ * 当前版本：     1.0
+ * 创建人：       原作者未标注
+ * 创建信息：     Created on 未知
+ * 修改记录：
+ * 修改人：       沈鑫
+ *   -  2026-12-15：创建：文件信息块；硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）
+ */
 .product-detail-info {
   margin-bottom: 20px;
   border-radius: 12px;
@@ -29,7 +40,7 @@
       width: 4px;
       height: 18px;
       border-radius: 2px;
-      background: #177fff;
+      background: #7c32ae;
     }
   }
 }
@@ -149,11 +160,11 @@
     background: transparent;
     font-size: 14px;
     line-height: 22px;
-    color: #177fff;
+    color: #7c32ae;
     cursor: pointer;
 
     &:hover {
-      color: #0f6fe0;
+      color: #5629cb;
     }
   }
 

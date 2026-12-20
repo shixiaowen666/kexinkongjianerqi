@@ -20,6 +20,8 @@
     - 2026-10-23：隐藏删除按钮
   修改人：        沈鑫
     - 2026-11-09：分页器统一固定底部：核实 PageDataTable 父容器 list-page__main 为纵向 flex（组件 flex:1 生效），分页器固定卡片底部，无需结构改动
+  修改人：        yaolei
+    - 2026-12-17：仅保留查询，隐藏新增/导入/导出及行内写操作
 -->
 <template>
   <div class="list-page user-list-page">
@@ -67,7 +69,8 @@
           @pagination="getList"
           @selection-change="handleSelectionChange"
         >
-          <template #toolbar>
+          <!-- 2026-12-17 仅查询：工具栏写操作 v-if=false 保留源码便于恢复 -->
+          <template v-if="false" #toolbar>
             <el-row :gutter="10">
               <el-col :span="1.5">
                 <el-button v-has-permi="['system:user:add']" type="primary" class="export-btn" @click="handleAdd()">
@@ -77,32 +80,6 @@
                   新增
                 </el-button>
               </el-col>
-              <!-- <el-col :span="1.5">
-                <el-button
-                  v-has-permi="['system:user:edit']"
-                  class="export-btn"
-                  type="primary"
-                  plain
-                  :disabled="single"
-                  icon="Edit"
-                  @click="handleUpdate()"
-                >
-                  修改
-                </el-button>
-              </el-col>
-              <el-col :span="1.5">
-                <el-button
-                  v-has-permi="['system:user:remove']"
-                  class="export-btn"
-                  type="primary"
-                  plain
-                  :disabled="multiple"
-                  icon="Delete"
-                  @click="handleDelete()"
-                >
-                  删除
-                </el-button>
-              </el-col> -->
               <el-col :span="1.5">
                 <el-button type="primary" class="export-btn" @click="importTemplate">
                   <svg class="svg-icon" aria-hidden="true">
@@ -127,7 +104,6 @@
                   导出数据
                 </el-button>
               </el-col>
-              <!-- <right-toolbar v-model:show-search="showSearch" @query-table="getList"></right-toolbar> -->
             </el-row>
           </template>
 
@@ -139,7 +115,7 @@
             <span>{{ row.createTime || '无' }}</span>
           </template>
 
-          <template #actions="{ row }">
+          <template v-if="false" #actions="{ row }">
             <div>
               <el-button v-if="row.userId !== 1" v-hasPermi="['system:user:edit']" type="primary" link @click="handleUpdate(row)">修改</el-button>
               <el-button v-if="row.userId !== 1" v-hasPermi="['system:user:resetPwd']" type="primary" link @click="handleResetPwd(row)">
@@ -466,15 +442,13 @@ const formatRoleNames = (value: unknown) => {
 
 /** 表格列配置 */
 const tableColumns = computed<PageTableColumn[]>(() => [
-  { type: 'selection', label: '', width: 50, align: 'left', fixed: 'left' },
   { prop: 'userName', label: '账号', minWidth: 100, align: 'left', showOverflowTooltip: true, formatter: emptyPlaceholder },
   { prop: 'nickName', label: '用户名称', minWidth: 100, align: 'left', showOverflowTooltip: true, formatter: emptyPlaceholder },
   { prop: 'roles', label: '角色', minWidth: 160, align: 'left', showOverflowTooltip: true, formatter: formatRoleNames },
   { prop: 'deptName', label: '部门', minWidth: 100, align: 'left', showOverflowTooltip: true, formatter: emptyPlaceholder },
   { prop: 'phonenumber', label: '手机号码', minWidth: 120, align: 'left', showOverflowTooltip: true, formatter: emptyPlaceholder },
   { prop: 'status', label: '状态', minWidth: 90, align: 'left', slot: 'status' },
-  { prop: 'createTime', label: '创建时间', minWidth: 180, align: 'left', slot: 'createTime' },
-  { label: '操作', width: 300, fixed: 'right', className: 'action-column', slot: 'actions' }
+  { prop: 'createTime', label: '创建时间', minWidth: 180, align: 'left', slot: 'createTime' }
 ]);
 
 /** 通过条件过滤节点  */

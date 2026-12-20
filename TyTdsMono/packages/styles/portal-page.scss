@@ -1,0 +1,713 @@
+/**
+ * 标题：      portal-page.scss
+ * 功能：      子空间门户页面公共积木（页标题 / 左侧筛选面板 / 搜索卡 / 结果条 / 两列对象卡 / 标签 / 空态 / 分页）
+ * 说明：      由 apps 的 assets/styles/index.scss 全局引入；仅在 .space-portal 作用域内生效（门户不走 pxToViewport）。
+ *             阶段 2 改版（2026-12-13）：按《门户UI.zip》（数据市场-数据产品 / 数据资源 / 需求大厅 / 数商大厅）量取：
+ *             页面底 #f7f9fd、容器 1500、筛选面板 280（头部渐变 #f0e9fb）、搜索卡白底圆角 12、「共找到 N 个结果」、
+ *             两列卡片（logo 64 方块 + 18px 标题 + 来源 + 2 行简介 + 标签 + 价格/已售）、推荐卡 #ffe8bb 边 + #ef6913 角标。
+ *             颜色全部取 useSpaceTheme 挂出的 --sp-brand* / --sp-text* 等 token，可整体换肤。用法见 docs/11。
+ * 当前版本：   1.1
+ * 创建信息：   架构师 2026-12-13（阶段 2 UI 改版）
+ */
+
+.space-portal {
+  // ------------------------------------------------------------------
+  // 0. 容器 / 页标题
+  // ------------------------------------------------------------------
+  .sp-container {
+    max-width: var(--sp-container, 1500px);
+    margin: 0 auto;
+    padding: 0 24px;
+    box-sizing: border-box;
+  }
+
+  .sp-page-title {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--sp-text, #262626);
+    line-height: 32px;
+    margin: 28px 0 20px;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    &__sub {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--sp-text-secondary, #999);
+    }
+  }
+
+  // 列表页主体：左筛选 280 + 右内容
+  .sp-list-layout {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+    padding-bottom: 56px;
+    @media (max-width: 1024px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // 1. 左侧筛选面板
+  // ------------------------------------------------------------------
+  .sp-filter {
+    background: #fff;
+    border: 1px solid var(--sp-border-light, #f0f0f0);
+    border-radius: 12px;
+    overflow: hidden;
+    position: sticky;
+    top: calc(var(--sp-header-height, 70px) + 24px);
+    @media (max-width: 1024px) {
+      position: static;
+    }
+
+    &__head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 52px;
+      padding: 0 16px;
+      background: linear-gradient(90deg, var(--sp-brand-lighter, #f0e9fb) 0%, #f7f3fd 100%);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--sp-text, #262626);
+    }
+    &__head-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--sp-brand, #7225a6);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+    &__reset {
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--sp-text-regular, #666);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      &:hover {
+        color: var(--sp-brand, #7225a6);
+      }
+    }
+    &__body {
+      padding: 6px 16px 10px;
+    }
+    &__group {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--sp-border-light, #f0f0f0);
+      &:last-child {
+        border-bottom: 0;
+      }
+    }
+    &__title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--sp-text, #262626);
+      margin-bottom: 12px;
+      .el-icon {
+        color: var(--sp-brand, #7225a6);
+        font-size: 15px;
+      }
+    }
+    &__any {
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--sp-text-secondary, #999);
+      cursor: pointer;
+      &:hover,
+      &.is-active {
+        color: var(--sp-brand, #7225a6);
+      }
+    }
+    &__opts {
+      display: grid;
+      // R8-D（UA-44）：按最小 116px 自适应列数——短标签 2 列、长标签自动退成 1 列，不再出现「数据产品 □」被挤压
+      grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+      gap: 8px;
+      &--full {
+        grid-template-columns: 1fr;
+      }
+    }
+    // 选项块：灰底 + 右侧勾选框，激活为紫底浅色 + 勾
+    &__opt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 34px;
+      padding: 0 10px 0 12px;
+      border-radius: 6px;
+      background: #f5f5f8;
+      font-size: 13px;
+      color: var(--sp-text, #262626);
+      cursor: pointer;
+      user-select: none;
+      transition:
+        background-color 0.15s,
+        color 0.15s;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      &::after {
+        content: '';
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        border: 1px solid #d9d9d9;
+        background: #fff;
+        flex-shrink: 0;
+        box-sizing: border-box;
+      }
+      &:hover {
+        background: var(--sp-brand-lighter, #f0e9fb);
+      }
+      &.is-active {
+        background: var(--sp-brand-light, #f1ebff);
+        color: var(--sp-brand, #7225a6);
+        &::after {
+          border-color: var(--sp-brand, #7225a6);
+          background: var(--sp-brand, #7225a6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='1.6' d='M2.5 6.2l2.3 2.3 4.7-4.8'/%3E%3C/svg%3E") center/10px no-repeat;
+        }
+      }
+    }
+    &__more {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--sp-text-secondary, #999);
+      cursor: pointer;
+      &:hover {
+        color: var(--sp-brand, #7225a6);
+      }
+    }
+    &__range {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      .el-input-number,
+      .el-input {
+        flex: 1;
+        min-width: 0;
+      }
+      .el-input__wrapper {
+        border-radius: 6px;
+      }
+    }
+    &__apply.el-button {
+      background: var(--sp-brand, #7225a6);
+      border-color: var(--sp-brand, #7225a6);
+      color: #fff;
+      border-radius: 6px;
+      &:hover {
+        background: var(--sp-brand-dark, #5b1d86);
+        border-color: var(--sp-brand-dark, #5b1d86);
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // 2. 搜索卡 + 结果条
+  // ------------------------------------------------------------------
+  .sp-search-card {
+    background: #fff;
+    border: 1px solid var(--sp-border-light, #f0f0f0);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    .sp-search {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 44px;
+      padding: 0 8px 0 14px;
+      border: 1px solid var(--sp-border, #e0e0e0);
+      border-radius: 10px;
+      background: #fff;
+      transition: border-color 0.2s;
+      &:focus-within {
+        border-color: var(--sp-brand, #7225a6);
+      }
+      &__icon {
+        color: var(--sp-text-secondary, #999);
+        font-size: 18px;
+        flex-shrink: 0;
+      }
+      &__label {
+        font-size: 14px;
+        color: var(--sp-text, #262626);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .el-input {
+        flex: 1;
+        .el-input__wrapper {
+          box-shadow: none !important;
+          padding: 0 4px;
+          background: transparent;
+        }
+        .el-input__inner {
+          font-size: 14px;
+          height: 40px;
+        }
+      }
+      &__btn.el-button {
+        height: 32px;
+        padding: 0 16px;
+        border-radius: 6px;
+        background: var(--sp-brand, #7225a6);
+        border-color: var(--sp-brand, #7225a6);
+        color: #fff;
+        &:hover {
+          background: var(--sp-brand-dark, #5b1d86);
+          border-color: var(--sp-brand-dark, #5b1d86);
+        }
+      }
+    }
+  }
+
+  .sp-result-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    color: var(--sp-text-regular, #666);
+    &__total {
+      b {
+        color: var(--sp-text, #262626);
+        font-size: 16px;
+        font-weight: 600;
+        margin: 0 4px;
+      }
+    }
+    &__controls {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      .el-select {
+        width: 160px;
+      }
+      .el-select__wrapper,
+      .el-input__wrapper {
+        border-radius: 6px;
+        background: #fff;
+      }
+      .el-date-editor {
+        width: 260px;
+      }
+    }
+    @media (max-width: 768px) {
+      flex-wrap: wrap;
+      &__controls {
+        margin-left: 0;
+        width: 100%;
+        flex-wrap: wrap;
+        .el-select,
+        .el-date-editor {
+          width: 100%;
+        }
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // 3. 两列对象卡（产品 / 资源 / 需求 / 数商通用骨架）
+  // ------------------------------------------------------------------
+  .sp-card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .sp-obj-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px 20px 16px;
+    background: var(--sp-card-bg, #fff);
+    border: 1px solid var(--sp-border-light, #f0f0f0);
+    border-radius: 12px;
+    cursor: pointer;
+    transition:
+      box-shadow 0.2s,
+      transform 0.2s,
+      border-color 0.2s;
+    overflow: hidden;
+    &:hover {
+      border-color: var(--sp-brand-light, #f1ebff);
+      box-shadow: 0 8px 24px rgba(114, 37, 166, 0.1);
+      transform: translateY(-2px);
+    }
+    // 推荐态：淡橙边 + 渐变底 + 右上角标
+    &.is-recommend {
+      border-color: var(--sp-recommend-border, #ffe8bb);
+      background: linear-gradient(180deg, #fffaf0 0%, #fff 60%);
+    }
+    &__badge {
+      position: absolute;
+      top: 0;
+      right: 0;
+      padding: 4px 12px 4px 10px;
+      border-radius: 0 12px 0 10px;
+      background: var(--sp-recommend-badge, #ef6913);
+      color: #fff;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    &__head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+    &__logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 10px;
+      border: 1px solid var(--sp-border-light, #f0f0f0);
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      &--text {
+        font-size: 22px;
+        font-weight: 700;
+        color: #fff;
+        background: var(--sp-hero-gradient, var(--sp-brand-gradient));
+        border-color: transparent;
+      }
+    }
+    &__head-main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    &__title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--sp-text, #262626);
+      line-height: 26px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    &__source {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      color: var(--sp-text-secondary, #999);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      .el-icon {
+        color: var(--sp-brand, #7225a6);
+        font-size: 14px;
+        flex-shrink: 0;
+      }
+    }
+    &__desc {
+      font-size: 13px;
+      color: var(--sp-text-regular, #666);
+      line-height: 22px;
+      height: 44px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    &__tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    &__foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--sp-border-light, #f0f0f0);
+      margin-top: auto;
+    }
+    &__price {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--sp-text, #262626);
+      &.is-neg {
+        font-weight: 500;
+      }
+      small {
+        font-size: 13px;
+        font-weight: 400;
+        color: var(--sp-text-regular, #666);
+        margin-left: 2px;
+      }
+    }
+    &__stats {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      color: var(--sp-text-secondary, #999);
+      .el-icon {
+        margin-right: 3px;
+        vertical-align: -2px;
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // 4. 标签 / 状态药丸（zip：紫底 #f1ebff 紫字 / 灰底 #f3f3f3 灰字；需求状态三色）
+  // ------------------------------------------------------------------
+  .sp-tag {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    line-height: 24px;
+    white-space: nowrap;
+    background: var(--sp-brand-light, #f1ebff);
+    color: var(--sp-brand, #7225a6);
+    &--grey {
+      background: var(--sp-tag-grey-bg, #f3f3f3);
+      color: var(--sp-text-regular, #666);
+    }
+    &--orange {
+      background: #fff3e0;
+      color: #d9731a;
+    }
+    &--blue {
+      background: #ebf3ff;
+      color: #2f6fdb;
+    }
+    &--green {
+      background: #e6faf7;
+      color: #16a085;
+    }
+    &--red {
+      background: #fff1f0;
+      color: #f5222d;
+    }
+  }
+  // 需求状态：进行中 #ffeac0 / 已完成 #e6faf7 / 已发布 #ebf3ff
+  .sp-status {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    white-space: nowrap;
+    &--doing {
+      background: #ffeac0;
+      color: #a26b00;
+    }
+    &--done {
+      background: #e6faf7;
+      color: #16a085;
+    }
+    &--open {
+      background: #ebf3ff;
+      color: #2f6fdb;
+    }
+    &--closed {
+      background: #f3f3f3;
+      color: #999;
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // 5. 空态 / 分页 / 通用白卡
+  // ------------------------------------------------------------------
+  .sp-empty {
+    padding: 72px 0;
+    text-align: center;
+    color: var(--sp-text-secondary, #999);
+    font-size: 14px;
+    background: #fff;
+    border: 1px solid var(--sp-border-light, #f0f0f0);
+    border-radius: 12px;
+  }
+  .sp-pagination {
+    display: flex;
+    justify-content: center;
+    margin-top: 28px;
+    .el-pagination.is-background .el-pager li.is-active {
+      background: var(--sp-brand, #7225a6);
+    }
+    .el-pagination.is-background .el-pager li:not(.is-disabled):hover {
+      color: var(--sp-brand, #7225a6);
+    }
+  }
+  .sp-card {
+    background: #fff;
+    border: 1px solid var(--sp-border-light, #f0f0f0);
+    border-radius: 12px;
+    padding: 24px;
+    box-sizing: border-box;
+    &__title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--sp-text, #262626);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+  // 主按钮（紫）
+  .sp-btn-primary.el-button {
+    background: var(--sp-brand, #7225a6);
+    border-color: var(--sp-brand, #7225a6);
+    color: #fff;
+    border-radius: 6px;
+    &:hover {
+      background: var(--sp-brand-dark, #5b1d86);
+      border-color: var(--sp-brand-dark, #5b1d86);
+    }
+  }
+}
+
+// ------------------------------------------------------------------
+// 门户抽屉 sp-drawer（阶段 E 用户试用 Bug：门户详情抽屉无关闭按钮）
+// 用法：<el-drawer class="sp-drawer" :title="…">；自带右上 32px 圆形 × + 底部「关闭」栏（#footer 槽）
+// 多页签档案（数商主页 / 政策公告）保留抽屉形态，其余门户详情一律 sp-dialog
+// ------------------------------------------------------------------
+.el-drawer.sp-drawer {
+  .el-drawer__header {
+    margin: 0;
+    padding: 18px 56px 14px 24px;
+    border-bottom: 1px solid var(--sp-border-light, #eef0f6);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--sp-text, #1f2329);
+  }
+  .el-drawer__close-btn {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--sp-page-bg, #f5f6fa);
+    color: var(--sp-text-regular, #4e5969);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    &:hover {
+      background: var(--sp-brand-light, #f1e8f8);
+      color: var(--sp-brand, #7225a6);
+    }
+    .el-icon {
+      font-size: 18px;
+    }
+  }
+  .el-drawer__body {
+    padding: 20px 24px;
+  }
+  .el-drawer__footer {
+    padding: 12px 24px;
+    border-top: 1px solid var(--sp-border-light, #eef0f6);
+    text-align: right;
+  }
+}
+
+// ------------------------------------------------------------------
+// 门户弹窗 sp-dialog（与管理端 ts-dialog 对应；append-to-body 故不限定在 .space-portal 内）
+// 用法：<el-dialog class="sp-dialog sp-dialog--md" append-to-body>；--sm 420 / --md 560 / --lg 760
+// ------------------------------------------------------------------
+.el-dialog.sp-dialog {
+  border-radius: 12px;
+  padding: 0;
+  .el-dialog__header {
+    margin: 0;
+    padding: 18px 24px 14px;
+    border-bottom: 1px solid var(--sp-border-light, #eef0f6);
+  }
+  .el-dialog__title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--sp-text, #1f2329);
+  }
+  .el-dialog__headerbtn {
+    top: 14px;
+    right: 18px;
+  }
+  .el-dialog__body {
+    padding: 20px 24px;
+    font-size: 14px;
+    color: var(--sp-text-regular, #4e5969);
+  }
+  .el-dialog__footer {
+    padding: 12px 24px 20px;
+    border-top: 1px solid var(--sp-border-light, #eef0f6);
+  }
+  .el-form-item__label {
+    color: var(--sp-text-regular, #4e5969);
+  }
+  .el-input__wrapper.is-focus,
+  .el-textarea__inner:focus,
+  .el-select__wrapper.is-focused {
+    box-shadow: 0 0 0 1px var(--sp-brand, #7225a6) inset;
+  }
+  .el-button--primary,
+  .sp-btn-primary.el-button {
+    background: var(--sp-brand, #7225a6);
+    border-color: var(--sp-brand, #7225a6);
+    color: #fff;
+    border-radius: 6px;
+    &:hover {
+      background: var(--sp-brand-dark, #5b1d86);
+      border-color: var(--sp-brand-dark, #5b1d86);
+    }
+  }
+  &--sm {
+    width: 420px !important;
+  }
+  &--md {
+    width: 560px !important;
+  }
+  &--lg {
+    width: 760px !important;
+  }
+  @media (max-width: 768px) {
+    &--sm,
+    &--md,
+    &--lg {
+      width: calc(100vw - 32px) !important;
+    }
+  }
+}

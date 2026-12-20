@@ -11,3 +11,7 @@ import type { TsUserOptionVo } from '../types';
 
 export const searchUserOptions = (params: { keyword?: string; userIds?: string; withPhone?: boolean; limit?: number }): AxiosPromise<TsUserOptionVo[]> =>
   request({ url: '/trustspace/common/user/options', method: 'get', params });
+
+/** 获取一期全量用户列表（空间负责人选择等场景） */
+export const listUserOptions = (): AxiosPromise<TsUserOptionVo[]> =>
+  request({ url: '/trustspace/common/user/list-users', method: 'get' });

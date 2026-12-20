@@ -8,95 +8,70 @@
   修改人：       沈鑫
     -  2026-11-17：创建文件头信息块；弹窗 footer 按钮取消在前、确定在后，去除文字中间空格
   -  2026-11-20：弹窗取消按钮统一补充 type="primary" plain
+  修改人：        yaolei
+    - 2026-12-14：查询区改用 PageQueryForm，列表改用 PageDataTable
+    - 2026-12-17：写操作仅超管可见，其余角色仅查询
 -->
 <template>
-  <div class="p-2">
-    <transition>
-      <div v-show="showSearch" class="mb-[10px]">
-        <el-card shadow="hover">
-          <el-form ref="queryFormRef" :model="queryParams" :inline="true">
-            <el-form-item label="参数名称" prop="configName">
-              <el-input v-model="queryParams.configName" placeholder="请输入参数名称" clearable @keyup.enter="handleQuery" />
-            </el-form-item>
-            <el-form-item label="参数键名" prop="configKey">
-              <el-input v-model="queryParams.configKey" placeholder="请输入参数键名" clearable @keyup.enter="handleQuery" />
-            </el-form-item>
-            <el-form-item label="系统内置" prop="configType">
-              <el-select v-model="queryParams.configType" placeholder="系统内置" clearable>
-                <el-option v-for="dict in sys_yes_no" :key="dict.value" :label="dict.label" :value="dict.value" />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="创建时间" style="width: 308px">
-              <el-date-picker
-                v-model="dateRange"
-                value-format="YYYY-MM-DD HH:mm:ss"
-                type="daterange"
-                range-separator="-"
-                start-placeholder="开始日期"
-                end-placeholder="结束日期"
-                :default-time="[new Date(2000, 1, 1, 0, 0, 0), new Date(2000, 1, 1, 23, 59, 59)]"
-              ></el-date-picker>
-            </el-form-item>
-            <el-form-item>
-              <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
-              <el-button icon="Refresh" @click="resetQuery">重置</el-button>
-            </el-form-item>
-          </el-form>
-        </el-card>
-      </div>
-    </transition>
-    <el-card class="table-card" shadow="never">
-      <el-row>
-        <el-col :span="24" class="table-toolbar">
-          <el-form-item label-width="0">
-            <el-button v-hasPermi="['system:config:add']" class="config-toolbar-btn" type="primary" icon="Plus" @click="handleAdd">新增</el-button>
-            <el-button
-              v-hasPermi="['system:config:edit']"
-              class="config-toolbar-btn"
-              type="primary"
-              icon="Edit"
-              :disabled="single"
-              @click="handleUpdate()"
-              >修改</el-button
-            >
-            <el-button v-hasPermi="['system:config:export']" class="export-btn config-toolbar-btn" type="primary" @click="handleExport">
+  <div class="list-page">
+    <PageQueryForm
+      v-show="showSearch"
+      :model="queryParams"
+      :fields="queryFields"
+      :loading="loading"
+      label-width="70px"
+      actions-inline
+      reset-button-type="primary"
+      input-background="#f7f8fa"
+      :reset-fields-on-reset="false"
+      @search="handleQuery"
+      @reset="resetQuery"
+    />
+
+    <PageDataTable
+      :data="configList"
+      :columns="tableColumns"
+      :total="total"
+      :loading="loading"
+      row-key="configId"
+      toolbar-inside
+      v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize"
+      @pagination="getList"
+      @selection-change="handleSelectionChange"
+    >
+      <template v-if="isSuperAdmin" #toolbar>
+        <el-row :gutter="10">
+          <el-col :span="1.5">
+            <el-button v-hasPermi="['system:config:add']" type="primary" icon="Plus" @click="handleAdd">新增</el-button>
+          </el-col>
+          <el-col :span="1.5">
+            <el-button v-hasPermi="['system:config:edit']" type="primary" icon="Edit" :disabled="single" @click="handleUpdate()">修改</el-button>
+          </el-col>
+          <el-col :span="1.5">
+            <el-button v-hasPermi="['system:config:export']" class="export-btn" type="primary" @click="handleExport">
               <svg class="svg-icon" aria-hidden="true">
                 <use xlink:href="#icon-downloadBtn"></use>
               </svg>
               导出
             </el-button>
-            <el-button v-hasPermi="['system:config:remove']" class="config-toolbar-btn" type="primary" icon="Refresh" @click="handleRefreshCache"
-              >刷新缓存</el-button
-            >
-          </el-form-item>
-        </el-col>
-      </el-row>
+          </el-col>
+          <el-col :span="1.5">
+            <el-button v-hasPermi="['system:config:remove']" type="primary" icon="Refresh" @click="handleRefreshCache">刷新缓存</el-button>
+          </el-col>
+        </el-row>
+      </template>
 
-      <el-table v-loading="loading" border :data="configList" @selection-change="handleSelectionChange">
-        <el-table-column type="selection" width="55" align="left" />
-        <el-table-column v-if="false" label="参数主键" align="left" prop="configId" />
-        <el-table-column label="参数名称" align="left" prop="configName" :show-overflow-tooltip="true" />
-        <el-table-column label="参数键名" align="left" prop="configKey" :show-overflow-tooltip="true" />
-        <el-table-column label="参数键值" align="left" prop="configValue" :show-overflow-tooltip="true" />
-        <el-table-column label="系统内置" align="left" prop="configType">
-          <template #default="scope">
-            <dict-tag :options="sys_yes_no" :value="scope.row.configType" />
-          </template>
-        </el-table-column>
-        <el-table-column label="备注" align="left" prop="remark" :show-overflow-tooltip="true" />
-        <el-table-column label="创建时间" align="left" prop="createTime" width="180">
-          <template #default="scope">
-            <span>{{ proxy.parseTime(scope.row.createTime) }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" align="left" width="150" class-name="small-padding fixed-width">
-          <template #default="scope">
-            <el-button v-hasPermi="['system:config:edit']" link type="primary" @click="handleUpdate(scope.row)">修改</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-      <pagination v-show="total > 0" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" :total="total" @pagination="getList" />
-    </el-card>
+      <template #configType="{ row }">
+        <dict-tag :options="sys_yes_no" :value="row.configType" />
+      </template>
+      <template #createTime="{ row }">
+        <span>{{ proxy.parseTime(row.createTime) || '无' }}</span>
+      </template>
+      <template v-if="isSuperAdmin" #actions="{ row }">
+        <el-button v-hasPermi="['system:config:edit']" link type="primary" @click="handleUpdate(row)">修改</el-button>
+      </template>
+    </PageDataTable>
 
     <!-- 添加或修改参数配置对话框 -->
     <el-dialog v-model="dialog.visible" :title="dialog.title" width="500px" append-to-body>
@@ -133,20 +108,29 @@
 <script setup name="Config" lang="ts">
 import { listConfig, getConfig, delConfig, addConfig, updateConfig, refreshCache } from '@/api/system/config';
 import { ConfigForm, ConfigQuery, ConfigVO } from '@/api/system/config/types';
+import PageDataTable from '@/components/PageDataTable/index.vue';
+import type { PageTableColumn } from '@/components/PageDataTable/types';
+import { PageQueryForm } from '@trustspace/components';
+import { type PageQueryFieldConfig } from '@trustspace/components';
+import { checkRole } from '@/utils/permission';
+import { useUserStore } from '@/store/modules/user';
 
+const userStore = useUserStore();
+const isSuperAdmin = computed(() => {
+  void userStore.roles;
+  return checkRole(['superadmin']);
+});
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 const { sys_yes_no } = toRefs<any>(proxy?.useDict('sys_yes_no'));
 
-const configList = ref<ConfigVO[]>([]);
+const configList = ref<Record<string, unknown>[]>([]);
 const loading = ref(true);
 const showSearch = ref(true);
 const ids = ref<Array<number | string>>([]);
 const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
-const dateRange = ref<[string, string]>(['', '']);
 
-const queryFormRef = ref<ElFormInstance>();
 const configFormRef = ref<ElFormInstance>();
 const dialog = reactive<DialogOption>({
   visible: false,
@@ -160,14 +144,17 @@ const initFormData: ConfigForm = {
   configType: 'Y',
   remark: ''
 };
-const data = reactive<PageData<ConfigForm, ConfigQuery>>({
+type ConfigQueryEx = ConfigQuery & { dateRange?: [string, string] };
+
+const data = reactive<PageData<ConfigForm, ConfigQueryEx>>({
   form: { ...initFormData },
   queryParams: {
     pageNum: 1,
     pageSize: 10,
     configName: '',
     configKey: '',
-    configType: ''
+    configType: '',
+    dateRange: undefined as [string, string] | undefined
   },
   rules: {
     configName: [{ required: true, message: '参数名称不能为空', trigger: 'blur' }],
@@ -178,13 +165,55 @@ const data = reactive<PageData<ConfigForm, ConfigQuery>>({
 
 const { queryParams, form, rules } = toRefs(data);
 
+const queryFields = computed<PageQueryFieldConfig[]>(() => [
+  { prop: 'configName', label: '参数名称', type: 'input', placeholder: '请输入参数名称' },
+  { prop: 'configKey', label: '参数键名', type: 'input', placeholder: '请输入参数键名' },
+  { prop: 'configType', label: '系统内置', type: 'select', placeholder: '系统内置', options: sys_yes_no.value },
+  {
+    prop: 'dateRange',
+    label: '创建时间',
+    type: 'daterange',
+    valueFormat: 'YYYY-MM-DD HH:mm:ss',
+    format: 'YYYY-MM-DD',
+    rangeSeparator: '-',
+    startPlaceholder: '开始日期',
+    endPlaceholder: '结束日期',
+    componentProps: {
+      defaultTime: [new Date(2000, 1, 1, 0, 0, 0), new Date(2000, 1, 1, 23, 59, 59)]
+    }
+  }
+]);
+
+/** 单元格空值占位：无值时统一显示「无」 */
+const emptyPlaceholder = (value: unknown) => (value === undefined || value === null || value === '' ? '无' : String(value));
+
+const tableColumns = computed<PageTableColumn[]>(() => {
+  const cols: PageTableColumn[] = [
+    { prop: 'configName', label: '参数名称', minWidth: 140, align: 'left', showOverflowTooltip: true, formatter: emptyPlaceholder },
+    { prop: 'configKey', label: '参数键名', minWidth: 160, align: 'left', showOverflowTooltip: true, formatter: emptyPlaceholder },
+    { prop: 'configValue', label: '参数键值', minWidth: 160, align: 'left', showOverflowTooltip: true, formatter: emptyPlaceholder },
+    { prop: 'configType', label: '系统内置', width: 100, align: 'left', slot: 'configType' },
+    { prop: 'remark', label: '备注', minWidth: 140, align: 'left', showOverflowTooltip: true, formatter: emptyPlaceholder },
+    { prop: 'createTime', label: '创建时间', width: 180, align: 'left', slot: 'createTime' }
+  ];
+  if (isSuperAdmin.value) {
+    cols.unshift({ type: 'selection', label: '', width: 55, align: 'left', fixed: 'left' });
+    cols.push({ label: '操作', width: 120, fixed: 'right', align: 'left', slot: 'actions' });
+  }
+  return cols;
+});
+
 /** 查询参数列表 */
 const getList = async () => {
   loading.value = true;
-  const res = await listConfig(proxy?.addDateRange(queryParams.value, dateRange.value));
-  configList.value = res.rows;
-  total.value = res.total;
-  loading.value = false;
+  try {
+    const { dateRange, ...temp } = queryParams.value;
+    const res = await listConfig(proxy?.addDateRange(temp, dateRange));
+    configList.value = (res.rows || []) as unknown as Record<string, unknown>[];
+    total.value = res.total;
+  } finally {
+    loading.value = false;
+  }
 };
 /** 取消按钮 */
 const cancel = () => {
@@ -203,8 +232,10 @@ const handleQuery = () => {
 };
 /** 重置按钮操作 */
 const resetQuery = () => {
-  dateRange.value = ['', ''];
-  queryFormRef.value?.resetFields();
+  queryParams.value.configName = '';
+  queryParams.value.configKey = '';
+  queryParams.value.configType = '';
+  queryParams.value.dateRange = undefined;
   handleQuery();
 };
 /** 多选框选中数据 */
@@ -220,7 +251,7 @@ const handleAdd = () => {
   dialog.title = '添加参数';
 };
 /** 修改按钮操作 */
-const handleUpdate = async (row?: ConfigVO) => {
+const handleUpdate = async (row?: Partial<ConfigVO>) => {
   reset();
   const configId = row?.configId || ids.value[0];
   const res = await getConfig(configId);
@@ -249,13 +280,8 @@ const handleDelete = async (row?: ConfigVO) => {
 };
 /** 导出按钮操作 */
 const handleExport = () => {
-  proxy?.download(
-    'system/config/export',
-    {
-      ...queryParams.value
-    },
-    `config_${new Date().getTime()}.xlsx`
-  );
+  const { dateRange, ...temp } = queryParams.value;
+  proxy?.download('system/config/export', proxy?.addDateRange(temp, dateRange), `config_${new Date().getTime()}.xlsx`);
 };
 /** 刷新缓存按钮操作 */
 const handleRefreshCache = async () => {
@@ -267,24 +293,3 @@ onMounted(() => {
   getList();
 });
 </script>
-
-<style lang="scss" scoped>
-.table-card {
-  border: 0;
-  border-radius: 8px;
-}
-
-.table-toolbar {
-  flex-shrink: 0;
-  margin-bottom: 16px;
-
-  /* 覆盖全局操作按钮 36px，仅表格上方操作按钮 */
-  :deep(.config-toolbar-btn.el-button) {
-    --el-button-size: 32px !important;
-    height: 32px !important;
-    min-height: 32px !important;
-    padding: 0 16px !important;
-    line-height: 1 !important;
-  }
-}
-</style>

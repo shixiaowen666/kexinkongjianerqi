@@ -1,0 +1,85 @@
+/**
+ * 标题：         portal-dark.scss
+ * 功能：         数据交易门户深紫主题 token（SCSS 变量 + :root CSS 变量）
+ * 说明：         取自效果图 index-v4.html；组件 scoped 样式可直接引用 var(--portal-*)，
+ *                也可 @use 本文件后使用 $p-* SCSS 变量。仅门户页面使用，不影响管理端布局。
+ * 当前版本：     1.2
+ * 创建人：       沈鑫
+ * 创建信息：     Created by 沈鑫 on 2026-12-03
+ * 修改记录：
+ * 修改人：       沈鑫
+ *   -  2026-12-03：创建：门户深紫主题色板与通用尺寸 token；新增滚动渐入通用样式 .reveal/.on（配合 v-reveal 指令）
+ *   -  2026-12-04：.reveal.on 的 transform 由 translateY(0) 改为 none：常驻 transform 会使板块成为内部 fixed 弹窗的包含块，导致特色服务弹窗位置随滚动偏上/偏下
+ *   -  2026-12-15：:root 补充 Element Plus 主色紫色变量作为首屏兜底，避免 App.vue 写入内联变量前组件闪蓝；硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）
+ */
+
+/* 深紫主色板：code → 用途 */
+$p-bg-deep: #170d3f; // 顶栏 / 页脚 / 首屏底色
+$p-brand: #7c32ae; // 主品牌紫
+$p-brand-2: #5629cb; // 渐变副色
+$p-brand-3: #2d1e8c; // 深紫
+$p-gold: #e8c76a; // 金色强调（数字 / 流光 / 区块链层）
+$p-gold-soft: #fbdc92; // 浅金
+$p-card: #53429e; // 卡片底色
+$p-card-hover: #6050b0; // 卡片悬浮
+$p-line: rgba(196, 168, 255, 0.65); // 描边
+$p-text: #ffffff; // 主文字（深色区）
+$p-text-2: #ece7fb; // 次文字
+$p-text-3: #c9bee9; // 弱文字
+$p-ink: #1a1230; // 浅色区正文深色
+$p-ink-2: #6b6288; // 浅色区次文字
+$p-glow: 0 10px 30px rgba(124, 50, 174, 0.28);
+
+:root {
+  --p-bg-deep: #{$p-bg-deep};
+  --p-brand: #{$p-brand};
+  --p-brand-2: #{$p-brand-2};
+  --p-gold: #{$p-gold};
+  --p-gold-soft: #{$p-gold-soft};
+  --p-card: #{$p-card};
+  --p-card-hover: #{$p-card-hover};
+  --p-line: #{$p-line};
+  --p-text: #{$p-text};
+  --p-text-2: #{$p-text-2};
+  --p-text-3: #{$p-text-3};
+  --p-ink: #{$p-ink};
+  --p-ink-2: #{$p-ink-2};
+  --p-page: linear-gradient(180deg, #fbfafe 0%, #f7f4fe 45%, #f2eefc 100%);
+  --p-glow: #{$p-glow};
+
+  /* Element Plus 主色兜底：与 settings.ts 的 theme 及 handleThemeStyle 派生色阶保持一致，避免首屏闪蓝；运行时由 App.vue 内联变量覆盖 */
+  --el-color-primary: #7c32ae;
+  --el-color-primary-light-1: #8946b6;
+  --el-color-primary-light-2: #965bbe;
+  --el-color-primary-light-3: #a36fc6;
+  --el-color-primary-light-4: #b084ce;
+  --el-color-primary-light-5: #bd98d6;
+  --el-color-primary-light-6: #caadde;
+  --el-color-primary-light-7: #d7c1e6;
+  --el-color-primary-light-8: #e4d6ee;
+  --el-color-primary-light-9: #f1eaf6;
+  --el-color-primary-dark-2: #63288b;
+}
+
+/* 滚动渐入：配合 v-reveal 指令（views/portal/home/reveal.ts），进入视口 12% 后淡入上移 */
+.reveal {
+  opacity: 0;
+  transform: translateY(44px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+
+  &.on {
+    opacity: 1;
+    /* 必须为 none 而非 translateY(0)：常驻 transform 会把板块变成内部 position:fixed
+       元素（如 el-dialog 遮罩）的包含块，导致弹窗定位基准错乱（偏上/偏下随滚动漂移） */
+    transform: none;
+  }
+}
+
+/* 系统开启减少动效：直接显示，不做渐入 */
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

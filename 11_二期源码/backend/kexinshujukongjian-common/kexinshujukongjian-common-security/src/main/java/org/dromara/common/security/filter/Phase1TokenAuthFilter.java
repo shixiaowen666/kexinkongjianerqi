@@ -21,7 +21,6 @@ import org.dromara.common.json.utils.JsonUtils;
 import org.dromara.common.satoken.utils.LoginHelper;
 import org.dromara.common.security.config.properties.Phase1AuthProperties;
 import org.dromara.common.security.config.properties.SecurityProperties;
-import org.dromara.common.security.service.Phase1UserResolver;
 import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -47,7 +46,7 @@ import java.util.concurrent.TimeUnit;
  * 一期统一认证 token 校验过滤器
  * <p>
  * 每次请求携带的一期 token 都调用一期 {@code /system/user/getInfo} 校验，
- * 返回有效用户信息时在二期建立本地 Sa-Token 会话并透传二期权限，否则返回 token 失效。
+ * 返回有效用户信息时在二期建立内部 Sa-Token 会话并直接使用一期返回的权限，否则返回 token 失效。
  *
  * @author 蚂蚁
  */
@@ -56,7 +55,6 @@ public class Phase1TokenAuthFilter extends OncePerRequestFilter {
 
     private final Phase1AuthProperties phase1AuthProperties;
     private final SecurityProperties securityProperties;
-    private final Phase1UserResolver phase1UserResolver;
     private final HttpClient httpClient;
     private final AntPathMatcher pathMatcher = new AntPathMatcher();
     private final Cache<String, String> localTokenCache = Caffeine.newBuilder()
@@ -64,11 +62,9 @@ public class Phase1TokenAuthFilter extends OncePerRequestFilter {
         .expireAfterWrite(50, TimeUnit.MINUTES)
         .build();
 
-    public Phase1TokenAuthFilter(Phase1AuthProperties phase1AuthProperties, SecurityProperties securityProperties,
-                                 Phase1UserResolver phase1UserResolver) {
+    public Phase1TokenAuthFilter(Phase1AuthProperties phase1AuthProperties, SecurityProperties securityProperties) {
         this.phase1AuthProperties = phase1AuthProperties;
         this.securityProperties = securityProperties;
-        this.phase1UserResolver = phase1UserResolver;
         this.httpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofMillis(Math.max(phase1AuthProperties.getConnectTimeoutMs(), 100)))
             .build();
@@ -108,6 +104,7 @@ public class Phase1TokenAuthFilter extends OncePerRequestFilter {
         }
         chain.doFilter(request, response);
     }
+
 
     private boolean isExcluded(String path) {
         if (path.startsWith("/actuator/")) {
@@ -193,16 +190,7 @@ public class Phase1TokenAuthFilter extends OncePerRequestFilter {
             if (phase1LoginUser == null) {
                 return null;
             }
-            if (phase1UserResolver == null) {
-                return phase1LoginUser;
-            }
-            try {
-                LoginUser resolved = phase1UserResolver.resolve(phase1LoginUser);
-                return resolved != null ? resolved : phase1LoginUser;
-            } catch (Exception e) {
-                log.error("一期用户落地二期本地用户失败，沿用一期身份: userId={}", phase1LoginUser.getUserId(), e);
-                return phase1LoginUser;
-            }
+            return phase1LoginUser;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             log.warn("一期获取用户信息请求被中断，token 判定无效");
@@ -306,7 +294,7 @@ public class Phase1TokenAuthFilter extends OncePerRequestFilter {
         try {
             StpUtil.logoutByTokenValue(localToken);
         } catch (Exception e) {
-            log.debug("清理二期末地会话失败: {}", e.getMessage());
+            log.debug("清理二期内部会话失败: {}", e.getMessage());
         }
     }
 

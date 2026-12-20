@@ -1,7 +1,19 @@
+/**
+ * 标题：         index.scss
+ * 功能：         商户大厅详情样式
+ * 说明：         本次改动：硬编码蓝色统一替换为门户品牌紫，浅蓝背景/边框/文字色统一替换为门户浅紫
+ * 当前版本：     1.0
+ * 创建人：       原作者未标注
+ * 创建信息：     Created on 未知
+ * 修改记录：
+ * 修改人：       沈鑫
+ *   -  2026-12-15：创建：文件信息块；硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）；浅蓝背景/边框/文字色统一替换为门户浅紫（如 #e8f3ff 类）
+ *   -  2026-12-16：公司简介限制最多两行超出省略，高度固定为两行（2 × 28.8px），与产品详情描述对齐
+ */
 .merchant-detail {
   flex: 1;
   padding: 28px 24px 64px;
-  background: #f3f6fb;
+  background: #f8f5fe;
 }
 
 .merchant-detail__inner {
@@ -12,7 +24,7 @@
 
 .detail-header {
   padding: 24px 24px 14px;
-  margin-bottom: 20px;
+  margin-bottom: 12px;
   border-radius: 12px;
   background: #ffffff;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
@@ -80,6 +92,13 @@
     line-height: 1.8;
     overflow-wrap: anywhere;
     word-break: break-word;
+    /* 公司简介最多展示两行，超出省略；高度固定为两行（2 × 28.8px） */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    height: 57.6px;
+    overflow: hidden;
   }
 
   &__info {
@@ -123,7 +142,7 @@
   gap: 24px;
   box-sizing: border-box;
   padding: 20px 24px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
   border-radius: 8px;
   background: #fff;
 
@@ -157,7 +176,7 @@
     flex-shrink: 0;
     padding: 2px 8px;
     border-radius: 4px;
-    background: #177fff;
+    background: #7c32ae;
     font-weight: 400;
     font-size: 12px;
     color: #ffffff;
@@ -230,7 +249,7 @@
     padding: 0;
     border: none;
     border-radius: 6px;
-    background: #177fff;
+    background: #7c32ae;
     font-weight: 500;
     font-size: 14px;
     color: #ffffff;
@@ -238,7 +257,7 @@
     transition: background 0.2s;
 
     &:hover {
-      background: #0f6fe0;
+      background: #5629cb;
     }
   }
 }

@@ -9,6 +9,7 @@
     -  2026-07-22：改为双弹框交互
   修改人：       沈鑫
   -  2026-11-20：弹窗取消按钮统一补充 type="primary" plain（沈鑫）
+  -  2026-12-15：硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）；浅蓝背景/边框/文字色统一替换为门户浅紫（如 #e8f3ff 类）
 -->
 <template>
   <div class="demand-respond">
@@ -236,21 +237,21 @@ defineExpose({ open });
 
   &--ghost {
     border: none;
-    background: #e8f3ff;
-    color: #177fff;
+    background: #f5f0fd;
+    color: #7c32ae;
 
     &:hover {
-      background: #d6ebff;
+      background: #e9dcf4;
     }
   }
 
   &--primary {
     border: none;
-    background: #177fff;
+    background: #7c32ae;
     color: #ffffff;
 
     &:hover {
-      background: #0f6fe0;
+      background: #5629cb;
     }
 
     &:disabled {

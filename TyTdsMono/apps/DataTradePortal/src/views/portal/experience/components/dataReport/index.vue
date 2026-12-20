@@ -6,6 +6,8 @@
   开发信息：   Created by 黄斌斌 2026-08-10
   修改记录：
     2026-08-10  按设计稿实现数据报告体验详情页
+  修改人：       沈鑫
+    -  2026-12-15：硬编码蓝色统一替换为门户品牌紫（按钮/链接/边框/阴影/图表等）
 -->
 <template>
   <div class="data-report">
@@ -330,7 +332,7 @@ const reportPreview = reactive({
     { label: '生鲜', percent: 86, color: '#722ed1' },
     { label: '美妆', percent: 72, color: '#00b42a' },
     { label: '数码', percent: 64, color: '#ff7d00' },
-    { label: '服饰', percent: 58, color: '#1677ff' },
+    { label: '服饰', percent: 58, color: '#7c32ae' },
     { label: '家居', percent: 46, color: '#c27a3a' }
   ],
   regions: [

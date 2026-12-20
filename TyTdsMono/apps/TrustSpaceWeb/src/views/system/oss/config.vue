@@ -8,6 +8,9 @@
   修改人：       沈鑫
     -  2026-11-17：创建文件头信息块；弹窗 footer 按钮取消在前、确定在后，去除文字中间空格
   -  2026-11-20：弹窗取消按钮统一补充 type="primary" plain
+  -  2026-12-10：配置弹窗 no-form-label-tooltip；secretKey 编辑不做非空校验；表格操作「编辑」文案；提交提示区分新增/修改
+  修改人：        yaolei
+    - 2026-12-17：写操作仅超管可见（归属文件管理），其余仅查询
 -->
 <template>
   <div class="p-2">
@@ -39,20 +42,22 @@
     <el-card shadow="hover">
       <template #header>
         <el-row :gutter="10" class="mb8">
-          <el-col :span="1.5">
-            <el-button v-hasPermi="['system:ossConfig:add']" type="primary" plain icon="Plus" @click="handleAdd">新增</el-button>
-          </el-col>
-          <el-col :span="1.5">
-            <el-button v-hasPermi="['system:ossConfig:edit']" type="success" plain icon="Edit" :disabled="single" @click="handleUpdate()"
-              >修改</el-button
-            >
-          </el-col>
+          <template v-if="isSuperAdmin">
+            <el-col :span="1.5">
+              <el-button v-hasPermi="['system:ossConfig:add']" type="primary" plain icon="Plus" @click="handleAdd">新增</el-button>
+            </el-col>
+            <el-col :span="1.5">
+              <el-button v-hasPermi="['system:ossConfig:edit']" type="success" plain icon="Edit" :disabled="single" @click="handleUpdate()"
+                >修改</el-button
+              >
+            </el-col>
+          </template>
           <right-toolbar v-model:show-search="showSearch" @query-table="getList"></right-toolbar>
         </el-row>
       </template>
 
       <el-table v-loading="loading" border :data="ossConfigList" @selection-change="handleSelectionChange">
-        <el-table-column type="selection" width="55" align="center" />
+        <el-table-column v-if="isSuperAdmin" type="selection" width="55" align="center" />
         <el-table-column v-if="columns[0].visible" label="主建" align="center" prop="ossConfigId" />
         <el-table-column v-if="columns[1].visible" label="配置key" align="center" prop="configKey" />
         <el-table-column v-if="columns[2].visible" label="访问站点" align="center" prop="endpoint" width="200" />
@@ -69,14 +74,19 @@
         </el-table-column>
         <el-table-column v-if="columns[8].visible" label="是否默认" align="center" prop="status">
           <template #default="scope">
-            <el-switch v-model="scope.row.status" active-value="0" inactive-value="1" @change="handleStatusChange(scope.row)"></el-switch>
+            <el-switch
+              v-if="isSuperAdmin"
+              v-model="scope.row.status"
+              active-value="0"
+              inactive-value="1"
+              @change="handleStatusChange(scope.row)"
+            ></el-switch>
+            <el-tag v-else :type="scope.row.status === '0' ? 'success' : 'info'">{{ scope.row.status === '0' ? '是' : '否' }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" fixed="right" align="center" width="150" class-name="small-padding">
+        <el-table-column v-if="isSuperAdmin" label="操作" fixed="right" align="center" width="100" class-name="small-padding">
           <template #default="scope">
-            <el-tooltip content="修改" placement="top">
-              <el-button v-hasPermi="['system:ossConfig:edit']" link type="primary" icon="Edit" @click="handleUpdate(scope.row)"></el-button>
-            </el-tooltip>
+            <el-button v-hasPermi="['system:ossConfig:edit']" link type="primary" @click="handleUpdate(scope.row)">编辑</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -85,7 +95,13 @@
     </el-card>
     <!-- 添加或修改对象存储配置对话框 -->
     <el-dialog v-model="dialog.visible" :title="dialog.title" width="800px" append-to-body>
-      <el-form ref="ossConfigFormRef" :model="form" :rules="rules" label-width="120px">
+      <el-form
+        ref="ossConfigFormRef"
+        :model="form"
+        :rules="rules"
+        label-width="120px"
+        class="no-form-label-tooltip"
+      >
         <el-form-item label="配置key" prop="configKey">
           <el-input v-model="form.configKey" placeholder="请输入配置key" />
         </el-form-item>
@@ -148,7 +164,14 @@
 <script setup name="OssConfig" lang="ts">
 import { listOssConfig, getOssConfig, delOssConfig, addOssConfig, updateOssConfig, changeOssConfigStatus } from '@/api/system/ossConfig';
 import { OssConfigForm, OssConfigQuery, OssConfigVO } from '@/api/system/ossConfig/types';
+import { checkRole } from '@/utils/permission';
+import { useUserStore } from '@/store/modules/user';
 
+const userStore = useUserStore();
+const isSuperAdmin = computed(() => {
+  void userStore.roles;
+  return checkRole(['superadmin']);
+});
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 const { sys_yes_no } = toRefs<any>(proxy?.useDict('sys_yes_no'));
 
@@ -290,6 +313,9 @@ const handleSelectionChange = (selection: OssConfigVO[]) => {
 /** 新增按钮操作 */
 const handleAdd = () => {
   reset();
+  if (!rules.value.secretKey.some((rule) => rule.required)) {
+    rules.value.secretKey.unshift({ required: true, message: 'secretKey不能为空', trigger: 'blur' });
+  }
   dialog.visible = true;
   dialog.title = '添加对象存储配置';
 };
@@ -299,6 +325,7 @@ const handleUpdate = async (row?: OssConfigVO) => {
   const ossConfigId = row?.ossConfigId || ids.value[0];
   const res = await getOssConfig(ossConfigId);
   Object.assign(form.value, res.data);
+  rules.value.secretKey = rules.value.secretKey.filter((rule) => !rule.required);
   dialog.visible = true;
   dialog.title = '修改对象存储配置';
 };
@@ -307,12 +334,13 @@ const submitForm = () => {
   ossConfigFormRef.value?.validate(async (valid: boolean) => {
     if (valid) {
       buttonLoading.value = true;
-      if (form.value.ossConfigId) {
+      const isEdit = !!form.value.ossConfigId;
+      if (isEdit) {
         await updateOssConfig(form.value).finally(() => (buttonLoading.value = false));
       } else {
         await addOssConfig(form.value).finally(() => (buttonLoading.value = false));
       }
-      proxy?.$modal.msgSuccess('新增成功');
+      proxy?.$modal.msgSuccess(isEdit ? '修改成功' : '新增成功');
       dialog.visible = false;
       await getList();
     }

@@ -5,9 +5,6 @@
  * 当前版本：     1.1
  * 创建人：       yaolei
  * 创建信息：     Created on 2026-12-04
- * 修改记录：
- * 修改人：       yaolei
- *   -  2026-12-04：暂存/登记 Body 字段名对齐接口文档（personalInformation/authorize/secondaryProcessing/limitations/dataSize/resourceId/timeRange，附件字段去 OssId 后缀）；移除 operationDesc 变更说明
  */
 
 export type DataProductRecordType = 'DRAFT' | 'FORMAL';
@@ -47,12 +44,21 @@ export interface SellerDataProductRow {
   /** 列表若扩展返回则展示，否则列显示「无」 */
   dataSecurityLevel?: string;
   dataSecurityLevelName?: string;
-  dataSampleName?: string;
+  dataSampleFileName?: string;
 }
 
 export interface SellerDataProductPageResponse {
   total: number;
   rows: SellerDataProductRow[];
+}
+
+/** POST /data-product/manage/batch-submit 批量登记 */
+export interface SellerDataProductBatchSubmitPayload {
+  file: File;
+  dataSampleOssId: string;
+  complianceAndLegalStatementOssId: string;
+  dataSourceStatementOssId: string;
+  productImgOssIds: string[];
 }
 
 /** GET /data-product/manage/resource-options */
@@ -115,6 +121,14 @@ export interface DataProductDraftBo {
   complianceSelfCheckManual?: string;
   /** 其他附件 ossId */
   otherAttachment?: string;
+  /** 变更说明；登记更新（/update）必填 */
+  operationDesc?: string;
+}
+
+/** 声明信息附件回显项：入参 xxx 对应详情 xxxList，取 ossId 与 fileName */
+export interface DataProductAttachmentVo {
+  ossId?: string | number;
+  fileName?: string;
 }
 
 /** GET /data-product/manage/draft/{draftId} */
@@ -122,4 +136,12 @@ export interface DataProductDraftDetailVo extends DataProductDraftBo {
   productImgList?: Array<{ ossId?: string; fileName?: string; fileUrl?: string }>;
   imageIntroductionFileUrl?: string;
   industryCategoryName?: string;
+  dataSampleList?: DataProductAttachmentVo[];
+  complianceAndLegalStatementList?: DataProductAttachmentVo[];
+  safeLevelList?: DataProductAttachmentVo[];
+  dataSourceStatementList?: DataProductAttachmentVo[];
+  evaluationReportList?: DataProductAttachmentVo[];
+  complianceSelfCheckManualList?: DataProductAttachmentVo[];
+  /** 其他附件支持多传，列表可能有多项 */
+  otherAttachmentList?: DataProductAttachmentVo[];
 }

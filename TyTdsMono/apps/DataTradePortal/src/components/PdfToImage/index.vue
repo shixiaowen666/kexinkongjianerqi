@@ -7,6 +7,8 @@
   修改记录：
   修改人：        黄斌斌
     -  2026-08-04：改为二进制加载 + 与 FileViewer 一致的 worker 配置
+  修改人：        沈鑫
+    -  2026-12-16：PDF 图片由 cover 改为 contain，等比例完整展示证书页面
  -->
 <template>
   <div class="pdf-to-image">
@@ -130,7 +132,9 @@ watch(
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    /* 等比例完整展示 PDF 页面，避免 cover 裁掉证书边缘 */
+    object-fit: contain;
+    object-position: center;
   }
 
   &__status {
